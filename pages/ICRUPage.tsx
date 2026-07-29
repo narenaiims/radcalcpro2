@@ -776,7 +776,7 @@ const ICRUPage: React.FC = () => {
       
 
       {/* ── STICKY HEADER ── */}
-      <div className="sticky top-0 z-20 bg-bg-primary border-b border-[var(--border-color)] shadow-sm">
+      <div className="sticky top-0 z-20 bg-bg-primary border-b border-[var(--border-color)] shadow-sm pb-2" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
         <div className="px-3 py-2.5 flex items-center gap-3">
           <div className="w-9 h-9 rounded-xl bg-blue-700 flex items-center justify-center shadow-sm">
             <Book className="w-5 h-5 text-text-primary" />

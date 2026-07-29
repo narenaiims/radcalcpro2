@@ -41,8 +41,8 @@ const KeyFactsSidebar: React.FC<KeyFactsSidebarProps> = ({ isOpen, onClose, onOp
               style={{ background: 'linear-gradient(180deg,#0f172a 0%,#020617 100%)', borderLeft: '1px solid #1e293b' }}
             >
               {/* Sidebar header */}
-              <div className="sticky top-0 px-4 py-4 border-b border-[var(--border-color)] flex items-center justify-between"
-                style={{ background: '#0f172a' }}>
+              <div className="sticky top-0 px-4 pb-4 border-b border-[var(--border-color)] flex items-center justify-between z-10"
+                style={{ background: '#0f172a', paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
                 <div className="flex items-center gap-2">
                   <GraduationCap className="w-5 h-5 text-sky-400" />
                   <span className="text-lg font-black uppercase tracking-tight text-slate-100 font-display">

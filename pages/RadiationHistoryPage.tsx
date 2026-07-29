@@ -407,7 +407,7 @@ const RadiationHistoryPage: React.FC = () => {
 
       
       {/* ── STICKY HEADER ── */}
-      <div className="sticky top-0 z-20 bg-gray-950/95 backdrop-blur border-b border-[var(--border-color)] px-3 py-2">
+      <div className="sticky top-0 z-20 bg-gray-950/95 backdrop-blur border-b border-[var(--border-color)] px-3 pb-2" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
         <div className="flex items-center gap-2 mb-2">
           <div className="w-7 h-7 rounded-lg bg-blue-900/60 flex items-center justify-center flex-shrink-0">
             <svg className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -646,7 +646,7 @@ const RadiationHistoryPage: React.FC = () => {
                 <div className="space-y-1.5">
                   {currentQ.options.map((opt, i) => (
                     <button key={i} disabled={showFB} onClick={() => handleAnswer(i)}
-                      className={`w-full text-left px-3 py-2.5 rounded-lg border text-sm font-medium transition-all ${
+                      className={`w-full text-left px-3 pb-2.5 rounded-lg border text-sm font-medium transition-all ${
                         showFB
                           ? i===currentQ.correctIndex ? 'bg-green-900/40 border-green-700 text-green-300'
                             : i===selected ? 'bg-red-900/40 border-red-700 text-red-300'

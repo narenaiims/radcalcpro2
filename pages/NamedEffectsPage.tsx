@@ -98,7 +98,7 @@ const NamedEffectsPage: React.FC = () => {
       </header>
 
       {/* Controls */}
-      <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[var(--border-color)] p-4 flex gap-2 items-center flex-wrap shadow-2xs">
+      <div className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[var(--border-color)] px-4 pb-4 flex gap-2 items-center flex-wrap shadow-2xs" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary" />
           <input

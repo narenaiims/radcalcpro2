@@ -238,7 +238,10 @@ const Header: React.FC = () => {
   return (
     <>
       {/* ── HEADER BAR ────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md px-4 md:px-8 py-3.5 border-b border-zinc-200 flex items-center justify-between shadow-sm">
+      <header 
+        className="sticky top-0 z-20 bg-white/95 backdrop-blur-md px-4 md:px-8 pb-3.5 border-b border-zinc-200 flex items-center justify-between shadow-sm"
+        style={{ paddingTop: 'max(0.875rem, env(safe-area-inset-top))' }}
+      >
         {/* Left Section - Navigation & Actions */}
         <div className="flex items-center gap-3">
           <button 
@@ -438,7 +441,10 @@ const Header: React.FC = () => {
       >
         <div className="flex flex-col min-h-full">
           {/* Brand Header */}
-          <div className="bg-zinc-900 p-4 flex items-center gap-3">
+          <div 
+            className="bg-zinc-900 px-4 pb-4 flex items-center gap-3"
+            style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}
+          >
             <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center hover:scale-105 transition-transform flex-shrink-0">
               <Activity className="w-5 h-5 text-white" />
             </div>

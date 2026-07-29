@@ -426,7 +426,7 @@ const ClinicalGuidelinesPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100 pb-24">
       {/* HEADER */}
-      <div className="sticky top-0 z-20 bg-gray-950/95 backdrop-blur border-b border-[var(--border-color)] px-3 py-2">
+      <div className="sticky top-0 z-20 bg-gray-950/95 backdrop-blur border-b border-[var(--border-color)] px-3 pb-2" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
         <div className="flex items-center gap-2 mb-2">
           <div className="w-7 h-7 rounded-lg bg-red-900/60 flex items-center justify-center flex-shrink-0">
             <svg className="w-3.5 h-3.5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -443,7 +443,7 @@ const ClinicalGuidelinesPage: React.FC = () => {
         <div className="flex gap-1 overflow-x-auto no-scrollbar pb-0.5">
           {EMERGENCIES.map(e => (
             <button key={e.id} onClick={() => { setActiveId(e.id); setSection('regimens'); }}
-              className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-black uppercase tracking-wider transition-all ${
+              className={`flex-shrink-0 flex items-center gap-1.5 px-3 pb-2 rounded-lg border text-xs font-black uppercase tracking-wider transition-all ${
                 activeId === e.id
                   ? 'bg-gray-700 border-gray-500 text-text-primary'
                   : 'bg-black/5 dark:bg-white/10 border-[var(--border-color)] text-text-muted hover:text-text-secondary'}`}>

@@ -548,7 +548,7 @@ const ContouringAtlas: React.FC = () => {
       </section>
 
       {/* ── Navigation Tabs ──────────────────────────────────────────────── */}
-      <div className="sticky top-0 z-40 bg-[#060810]/80 backdrop-blur-md border-y border-[var(--border-color)]">
+      <div className="sticky top-0 z-40 bg-[#060810]/80 backdrop-blur-md border-y border-[var(--border-color)] pb-2" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
         <div className="max-w-6xl mx-auto px-4 overflow-x-auto no-scrollbar">
           <div className="flex items-center gap-8 h-16 min-w-max">
             {[

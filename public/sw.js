@@ -99,3 +99,10 @@ self.addEventListener('fetch', event => {
       .catch(() => caches.match(request))
   );
 });
+
+// ── Message Event: force skip waiting ──────────────────────────────────────
+self.addEventListener('message', event => {
+  if (event.data === 'skipWaiting') {
+    self.skipWaiting();
+  }
+});

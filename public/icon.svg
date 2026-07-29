@@ -1,0 +1,43 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'>
+  <!-- Background with deep dark clinical colors (zinc-900 / slate-900) -->
+  <rect width='512' height='512' fill='url(#bgGrad)'/>
+  
+  <defs>
+    <linearGradient id='bgGrad' x1='0%' y1='0%' x2='100%' y2='100%'>
+      <stop offset='0%' stop-color='#0f172a' /> <!-- slate-900 -->
+      <stop offset='100%' stop-color='#18181b' /> <!-- zinc-900 -->
+    </linearGradient>
+    
+    <linearGradient id='glowGrad' x1='0%' y1='0%' x2='100%' y2='100%'>
+      <stop offset='0%' stop-color='#10b981' /> <!-- emerald-500 -->
+      <stop offset='100%' stop-color='#059669' /> <!-- emerald-600 -->
+    </linearGradient>
+
+    <filter id='dropShadow' x='-20%' y='-20%' width='140%' height='140%'>
+      <feDropShadow dx='0' dy='8' stdDeviation='12' flood-color='#000000' flood-opacity='0.5'/>
+    </filter>
+
+    <g id="blade">
+       <path d="M -30,-50 L -70,-150 A 165 165 0 0 1 70,-150 L 30,-50 A 58 58 0 0 0 -30,-50 Z" fill="url(#glowGrad)" />
+    </g>
+  </defs>
+
+  <g transform='translate(256, 256)' filter='url(#dropShadow)'>
+    <!-- Center circle (nucleus) -->
+    <circle cx='0' cy='0' r='38' fill='url(#glowGrad)' />
+    
+    <!-- Three radiation blades -->
+    <use href="#blade" />
+    <use href="#blade" transform="rotate(120)" />
+    <use href="#blade" transform="rotate(240)" />
+
+    <!-- Thin glowing orbital rings (representing medical linac/atoms) -->
+    <circle cx='0' cy='0' r='190' fill='none' stroke='#34d399' stroke-width='6' opacity='0.3'/>
+    <circle cx='0' cy='0' r='210' fill='none' stroke='#10b981' stroke-width='2' opacity='0.15'/>
+    
+    <!-- Decorative nodes on ring -->
+    <circle cx='0' cy='-190' r='8' fill='#10b981' />
+    <circle cx='164.5' cy='95' r='8' fill='#10b981' />
+    <circle cx='-164.5' cy='95' r='8' fill='#10b981' />
+  </g>
+</svg>

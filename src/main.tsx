@@ -4,11 +4,40 @@ import App from '../App';
 import { RadiobiologyProvider } from './context/RadiobiologyContext';
 import './index.css';
 
-// Unregister existing service workers to resolve MIME type issues
+// Register service worker and handle auto-update immediately
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then(registrations => {
-    for (const registration of registrations) {
-      registration.unregister();
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').then(registration => {
+      // Periodically check for updates if tab is left open
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          registration.update();
+        }
+      });
+
+      // Check for updates
+      registration.addEventListener('updatefound', () => {
+        const newWorker = registration.installing;
+        if (newWorker) {
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              // New version available, force update immediately
+              newWorker.postMessage('skipWaiting');
+            }
+          });
+        }
+      });
+    }).catch(err => {
+      console.log('ServiceWorker registration failed: ', err);
+    });
+  });
+
+  // Reload the page when the service worker takes control
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!refreshing) {
+      refreshing = true;
+      window.location.reload();
     }
   });
 }

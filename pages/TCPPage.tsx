@@ -1,16 +1,16 @@
 import React, { useState, useMemo } from 'react';
 import { motion } from 'motion/react';
-import KeyFactsSidebar, { KeyFactSection } from '../components/KeyFactsSidebar';
 import { 
-  Calculator, Info, Activity, AlertTriangle, 
-  ChevronRight, BarChart3, BookOpen, Target, Layers
+  Calculator, Activity, 
+  Target, Layers, RotateCcw, BookOpen, AlertTriangle
 } from 'lucide-react';
 import { 
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Legend, AreaChart, Area, ComposedChart
+  CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, Legend, Line, ComposedChart, Area, XAxis, YAxis
 } from 'recharts';
 import { Link } from 'react-router-dom';
 
 import { NumberInput } from '../src/components/NumberInput';
+import { ExportButton, ClinicalReport } from '../src/components/ClinicalPDFExport';
 
 // ─── TCP Parameters (LQ-Poisson Model) ──────────────────────────────────────
 interface TumourParams {
@@ -36,7 +36,6 @@ const TCPPage: React.FC = () => {
   const [logN0, setLogN0] = useState<number>(Math.log10(TUMOUR_DATABASE[0].n0_default));
   const [ntcpD50, setNtcpD50] = useState<string>('65');
   const [ntcpGamma, setNtcpGamma] = useState<string>('2');
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const nDose = parseFloat(dose) || 0;
   const nFx = parseInt(fractions) || 1;
@@ -57,95 +56,32 @@ const TCPPage: React.FC = () => {
   // Simple Sigmoid NTCP Calculation
   const calculateNTCP = (D: number, D50: number, gamma50: number) => {
     if (D <= 0) return 0;
-    // Using standard logistic sigmoid: NTCP = 1 / (1 + exp(4 * gamma50 * (1 - D/D50)))
     const val = 1 / (1 + Math.exp(4 * gamma50 * (1 - D / D50)));
     return val * 100;
   };
 
   const results = useMemo(() => {
     if (nDose <= 0 || dpf <= 0) return null;
-    
     const { alpha, beta } = selectedTumour;
-    
     const tcp = calculateTCP(nDose, dpf, alpha, beta, n0);
     const ntcp = calculateNTCP(nDose, d50, gamma);
-    const tcpConv = calculateTCP(nDose, 2, alpha, beta, n0);
-    const tcpSBRT = calculateTCP(nDose, 18, alpha, beta, n0);
-    
     const sf_per_fx = Math.exp(-alpha * dpf - beta * dpf * dpf);
     const sf_total = Math.pow(sf_per_fx, nFx);
-    
-    return {
-      tcp,
-      ntcp,
-      tcpConv,
-      tcpSBRT,
-      sf_per_fx,
-      sf_total
-    };
+    return { tcp, ntcp, sf_per_fx, sf_total };
   }, [nDose, dpf, nFx, selectedTumour, n0, d50, gamma]);
 
-  const SIDEBAR_DATA: KeyFactSection[] = [
-    {
-      title: 'LQ-Poisson Model',
-      emoji: '🎯',
-      accent: '#ef4444',
-      bg: 'rgba(239, 68, 68, 0.08)',
-      border: 'rgba(239, 68, 68, 0.4)',
-      rows: [
-        { k: 'SF/fx', v: 'exp(-α·d - β·d²)' },
-        { k: 'SF total', v: '(SF/fx)^n' },
-        { k: 'TCP', v: 'exp(-N₀ · SF_total)' },
-        { k: 'TCD₅₀', v: 'Dose for 50% TCP' },
-        { k: 'γ₅₀', v: 'Slope at TCD₅₀' },
-      ]
-    },
-    {
-      title: 'Clonogen Number',
-      emoji: '🧫',
-      accent: '#10b981',
-      bg: 'rgba(16, 185, 129, 0.08)',
-      border: 'rgba(16, 185, 129, 0.4)',
-      rows: [
-        { k: 'N₀', v: 'Initial clonogenic cells' },
-        { k: '1cm³ Tumour', v: '≈ 10⁸ cells' },
-        { k: 'Clonogens', v: '≈ 1% (N₀ ≈ 10⁶)' },
-        { k: 'Tumour α/β', v: 'H&N: 10, Pros: 1.5' },
-        { k: 'OER', v: 'Hypoxia reduces TCP' },
-        { k: 'Repopulation', v: 'Tk ~21-28 days' },
-      ]
-    },
-    {
-      title: 'NTCP Principles',
-      emoji: '📉',
-      accent: '#8b5cf6',
-      bg: 'rgba(139, 92, 246, 0.08)',
-      border: 'rgba(139, 92, 246, 0.4)',
-      rows: [
-        { k: 'Serial Organs', v: 'Max dose matters' },
-        { k: 'Parallel Organs', v: 'Mean dose matters' },
-        { k: 'QUANTEC', v: 'Dose-volume limits' },
-        { k: 'TD 5/5', v: '5% injury at 5 years' },
-        { k: 'TD 50/5', v: '50% injury at 5 years' },
-      ]
-    }
-  ];
-
-  // Chart data: TCP vs NTCP Overlap
   const chartData = useMemo(() => {
     const data = [];
     const { alpha, beta } = selectedTumour;
-    // Plot up to 120 Gy
     for (let D = 0; D <= 120; D += 2) {
       const tcpVal = calculateTCP(D, dpf, alpha, beta, n0);
       const ntcpVal = calculateNTCP(D, d50, gamma);
-      // Therapeutic window is the positive difference between TCP and NTCP
       const window = Math.max(0, tcpVal - ntcpVal);
       data.push({
         dose: D,
         tcp: tcpVal,
         ntcp: ntcpVal,
-        window: window > 0 ? [ntcpVal, tcpVal] : null // For area chart range
+        window: window > 0 ? [ntcpVal, tcpVal] : null
       });
     }
     return data;
@@ -159,255 +95,317 @@ const TCPPage: React.FC = () => {
     }
   };
 
+  const reportData: ClinicalReport = {
+    title: "Tumour Control Probability (TCP) & Therapeutic Ratio Report",
+    toolName: "TCPCalc",
+    parameters: [
+      { label: 'Tumour Type', value: selectedTumour.site },
+      { label: 'Prescription Dose', value: `${nDose} Gy in ${nFx} fx (${dpf.toFixed(2)} Gy/fx)` },
+      { label: 'Alpha / Beta', value: `α = ${selectedTumour.alpha} Gy⁻¹, β = ${selectedTumour.beta} Gy⁻²` },
+      { label: 'Clonogen Count (N₀)', value: `10^${logN0.toFixed(1)}` },
+      { label: 'OAR NTCP D50', value: `${d50} Gy (slope γ = ${gamma})` },
+    ],
+    results: [
+      { label: 'TCP (Tumour Control Probability)', value: results ? results.tcp.toFixed(1) : '0', unit: '%', highlight: true },
+      { label: 'NTCP (OAR Risk)', value: results ? results.ntcp.toFixed(1) : '0', unit: '%' },
+      { label: 'Total Surviving Fraction', value: results ? results.sf_total.toExponential(3) : '0' },
+    ],
+    interpretation: `At ${nDose} Gy in ${nFx} fractions, predicted TCP is ${results?.tcp.toFixed(1)}% and NTCP is ${results?.ntcp.toFixed(1)}%.`
+  };
+
   return (
-    <div className="space-y-6 fade-in pb-10">
-      <KeyFactsSidebar 
-        isOpen={isSidebarOpen} 
-        onClose={() => setIsSidebarOpen(false)} 
-        onOpen={() => setIsSidebarOpen(true)} 
-        data={SIDEBAR_DATA} 
-      />
-
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">TCP Calculator</h1>
-          <p className="text-sm text-slate-500">LQ-Poisson Fractionation-Sensitive Model</p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-        {/* Inputs */}
-        <div className="md:col-span-5 space-y-4">
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-            <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Tumour Type</label>
-            <select 
-              value={selectedTumour.site}
-              onChange={handleTumourChange}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 font-bold focus:ring-2 focus:ring-red-500 outline-none transition"
-            >
-              {TUMOUR_DATABASE.map(t => (
-                <option key={t.site} value={t.site}>{t.site}</option>
-              ))}
-            </select>
-            
-            <div className="grid grid-cols-2 gap-2 mt-4">
-              <div className="bg-slate-50 rounded-lg p-2 text-center">
-                <p className="text-[10px] text-slate-400 font-bold uppercase">α (Gy⁻¹)</p>
-                <p className="text-sm font-black text-slate-700">{selectedTumour.alpha}</p>
+    <div className="min-h-screen bg-bg-secondary pb-20 px-6 sm:px-10 pt-10 text-text-primary">
+      <div className="max-w-4xl mx-auto space-y-8">
+        
+        {/* Header */}
+        <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-6">
+          <div className="space-y-1">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-sky-100 rounded-xl text-sky-600">
+                <Target size={28} />
               </div>
-              <div className="bg-slate-50 rounded-lg p-2 text-center">
-                <p className="text-[10px] text-slate-400 font-bold uppercase">β (Gy⁻²)</p>
-                <p className="text-sm font-black text-slate-700">{selectedTumour.beta}</p>
-              </div>
+              <h1 className="text-3xl font-black tracking-tight text-text-primary">TCP & Window</h1>
             </div>
-            <p className="text-[10px] text-slate-400 mt-3 text-center italic">{selectedTumour.citation}</p>
+            <p className="text-sm font-medium text-text-muted pl-1">
+              Tumour Control Probability & Therapeutic Window Analysis
+            </p>
           </div>
+          <div className="flex items-center gap-2">
+            <ExportButton report={reportData} />
+            <button
+              onClick={() => {
+                setSelectedTumour(TUMOUR_DATABASE[0]);
+                setDose('60'); setFractions('30');
+                setLogN0(Math.log10(TUMOUR_DATABASE[0].n0_default));
+                setNtcpD50('65'); setNtcpGamma('2');
+              }}
+              className="flex items-center gap-2 px-4 py-2 bg-bg-primary border border-[var(--border-color)] rounded-xl text-xs font-bold text-slate-600 hover:bg-bg-secondary transition shadow-2xs"
+            >
+              <RotateCcw size={14} />
+              RESET
+            </button>
+          </div>
+        </header>
 
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-            <div>
-              <div className="flex justify-between mb-2">
-                <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest">Initial Clonogens (N₀)</label>
-                <span className="text-xs font-bold text-red-500">10^{logN0.toFixed(1)}</span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* Left: Controls */}
+          <div className="lg:col-span-5 space-y-6">
+            
+            {/* Tumour Selection */}
+            <div className="bg-bg-primary rounded-3xl border border-[var(--border-color)] p-6 shadow-2xs space-y-4">
+              <div>
+                <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-3">Tumour Type</label>
+                <select 
+                  value={selectedTumour.site}
+                  onChange={handleTumourChange}
+                  className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-2xl px-4 py-3.5 text-text-primary font-bold focus:ring-2 focus:ring-sky-500 outline-none transition appearance-none"
+                >
+                  {TUMOUR_DATABASE.map(t => (
+                    <option key={t.site} value={t.site}>{t.site}</option>
+                  ))}
+                </select>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-bg-secondary rounded-2xl p-4 border border-slate-100">
+                  <p className="text-[10px] text-text-secondary font-black uppercase tracking-widest mb-1">α (Gy⁻¹)</p>
+                  <p className="text-xl font-black text-text-primary">{selectedTumour.alpha}</p>
+                </div>
+                <div className="bg-bg-secondary rounded-2xl p-4 border border-slate-100">
+                  <p className="text-[10px] text-text-secondary font-black uppercase tracking-widest mb-1">β (Gy⁻²)</p>
+                  <p className="text-xl font-black text-text-primary">{selectedTumour.beta}</p>
+                </div>
+              </div>
+              <p className="text-[10px] text-text-secondary italic font-medium px-1 leading-relaxed">
+                Source: {selectedTumour.citation}
+              </p>
+            </div>
+
+            {/* Clonogens Slider */}
+            <div className="bg-bg-primary rounded-3xl border border-[var(--border-color)] p-6 shadow-2xs">
+              <div className="flex justify-between items-center mb-4">
+                <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest">Initial Clonogens (N₀)</label>
+                <div className="px-3 py-1 bg-sky-50 text-sky-700 rounded-lg text-xs font-black">
+                  10^{logN0.toFixed(1)}
+                </div>
               </div>
               <input 
                 type="range" 
                 min="5" max="10" step="0.1"
                 value={logN0}
                 onChange={(e) => setLogN0(parseFloat(e.target.value))}
-                className="w-full accent-red-500"
+                className="w-full accent-sky-600 h-1.5 bg-black/5 dark:bg-white/5 rounded-lg appearance-none cursor-pointer"
               />
-              <p className="text-[10px] text-slate-400 mt-2 leading-relaxed">
-                <span className="font-bold text-slate-500">Clinical teaching:</span> A 1cm³ tumour ≈ 10⁸ cells; ~1% are clonogens → N₀ ≈ 10⁶. Increasing N₀ shifts the TCP sigmoid RIGHT (higher dose needed).
-              </p>
+              <div className="mt-4 p-4 bg-sky-50 rounded-2xl border border-sky-100/50">
+                <p className="text-[11px] text-sky-800 leading-relaxed font-medium">
+                   Typical clonogen density is ~1% of total cells. A 1cm³ tumour contains ~10⁸ total cells, implying N₀ ≈ 10⁶.
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Total Dose (Gy)</label>
-                <NumberInput 
-                   
-                  value={dose}
-                  onChange={(e) => setDose(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xl font-black text-slate-700 focus:ring-2 focus:ring-red-500 outline-none transition"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Fractions</label>
-                <NumberInput 
-                   
-                  value={fractions}
-                  onChange={(e) => setFractions(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xl font-black text-slate-700 focus:ring-2 focus:ring-red-500 outline-none transition"
-                />
-              </div>
-            </div>
-            <div className="bg-slate-50 rounded-lg p-3 text-center border border-slate-100">
-              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Dose per fraction</p>
-              <p className="text-lg font-black text-slate-700">{dpf.toFixed(2)} Gy</p>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">NTCP Parameters (OAR)</h3>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">D₅₀ (Gy)</label>
-                <NumberInput 
-                  value={ntcpD50}
-                  onChange={(e) => setNtcpD50(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-lg font-bold text-slate-700 focus:ring-2 focus:ring-blue-500 outline-none transition"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">γ₅₀ (Slope)</label>
-                <NumberInput 
-                  value={ntcpGamma}
-                  onChange={(e) => setNtcpGamma(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-lg font-bold text-slate-700 focus:ring-2 focus:ring-blue-500 outline-none transition"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Results */}
-        <div className="md:col-span-7 space-y-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-emerald-600 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
-              <div className="relative z-10">
-                <p className="text-xs font-bold text-emerald-200/70 uppercase tracking-widest mb-1">TCP (Tumour Control)</p>
-                <h2 className="text-5xl font-black mb-2 tracking-tighter">
-                  {results ? results.tcp.toFixed(1) : '0.0'}%
-                </h2>
-                <div className="flex items-center gap-2 text-sm text-emerald-200/50">
-                  <Target className="w-4 h-4" />
-                  <span>{selectedTumour.site}</span>
+            {/* Dose Inputs */}
+            <div className="bg-bg-primary rounded-3xl border border-[var(--border-color)] p-6 shadow-2xs space-y-5">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">Total Dose (Gy)</label>
+                  <NumberInput 
+                    value={dose}
+                    onChange={(e) => setDose(e.target.value)}
+                    className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-2xl px-4 py-3 text-2xl font-black text-text-primary focus:ring-2 focus:ring-sky-500 outline-none transition shadow-inner"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">Fractions</label>
+                  <NumberInput 
+                    value={fractions}
+                    onChange={(e) => setFractions(e.target.value)}
+                    className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-2xl px-4 py-3 text-2xl font-black text-text-primary focus:ring-2 focus:ring-sky-500 outline-none transition shadow-inner"
+                  />
                 </div>
               </div>
-              <div className="absolute top-0 right-0 p-4 opacity-10">
-                <Activity className="w-32 h-32" />
+              <div className="bg-sky-600 rounded-2xl p-4 text-center shadow-lg shadow-sky-200">
+                <p className="text-[10px] text-sky-100 font-black uppercase tracking-widest mb-1">Dose per fraction</p>
+                <p className="text-2xl font-black text-text-primary tracking-tight">{dpf.toFixed(2)} Gy</p>
               </div>
             </div>
 
-            <div className="bg-rose-600 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
-              <div className="relative z-10">
-                <p className="text-xs font-bold text-rose-200/70 uppercase tracking-widest mb-1">NTCP (Complication)</p>
-                <h2 className="text-5xl font-black mb-2 tracking-tighter">
-                  {results ? results.ntcp.toFixed(1) : '0.0'}%
-                </h2>
-                <div className="flex items-center gap-2 text-sm text-rose-200/50">
-                  <AlertTriangle className="w-4 h-4" />
-                  <span>OAR Risk</span>
+            {/* NTCP Parameters */}
+            <div className="bg-bg-primary rounded-3xl border border-[var(--border-color)] p-6 shadow-2xs space-y-4">
+              <h3 className="text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">NTCP Model (Sigmoid)</h3>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">D₅₀ (Gy)</label>
+                  <NumberInput 
+                    value={ntcpD50}
+                    onChange={(e) => setNtcpD50(e.target.value)}
+                    className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-2xl px-4 py-3 text-lg font-black text-text-primary focus:ring-2 focus:ring-sky-500 outline-none transition"
+                  />
                 </div>
-              </div>
-              <div className="absolute top-0 right-0 p-4 opacity-10">
-                <Activity className="w-32 h-32" />
+                <div>
+                  <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">γ₅₀ (Slope)</label>
+                  <NumberInput 
+                    value={ntcpGamma}
+                    onChange={(e) => setNtcpGamma(e.target.value)}
+                    className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-2xl px-4 py-3 text-lg font-black text-text-primary focus:ring-2 focus:ring-sky-500 outline-none transition"
+                  />
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest">Therapeutic Ratio Overlap Plot</h3>
-              <Link to="/ntcp" className="flex items-center gap-1 text-[10px] font-bold text-blue-500 hover:text-blue-600 uppercase tracking-wider bg-blue-50 px-2 py-1 rounded-md transition-colors">
-                <Layers className="w-3 h-3" />
-                Advanced NTCP
-              </Link>
+          {/* Right: Results & Charts */}
+          <div className="lg:col-span-7 space-y-8">
+            
+            {/* Primary Metrics */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="bg-bg-primary rounded-3xl p-8 border border-[var(--border-color)] shadow-sm relative overflow-hidden"
+              >
+                <div className="relative z-10">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
+                    <p className="text-[10px] font-black text-text-secondary uppercase tracking-widest">TCP (Tumour Control)</p>
+                  </div>
+                  <h2 className="text-6xl font-black text-text-primary tracking-tighter">
+                    {results ? results.tcp.toFixed(1) : '0.0'}<span className="text-2xl ml-1 text-text-secondary">%</span>
+                  </h2>
+                </div>
+                <div className="absolute -bottom-6 -right-6 opacity-5 rotate-12">
+                  <Target size={160} />
+                </div>
+              </motion.div>
+
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.1 }}
+                className="bg-bg-primary rounded-3xl p-8 border border-[var(--border-color)] shadow-sm relative overflow-hidden"
+              >
+                <div className="relative z-10">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className="w-2 h-2 rounded-full bg-rose-500"></div>
+                    <p className="text-[10px] font-black text-text-secondary uppercase tracking-widest">NTCP (OAR Risk)</p>
+                  </div>
+                  <h2 className="text-6xl font-black text-text-primary tracking-tighter">
+                    {results ? results.ntcp.toFixed(1) : '0.0'}<span className="text-2xl ml-1 text-text-secondary">%</span>
+                  </h2>
+                </div>
+                <div className="absolute -bottom-6 -right-6 opacity-5 rotate-12">
+                  <AlertTriangle size={160} />
+                </div>
+              </motion.div>
             </div>
-            <div className="h-[300px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart data={chartData} margin={{ top: 5, right: 20, bottom: 20, left: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                  <XAxis 
-                    dataKey="dose" 
-                    fontSize={10} 
-                    tick={{fill: '#94a3b8'}} 
-                    axisLine={false}
-                    tickLine={false}
-                    label={{ value: 'Total Dose (Gy)', position: 'insideBottom', offset: -15, fontSize: 10, fill: '#94a3b8' }}
-                  />
-                  <YAxis 
-                    fontSize={10} 
-                    tick={{fill: '#94a3b8'}} 
-                    axisLine={false}
-                    tickLine={false}
-                    unit="%"
-                  />
-                  <Tooltip 
-                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                    labelStyle={{ fontWeight: 'bold', color: '#1e293b' }}
-                    formatter={(value: number, name: string) => [
-                      `${value.toFixed(1)}%`, 
-                      name === 'tcp' ? 'TCP' : name === 'ntcp' ? 'NTCP' : 'Therapeutic Window'
-                    ]}
-                  />
-                  <Legend iconType="circle" wrapperStyle={{ fontSize: '10px', paddingTop: '10px' }} />
-                  <ReferenceLine x={nDose.toString()} stroke="#64748b" strokeDasharray="3 3" label={{ value: 'Current Dose', position: 'top', fill: '#64748b', fontSize: 10 }} />
-                  
-                  {/* Shaded Area for Therapeutic Window */}
-                  <Area 
-                    type="monotone" 
-                    dataKey="window" 
-                    stroke="none" 
-                    fill="#10b981" 
-                    fillOpacity={0.15} 
-                    name="Therapeutic Window"
-                  />
-                  
-                  <Line 
-                    name="TCP"
-                    type="monotone" 
-                    dataKey="tcp" 
-                    stroke="#10b981" 
-                    strokeWidth={3} 
-                    dot={false}
-                  />
-                  <Line 
-                    name="NTCP"
-                    type="monotone" 
-                    dataKey="ntcp" 
-                    stroke="#ef4444" 
-                    strokeWidth={3} 
-                    dot={false}
-                  />
-                </ComposedChart>
-              </ResponsiveContainer>
+
+            {/* Chart */}
+            <div className="bg-bg-primary rounded-3xl border border-[var(--border-color)] p-8 shadow-sm space-y-6">
+              <div className="flex justify-between items-center">
+                <div className="space-y-1">
+                  <h3 className="text-xs font-black text-text-primary uppercase tracking-widest">Therapeutic Window Plot</h3>
+                  <p className="text-[10px] font-medium text-text-secondary uppercase tracking-wider">LQ-Poisson (TCP) vs Sigmoid (NTCP)</p>
+                </div>
+                <Link to="/ntcp" className="flex items-center gap-2 px-3 py-1.5 bg-sky-50 text-sky-600 rounded-xl text-[10px] font-black hover:bg-sky-100 transition-colors">
+                  <Layers size={14} />
+                  DETAILED NTCP
+                </Link>
+              </div>
+              
+              <div className="h-[340px] w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart data={chartData} margin={{ top: 10, right: 10, bottom: 20, left: -20 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                    <XAxis 
+                      dataKey="dose" 
+                      fontSize={10} 
+                      tick={{fill: '#94a3b8', fontWeight: 600}} 
+                      axisLine={false}
+                      tickLine={false}
+                      label={{ value: 'Total Dose (Gy)', position: 'insideBottom', offset: -10, fontSize: 10, fill: '#94a3b8', fontWeight: 800 }}
+                    />
+                    <YAxis 
+                      fontSize={10} 
+                      tick={{fill: '#94a3b8', fontWeight: 600}} 
+                      axisLine={false}
+                      tickLine={false}
+                      unit="%"
+                    />
+                    <Tooltip 
+                      contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 10px 25px -5px rgb(0 0 0 / 0.1)', padding: '12px' }}
+                      labelStyle={{ fontWeight: '800', color: '#1e293b', marginBottom: '4px', fontSize: '12px' }}
+                      itemStyle={{ fontSize: '11px', padding: '2px 0' }}
+                      formatter={(value: number, name: string) => [
+                        `${value.toFixed(1)}%`, 
+                        name === 'tcp' ? 'TCP (Control)' : name === 'ntcp' ? 'NTCP (OAR Risk)' : 'Therapeutic Window'
+                      ]}
+                    />
+                    <Legend iconType="circle" wrapperStyle={{ fontSize: '10px', fontWeight: 800, paddingTop: '20px' }} />
+                    <ReferenceLine x={nDose.toString()} stroke="#cbd5e1" strokeDasharray="4 4" label={{ value: 'Plan Dose', position: 'top', fill: '#94a3b8', fontSize: 10, fontWeight: 800 }} />
+                    
+                    <Area 
+                      type="monotone" 
+                      dataKey="window" 
+                      stroke="none" 
+                      fill="#10b981" 
+                      fillOpacity={0.1} 
+                      name="Window"
+                    />
+                    
+                    <Line name="tcp" type="monotone" dataKey="tcp" stroke="#10b981" strokeWidth={4} dot={false} animationDuration={1500} />
+                    <Line name="ntcp" type="monotone" dataKey="ntcp" stroke="#ef4444" strokeWidth={4} dot={false} animationDuration={1500} />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+              
+              <div className="flex items-center gap-3 p-4 bg-emerald-50 rounded-2xl border border-emerald-100/50">
+                <BookOpen size={18} className="text-emerald-600 flex-shrink-0" />
+                <p className="text-[11px] text-emerald-800 leading-relaxed font-medium">
+                  The <span className="font-black">Therapeutic Window</span> is maximized where the separation between the TCP and NTCP curves is greatest. Radiobiologically, higher fractions per day (hypofractionation) can shift these curves depending on the relative α/β of the tumour vs late-reacting tissues.
+                </p>
+              </div>
             </div>
-            <p className="text-[10px] text-slate-400 mt-4 text-center">
-              The shaded green area represents the <span className="font-bold text-emerald-600">Therapeutic Window</span>. 
-              Adjust dose-per-fraction or OAR parameters to see the curves shift.
-            </p>
+
+            {/* Working Section */}
+            {results && (
+              <div className="bg-bg-primary rounded-3xl border border-[var(--border-color)] p-8 shadow-sm">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="p-2 bg-black/5 dark:bg-white/5 rounded-xl">
+                    <Calculator size={18} className="text-slate-600" />
+                  </div>
+                  <h4 className="text-xs font-black text-text-primary uppercase tracking-widest">Model Validation (Show Working)</h4>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 font-mono text-[11px]">
+                  <div className="space-y-4">
+                    <div className="p-4 bg-bg-secondary rounded-2xl border border-slate-100">
+                      <p className="text-[9px] font-black text-text-secondary uppercase tracking-widest mb-2">Step 1: Cell Survival</p>
+                      <p className="text-text-primary">SF_fx = exp(-αd - βd²)</p>
+                      <p className="text-sky-600 font-bold mt-1">= {results.sf_per_fx.toExponential(3)}</p>
+                    </div>
+                    <div className="p-4 bg-bg-secondary rounded-2xl border border-slate-100">
+                      <p className="text-[9px] font-black text-text-secondary uppercase tracking-widest mb-2">Step 2: Total Survival</p>
+                      <p className="text-text-primary">SF_total = (SF_fx)^n</p>
+                      <p className="text-sky-600 font-bold mt-1">= {results.sf_total.toExponential(3)}</p>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-4">
+                    <div className="p-4 bg-bg-secondary rounded-2xl border border-slate-100">
+                      <p className="text-[9px] font-black text-text-secondary uppercase tracking-widest mb-2">Step 3: Poisson TCP</p>
+                      <p className="text-text-primary">TCP = exp(-N₀ · SF_total)</p>
+                      <p className="text-emerald-600 font-bold mt-1">= {results.tcp.toFixed(4)}%</p>
+                    </div>
+                    <div className="p-4 bg-bg-secondary rounded-2xl border border-slate-100">
+                      <p className="text-[9px] font-black text-text-secondary uppercase tracking-widest mb-2">Plan Details</p>
+                      <p className="text-text-muted font-medium">{nDose} Gy / {nFx} Fx / {dpf.toFixed(2)} Gy per Fx</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
-
-      {/* Validation Section */}
-      {results && (
-        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 mt-6">
-          <div className="flex items-start gap-3">
-            <div className="p-2 bg-slate-200 rounded-lg text-slate-600">
-              <Calculator className="w-5 h-5" />
-            </div>
-            <div className="w-full">
-              <h4 className="text-sm font-bold text-slate-800 mb-2">Calculation Validation (Show Working)</h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 font-mono text-xs text-slate-600 bg-white p-4 rounded-xl border border-slate-200">
-                <div className="space-y-2">
-                  <p><span className="font-bold text-slate-400">Input:</span> {nDose} Gy, {nFx} fx, {dpf.toFixed(2)} Gy/fx</p>
-                  <p><span className="font-bold text-slate-400">Params:</span> α={selectedTumour.alpha}, β={selectedTumour.beta}, N₀=10^{logN0.toFixed(1)}</p>
-                  <p><span className="font-bold text-slate-400">SF_per_fx:</span> exp(-{selectedTumour.alpha}×{dpf.toFixed(2)} - {selectedTumour.beta}×{dpf.toFixed(2)}²) = {results.sf_per_fx.toExponential(3)}</p>
-                </div>
-                <div className="space-y-2">
-                  <p><span className="font-bold text-slate-400">SF_total:</span> ({results.sf_per_fx.toExponential(3)})^{nFx} = {results.sf_total.toExponential(3)}</p>
-                  <p><span className="font-bold text-slate-400">TCP:</span> exp(-10^{logN0.toFixed(1)} × {results.sf_total.toExponential(3)})</p>
-                  <p><span className="font-bold text-emerald-600">Result:</span> {results.tcp.toFixed(2)}%</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

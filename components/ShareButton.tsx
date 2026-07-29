@@ -34,7 +34,7 @@ const ShareButton: React.FC<ShareButtonProps> = ({ className = '', variant = 'ic
     return (
       <button
         onClick={handleShare}
-        className={`flex items-center justify-center gap-2 px-4 py-2 bg-green-600 text-white rounded-xl font-bold text-xs hover:bg-green-700 transition shadow-md ${className}`}
+        className={`flex items-center justify-center gap-2 px-4 py-2 bg-green-600 text-text-primary rounded-xl font-bold text-xs hover:bg-green-700 transition shadow-md ${className}`}
       >
         <Share2 className="w-4 h-4" />
         Share via WhatsApp
@@ -45,7 +45,7 @@ const ShareButton: React.FC<ShareButtonProps> = ({ className = '', variant = 'ic
   return (
     <button
       onClick={handleShare}
-      className={`rounded-xl text-blue-200 hover:text-white hover:bg-white/5 transition-all ${className || 'p-2'}`}
+      className={`rounded-xl text-blue-200 hover:text-text-primary hover:bg-black/5 dark:bg-white/5 transition-all ${className || 'p-2'}`}
       aria-label="Share app"
     >
       <Share2 className="w-4 h-4 drop-shadow-sm shrink-0" />

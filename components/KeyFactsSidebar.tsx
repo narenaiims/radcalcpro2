@@ -38,13 +38,13 @@ const KeyFactsSidebar: React.FC<KeyFactsSidebarProps> = ({ isOpen, onClose, onOp
               initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 210 }}
               className="fixed right-0 top-0 h-full w-80 z-50 overflow-y-auto shadow-2xl"
-              style={{ background: 'linear-gradient(180deg,#0d1929 0%,#0a1020 100%)', borderLeft: '1px solid #1e3a5f' }}
+              style={{ background: 'linear-gradient(180deg,#0f172a 0%,#020617 100%)', borderLeft: '1px solid #1e293b' }}
             >
               {/* Sidebar header */}
-              <div className="sticky top-0 px-4 py-4 border-b border-slate-800/80 flex items-center justify-between"
-                style={{ background: '#0d1929' }}>
+              <div className="sticky top-0 px-4 py-4 border-b border-[var(--border-color)] flex items-center justify-between"
+                style={{ background: '#0f172a' }}>
                 <div className="flex items-center gap-2">
-                  <GraduationCap className="w-5 h-5 text-cyan-400" />
+                  <GraduationCap className="w-5 h-5 text-sky-400" />
                   <span className="text-lg font-black uppercase tracking-tight text-slate-100 font-display">
                     {title}
                   </span>
@@ -54,7 +54,7 @@ const KeyFactsSidebar: React.FC<KeyFactsSidebarProps> = ({ isOpen, onClose, onOp
               <div className="p-4 space-y-4 pb-24">
                 {data.map((sec, si) => (
                   <div key={si}
-                    style={{ borderLeftColor: sec.accent, borderLeftWidth: 3, borderLeftStyle: 'solid', background: sec.bg, borderRadius: 12, border: `1px solid ${sec.border}`, borderLeft: `3px solid ${sec.accent}` }}
+                    style={{ borderLeftColor: sec.accent, borderLeftWidth: 3, borderLeftStyle: 'solid', background: sec.bg, borderRadius: 12, border: `1px solid ${sec.border}` }}
                     className="px-4 py-3"
                   >
                     <button
@@ -65,8 +65,8 @@ const KeyFactsSidebar: React.FC<KeyFactsSidebarProps> = ({ isOpen, onClose, onOp
                         {sec.emoji} {sec.title}
                       </p>
                       {expandedSec === si
-                        ? <ChevronUp className="w-4 h-4 text-slate-400" />
-                        : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                        ? <ChevronUp className="w-4 h-4 text-text-secondary" />
+                        : <ChevronDown className="w-4 h-4 text-text-secondary" />}
                     </button>
                     <AnimatePresence initial={false}>
                       {expandedSec === si && (
@@ -76,7 +76,7 @@ const KeyFactsSidebar: React.FC<KeyFactsSidebarProps> = ({ isOpen, onClose, onOp
                         >
                           <div className="mt-3 space-y-2.5">
                             {sec.rows.map((row, ri) => (
-                              <div key={ri} className="flex items-start justify-between gap-3 py-1 border-b border-white/5 last:border-0">
+                              <div key={ri} className="flex items-start justify-between gap-3 py-1 border-b border-[var(--border-color)] last:border-0">
                                 <span className="text-[13px] text-slate-200 flex-1 leading-tight">{row.k}</span>
                                 <span className={`text-[13px] font-bold text-right flex-shrink-0 ${row.mono ? 'font-mono' : ''}`}
                                   style={{ color: sec.accent }}>
@@ -90,7 +90,7 @@ const KeyFactsSidebar: React.FC<KeyFactsSidebarProps> = ({ isOpen, onClose, onOp
                     </AnimatePresence>
                     {/* Always show first row as preview when collapsed */}
                     {expandedSec !== si && sec.rows.length > 0 && (
-                      <p className="text-[12px] text-slate-400 mt-1.5 truncate">
+                      <p className="text-[12px] text-text-secondary mt-1.5 truncate">
                         {sec.rows[0].k}: <span className="font-mono" style={{ color: sec.accent }}>{sec.rows[0].v}</span>
                       </p>
                     )}
@@ -109,7 +109,7 @@ const KeyFactsSidebar: React.FC<KeyFactsSidebarProps> = ({ isOpen, onClose, onOp
                 style={{ background: 'linear-gradient(135deg, #ef4444, #b91c1c)', border: '2px solid rgba(255,255,255,0.2)' }}
                 title="Close Sidebar"
               >
-                <XCircle className="w-5 h-5 text-white" />
+                <XCircle className="w-5 h-5 text-text-primary" />
               </motion.button>
             </motion.aside>
           </>
@@ -126,7 +126,7 @@ const KeyFactsSidebar: React.FC<KeyFactsSidebarProps> = ({ isOpen, onClose, onOp
           style={{ background: 'linear-gradient(135deg, #0ea5e9, #2563eb)', border: '2px solid rgba(255,255,255,0.2)' }}
           title={title}
         >
-          <BookOpen className="w-5 h-5 text-white" />
+          <BookOpen className="w-5 h-5 text-text-primary" />
         </motion.button>
       )}
     </>

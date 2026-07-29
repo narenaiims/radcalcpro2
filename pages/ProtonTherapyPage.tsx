@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Zap, 
@@ -10,7 +10,8 @@ import {
   Shield,
   Layers,
   TrendingUp,
-  AlertCircle
+  AlertCircle,
+  RotateCcw
 } from 'lucide-react';
 import { 
   AreaChart, 
@@ -23,6 +24,7 @@ import {
   ReferenceLine
 } from 'recharts';
 import KeyFactsSidebar, { KeyFactSection } from '../components/KeyFactsSidebar';
+import { ExportButton, ClinicalReport } from '../src/components/ClinicalPDFExport';
 
 // ─── TYPES & CONSTANTS ───────────────────────────────────────────────────────
 
@@ -102,193 +104,27 @@ const SIDEBAR_DATA: KeyFactSection[] = [
 export default function ProtonTherapyPage() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
+  const reportData: ClinicalReport = useMemo(() => {
+    return {
+      title: "Proton Therapy Physical & Radiobiological Analysis Report",
+      toolName: "ProtonTherapy",
+      parameters: [
+        { label: 'Radiation Type', value: 'Heavy Charged Particles (Protons)' },
+        { label: 'Reference Photon Energy', value: '6 MV Photons' },
+        { label: 'Standard Proton RBE', value: '1.1 (Generic Clinical Constant)' },
+        { label: 'Range Uncertainty', value: '3.5% + 1mm (Safety Margin)' },
+      ],
+      results: [
+        { label: 'Peak Characteristic', value: 'Bragg Peak at depth (Finite Range, Zero Exit Dose)' },
+        { label: 'SOBP', value: 'Spread-Out Bragg Peak for target coverage' },
+        { label: 'Distal Edge RBE', value: 'Elevated RBE (up to 1.3 - 1.5) at end of range' },
+      ],
+      interpretation: `Proton therapy provides physical selectivity via Bragg Peak energy deposition, eliminating distal exit dose and reducing integral dose to normal tissue.`
+    };
+  }, []);
+
   return (
-    <div className="min-h-screen bg-[#080c14] text-slate-200 font-sans selection:bg-sky-500/30">
-      {/* Background Glow */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-[20%] -right-[10%] w-[60%] h-[60%] bg-sky-900/10 blur-[120px] rounded-full" />
-        <div className="absolute -bottom-[20%] -left-[10%] w-[60%] h-[60%] bg-blue-900/10 blur-[120px] rounded-full" />
-      </div>
-
-      <div className="relative max-w-6xl mx-auto px-6 py-12">
-        {/* Header */}
-        <header className="mb-12">
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex items-center gap-4 mb-4"
-          >
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
-              <Zap className="text-white" size={24} />
-            </div>
-            <div>
-              <h1 className="text-3xl font-black text-white tracking-tight flex items-center gap-3">
-                Proton Therapy
-                <span className="text-[10px] font-mono bg-sky-500/10 text-sky-400 border border-sky-500/20 px-2 py-0.5 rounded-full uppercase tracking-widest">
-                  Reference Guide
-                </span>
-              </h1>
-              <p className="text-slate-400 text-sm">
-                Understanding the physics and radiobiology of heavy charged particle therapy.
-              </p>
-            </div>
-          </motion.div>
-        </header>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Left Column: Key Concepts */}
-          <div className="lg:col-span-4 space-y-6">
-            <section className="bg-slate-900/50 border border-slate-800 rounded-3xl p-6 backdrop-blur-sm">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-sky-400 mb-6 flex items-center gap-2">
-                <Layers size={14} /> Core Principles
-              </h2>
-              
-              <div className="space-y-4">
-                {[
-                  { title: "Bragg Peak", desc: "The phenomenon where protons deposit most of their energy at a specific depth, followed by a sharp drop-off." },
-                  { title: "SOBP", desc: "Spread-Out Bragg Peak: Superimposing multiple Bragg peaks of different energies to cover a target volume." },
-                  { title: "RBE of 1.1", desc: "Protons are roughly 10% more biologically effective than megavoltage photons." },
-                  { title: "Range Uncertainty", desc: "Sensitivity to tissue density variations (CT Hounsfield units) and patient motion." }
-                ].map((item, i) => (
-                  <div key={i} className="group p-4 rounded-2xl bg-slate-800/30 border border-slate-700/50 hover:border-sky-500/50 transition-all">
-                    <h3 className="text-sm font-bold text-white mb-1 group-hover:text-sky-400 transition-colors">{item.title}</h3>
-                    <p className="text-xs text-slate-400 leading-relaxed">{item.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <section className="bg-slate-900/30 border border-slate-800/50 rounded-3xl p-6">
-              <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-4 flex items-center gap-2">
-                <Shield size={12} /> Clinical Advantages
-              </h3>
-              <ul className="space-y-3">
-                {[
-                  "Reduced integral dose to normal tissues",
-                  "No exit dose beyond the target",
-                  "Ideal for pediatric malignancies",
-                  "Superior for base of skull & CNS lesions"
-                ].map((text, i) => (
-                  <li key={i} className="flex items-start gap-2 text-xs text-slate-400">
-                    <ChevronRight size={14} className="text-sky-500 mt-0.5 shrink-0" />
-                    {text}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </div>
-
-          {/* Right Column: Visualizations */}
-          <div className="lg:col-span-8 space-y-6">
-            {/* Depth Dose Chart */}
-            <div className="bg-slate-900/50 border border-slate-800 rounded-3xl p-8 backdrop-blur-sm h-[450px] flex flex-col">
-              <div className="flex items-center justify-between mb-8">
-                <div>
-                  <h3 className="text-sm font-bold text-white mb-1">Depth Dose Distribution</h3>
-                  <p className="text-[11px] text-slate-500">Comparison between Photons (6MV) and Protons.</p>
-                </div>
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
-                    <div className="w-3 h-3 rounded-full bg-sky-400" /> Proton
-                  </div>
-                  <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
-                    <div className="w-3 h-3 rounded-full bg-slate-600" /> Photon
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex-1 min-h-0">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={BRAGG_PEAK_DATA} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
-                    <defs>
-                      <linearGradient id="colorProton" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.3}/>
-                        <stop offset="95%" stopColor="#38bdf8" stopOpacity={0}/>
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
-                    <XAxis 
-                      dataKey="depth" 
-                      stroke="#475569" 
-                      fontSize={10} 
-                      tickFormatter={(v) => `${v} cm`}
-                      label={{ value: 'Depth (cm)', position: 'insideBottom', offset: -5, fontSize: 10, fill: '#475569' }}
-                    />
-                    <YAxis 
-                      stroke="#475569" 
-                      fontSize={10} 
-                      domain={[0, 110]}
-                      tickFormatter={(v) => `${v}%`}
-                      label={{ value: 'Relative Dose', angle: -90, position: 'insideLeft', fontSize: 10, fill: '#475569' }}
-                    />
-                    <Tooltip 
-                      contentStyle={{ backgroundColor: '#0f172a', border: '1px solid #1e293b', borderRadius: '12px', fontSize: '10px' }}
-                      itemStyle={{ fontSize: '10px' }}
-                    />
-                    <Area 
-                      type="monotone" 
-                      dataKey="proton" 
-                      stroke="#38bdf8" 
-                      strokeWidth={3} 
-                      fillOpacity={1} 
-                      fill="url(#colorProton)" 
-                      animationDuration={1500}
-                    />
-                    <Area 
-                      type="monotone" 
-                      dataKey="photon" 
-                      stroke="#475569" 
-                      strokeWidth={2} 
-                      strokeDasharray="5 5"
-                      fill="transparent"
-                      animationDuration={1500}
-                    />
-                    <ReferenceLine x={10} stroke="#f43f5e" strokeDasharray="3 3" label={{ value: 'Bragg Peak', position: 'top', fill: '#f43f5e', fontSize: 10 }} />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            {/* Comparison Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-slate-900/40 border border-slate-800 rounded-2xl p-6">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-8 h-8 rounded-lg bg-sky-500/20 flex items-center justify-center">
-                    <Activity className="text-sky-400" size={18} />
-                  </div>
-                  <h4 className="text-sm font-bold text-white">Physical Selectivity</h4>
-                </div>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Protons have a finite range. Beyond the Bragg peak, the dose drops to near zero, sparing critical structures located deep to the target.
-                </p>
-              </div>
-              <div className="bg-slate-900/40 border border-slate-800 rounded-2xl p-6">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-8 h-8 rounded-lg bg-rose-500/20 flex items-center justify-center">
-                    <TrendingUp className="text-rose-400" size={18} />
-                  </div>
-                  <h4 className="text-sm font-bold text-white">Biological Effect</h4>
-                </div>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  The LET increases as protons slow down, reaching a maximum at the distal edge of the SOBP. This leads to a slight increase in RBE at the end of the range.
-                </p>
-              </div>
-            </div>
-
-            {/* Warning Box */}
-            <div className="bg-amber-950/20 border border-amber-900/30 rounded-2xl p-4 flex gap-4">
-              <AlertCircle className="text-amber-500 shrink-0" size={20} />
-              <div>
-                <h4 className="text-xs font-bold text-amber-200 mb-1">Clinical Note: Range Uncertainty</h4>
-                <p className="text-[11px] text-amber-200/70 leading-relaxed">
-                  Range uncertainty (typically 3.5% + 1mm) is a critical factor in proton planning. Beams are rarely pointed directly at critical OARs to avoid "overshoot" due to density variations.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
+    <div className="max-w-5xl mx-auto space-y-6 pb-12">
       <KeyFactsSidebar 
         data={SIDEBAR_DATA} 
         isOpen={isSidebarOpen} 
@@ -296,18 +132,183 @@ export default function ProtonTherapyPage() {
         onOpen={() => setIsSidebarOpen(true)} 
       />
 
-      {/* Footer */}
-      <footer className="max-w-6xl mx-auto px-6 pb-12">
-        <div className="pt-8 border-t border-slate-800/50 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-2 text-[10px] font-mono text-slate-500">
-            <BookOpen size={12} />
-            Reference: Paganetti H. Proton Therapy Physics.
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4">
+        <div>
+          <h1 className="text-xl font-bold text-text-primary flex items-center gap-2">
+            <Zap className="w-5 h-5 text-sky-600" />
+            Proton Therapy Physics &amp; Radiobiology
+          </h1>
+          <p className="text-xs text-text-muted mt-0.5">
+            Bragg Peak depth-dose analysis, RBE 1.1 considerations &amp; SOBP principles
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <ExportButton report={reportData} />
+          <button
+            onClick={() => setIsSidebarOpen(false)}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            title="Reset"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Left Column: Key Concepts */}
+        <div className="lg:col-span-4 space-y-4">
+          <section className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-4 shadow-2xs">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3 flex items-center gap-1.5">
+              <Layers className="w-4 h-4 text-sky-500" /> Core Principles
+            </h2>
+            
+            <div className="space-y-3">
+              {[
+                { title: "Bragg Peak", desc: "The phenomenon where protons deposit most of their energy at a specific depth, followed by a sharp drop-off." },
+                { title: "SOBP", desc: "Spread-Out Bragg Peak: Superimposing multiple Bragg peaks of different energies to cover a target volume." },
+                { title: "RBE of 1.1", desc: "Protons are roughly 10% more biologically effective than megavoltage photons." },
+                { title: "Range Uncertainty", desc: "Sensitivity to tissue density variations (CT Hounsfield units) and patient motion." }
+              ].map((item, i) => (
+                <div key={i} className="p-3 rounded-lg bg-bg-secondary border border-[var(--border-color)]">
+                  <h3 className="text-xs font-bold text-text-primary mb-0.5">{item.title}</h3>
+                  <p className="text-[11px] text-slate-600 leading-normal">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-4 shadow-2xs">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3 flex items-center gap-1.5">
+              <Shield className="w-4 h-4 text-emerald-500" /> Clinical Advantages
+            </h3>
+            <ul className="space-y-2">
+              {[
+                "Reduced integral dose to normal tissues",
+                "No exit dose beyond the target",
+                "Ideal for pediatric malignancies",
+                "Superior for base of skull & CNS lesions"
+              ].map((text, i) => (
+                <li key={i} className="flex items-start gap-2 text-xs text-text-primary">
+                  <ChevronRight className="w-3.5 h-3.5 text-sky-500 mt-0.5 shrink-0" />
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        {/* Right Column: Visualizations */}
+        <div className="lg:col-span-8 space-y-4">
+          {/* Depth Dose Chart */}
+          <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-5 shadow-2xs h-[420px] flex flex-col">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-text-primary">Depth Dose Distribution</h3>
+                <p className="text-[11px] text-text-muted">Comparison between Photons (6MV) and Protons</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-600">
+                  <div className="w-2.5 h-2.5 rounded-full bg-sky-500" /> Proton
+                </div>
+                <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-600">
+                  <div className="w-2.5 h-2.5 rounded-full bg-slate-400" /> Photon
+                </div>
+              </div>
+            </div>
+
+            <div className="flex-1 min-h-0">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={BRAGG_PEAK_DATA} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
+                  <defs>
+                    <linearGradient id="colorProton" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#0284c7" stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor="#0284c7" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                  <XAxis 
+                    dataKey="depth" 
+                    stroke="#64748b" 
+                    fontSize={10} 
+                    tickFormatter={(v) => `${v} cm`}
+                    label={{ value: 'Depth (cm)', position: 'insideBottom', offset: -5, fontSize: 10, fill: '#64748b' }}
+                  />
+                  <YAxis 
+                    stroke="#64748b" 
+                    fontSize={10} 
+                    domain={[0, 110]}
+                    tickFormatter={(v) => `${v}%`}
+                    label={{ value: 'Relative Dose', angle: -90, position: 'insideLeft', fontSize: 10, fill: '#64748b' }}
+                  />
+                  <Tooltip 
+                    contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '11px', color: '#0f172a' }}
+                    itemStyle={{ fontSize: '11px' }}
+                  />
+                  <Area 
+                    type="monotone" 
+                    dataKey="proton" 
+                    stroke="#0284c7" 
+                    strokeWidth={2.5} 
+                    fillOpacity={1} 
+                    fill="url(#colorProton)" 
+                    animationDuration={1000}
+                  />
+                  <Area 
+                    type="monotone" 
+                    dataKey="photon" 
+                    stroke="#94a3b8" 
+                    strokeWidth={2} 
+                    strokeDasharray="4 4"
+                    fill="transparent"
+                    animationDuration={1000}
+                  />
+                  <ReferenceLine x={10} stroke="#e11d48" strokeDasharray="3 3" label={{ value: 'Bragg Peak', position: 'top', fill: '#e11d48', fontSize: 10 }} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
           </div>
-          <div className="text-[10px] text-slate-600">
-            © 2026 Radiobiology Toolkit · Educational Module
+
+          {/* Comparison Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-4 shadow-2xs">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="p-1.5 bg-sky-50 rounded-lg">
+                  <Activity className="text-sky-600 w-4 h-4" />
+                </div>
+                <h4 className="text-xs font-bold text-text-primary">Physical Selectivity</h4>
+              </div>
+              <p className="text-xs text-slate-600 leading-normal">
+                Protons have a finite range. Beyond the Bragg peak, the dose drops to near zero, sparing critical structures located deep to the target.
+              </p>
+            </div>
+            <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-4 shadow-2xs">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="p-1.5 bg-rose-50 rounded-lg">
+                  <TrendingUp className="text-rose-600 w-4 h-4" />
+                </div>
+                <h4 className="text-xs font-bold text-text-primary">Biological Effect</h4>
+              </div>
+              <p className="text-xs text-slate-600 leading-normal">
+                The LET increases as protons slow down, reaching a maximum at the distal edge of the SOBP. This leads to a slight increase in RBE at the end of the range.
+              </p>
+            </div>
+          </div>
+
+          {/* Warning Box */}
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex gap-3">
+            <AlertCircle className="text-amber-600 w-5 h-5 shrink-0 mt-0.5" />
+            <div>
+              <h4 className="text-xs font-bold text-amber-900 mb-0.5">Clinical Note: Range Uncertainty</h4>
+              <p className="text-xs text-amber-800 leading-normal">
+                Range uncertainty (typically 3.5% + 1mm) is a critical factor in proton planning. Beams are rarely pointed directly at critical OARs to avoid "overshoot" due to density variations.
+              </p>
+            </div>
           </div>
         </div>
-      </footer>
+      </div>
     </div>
   );
 }

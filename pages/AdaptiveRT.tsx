@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { BookOpen, ChevronRight, Activity, Target, Layers, Zap, Calculator, CheckSquare, AlertTriangle, X, ArrowRight, Info, AlertCircle, CheckCircle2 } from "lucide-react";
+import { BookOpen, ChevronRight, Activity, Target, Layers, Zap, Calculator, CheckSquare, AlertTriangle, X, ArrowRight, Info, AlertCircle, CheckCircle2, RotateCcw } from "lucide-react";
 import KeyFactsSidebar, { KeyFactSection } from '../components/KeyFactsSidebar';
 import { AnimatedNumber } from '../src/components/AnimatedNumber';
-
+import { ExportButton, ClinicalReport } from '../src/components/ClinicalPDFExport';
 import { NumberInput } from '../src/components/NumberInput';
 
 // --- DATA ---
@@ -11,7 +11,7 @@ const ART_TYPES = [
   {
     id: "online",
     name: "Online ART",
-    icon: <Zap className="w-5 h-5 text-amber-400" />,
+    icon: <Zap className="w-5 h-5 text-amber-600 dark:text-amber-400" />,
     description: "Adaptation performed while the patient is on the treatment couch.",
     pros: ["Accounts for daily anatomical changes", "Maximal normal tissue sparing", "Enables margin reduction"],
     cons: ["Time-consuming (patient on couch)", "Requires fast auto-contouring and planning", "Intensive QA requirements"],
@@ -20,7 +20,7 @@ const ART_TYPES = [
   {
     id: "offline",
     name: "Offline ART",
-    icon: <Layers className="w-5 h-5 text-cyan-400" />,
+    icon: <Layers className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />,
     description: "Adaptation performed between fractions based on imaging trends.",
     pros: ["Less time pressure", "Standard QA processes can be used", "Better for systematic changes (e.g., weight loss)"],
     cons: ["Does not account for daily random variations", "Requires additional planning time between fractions"],
@@ -196,7 +196,7 @@ export default function AdaptiveRT() {
     if (score >= 5 || calcState.oarStatus === "exceeded") {
       return { text: "RE-PLAN REQUIRED", color: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/20", glow: "shadow-[0_0_30px_rgba(239,68,68,0.3)]", dot: "bg-red-500", score };
     } else if (score >= 3) {
-      return { text: "MONITOR & REVIEW", color: "text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/20", glow: "shadow-[0_0_30px_rgba(245,158,11,0.3)]", dot: "bg-amber-500", score };
+      return { text: "MONITOR & REVIEW", color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/20", glow: "shadow-[0_0_30px_rgba(245,158,11,0.3)]", dot: "bg-amber-500", score };
     } else {
       return { text: "CONTINUE TREATMENT", color: "text-green-400", bg: "bg-green-500/10", border: "border-green-500/20", glow: "shadow-[0_0_30px_rgba(34,197,94,0.3)]", dot: "bg-green-500", score };
     }
@@ -225,32 +225,78 @@ export default function AdaptiveRT() {
   const eqd2Res = getEqd2Results();
   const timingRes = getTimingResults();
 
-  return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-300 font-sans selection:bg-cyan-500/30 pb-12">
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-zinc-950/80 backdrop-blur-md border-b border-white/10">
-        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-              <Target className="w-5 h-5 text-white" />
-            </div>
-            <h1 className="text-lg font-semibold text-zinc-100 tracking-tight">Adaptive RT Decision Tool</h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setShowUrgentModal(true)}
-              className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-sm font-medium text-red-400 transition-colors"
-            >
-              <AlertTriangle className="w-4 h-4" />
-              <span>Urgent Triggers</span>
-            </button>
-          </div>
-        </div>
-      </header>
+  const reportData: ClinicalReport = useMemo(() => {
+    return {
+      title: "Adaptive Radiotherapy Decision Report",
+      toolName: "AdaptiveRT",
+      parameters: [
+        { label: "Weight Loss", value: `${calcState.weightLoss}%` },
+        { label: "CBCT Shift", value: `${calcState.cbctShift} mm` },
+        { label: "Volume Change", value: `${calcState.volumeChange}%` },
+        { label: "OAR Status", value: calcState.oarStatus },
+      ],
+      results: [
+        { label: "Re-plan Recommendation", value: verdict.text, highlight: true },
+        { label: "Re-plan Score", value: `${verdict.score}` },
+        { label: "Estimated Missed Fx", value: `${timingRes.missedFx}` },
+        { label: "New Plan Ready By Fx", value: `#${timingRes.newPlanFx}` },
+      ],
+      interpretation: `Adaptive evaluation: Recommendation is ${verdict.text} (Score: ${verdict.score}).`
+    };
+  }, [calcState, verdict, timingRes]);
 
-      <main className="max-w-5xl mx-auto px-4 py-8 space-y-8">
+  const handleReset = () => {
+    setCalcState({
+      site: "hn",
+      fraction: 15,
+      weightLoss: 0,
+      cbctShift: 0,
+      volumeChange: 0,
+      oarStatus: "safe",
+      toxicity: 0
+    });
+    setEqd2State({ totalDose: 60, dosePerFx: 2, abRatio: 10 });
+    setTimingState({ triggerFx: 15, totalFx: 30, urgency: "standard", weekend: false });
+    setCheckedItems({});
+  };
+
+  return (
+    <div className="max-w-6xl mx-auto space-y-6 pb-12 px-6 sm:px-10 py-8">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4">
+        <div>
+          <h1 className="text-xl font-bold text-text-primary flex items-center gap-2">
+            <Activity className="w-5 h-5 text-sky-600" />
+            Adaptive Radiotherapy (ART) Decision Module
+          </h1>
+          <p className="text-xs text-text-muted mt-0.5">
+            Online vs Offline Adaptation · Re-plan Score · Timing Assessment · Clinical Workflow Checklist
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowUrgentModal(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold rounded-lg transition border border-red-200"
+          >
+            <AlertTriangle className="w-3.5 h-3.5 text-red-600" />
+            Urgent Triggers
+          </button>
+          <ExportButton report={reportData} />
+          <button
+            onClick={handleReset}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            title="Reset to defaults"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <main className="space-y-6">
         {/* Main Tabs */}
-        <div className="flex overflow-x-auto hide-scrollbar gap-2 p-1 bg-white/5 rounded-xl w-fit border border-white/5">
+        <div className="flex overflow-x-auto hide-scrollbar gap-1 p-1 bg-black/5 dark:bg-white/5 rounded-xl w-fit border border-[var(--border-color)]">
           {[
             { id: "overview", label: "Overview", icon: <Activity className="w-4 h-4" /> },
             { id: "calculators", label: "Calculators", icon: <Calculator className="w-4 h-4" /> },
@@ -259,10 +305,10 @@ export default function AdaptiveRT() {
             <button
               key={tab.id}
               onClick={() => setMainTab(tab.id)}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
                 mainTab === tab.id 
-                  ? "bg-white/10 text-white shadow-sm" 
-                  : "text-zinc-400 hover:text-zinc-200 hover:bg-white/5"
+                  ? "bg-bg-primary text-sky-700 shadow-sm border border-[var(--border-color)]" 
+                  : "text-slate-600 hover:text-text-primary hover:bg-black/10 dark:hover:bg-white/10/60"
               }`}
             >
               {tab.icon}
@@ -281,30 +327,30 @@ export default function AdaptiveRT() {
               exit={{ opacity: 0, y: -10 }}
               className="space-y-12"
             >
-              <section className="space-y-4">
-                <h2 className="text-3xl sm:text-4xl font-bold text-zinc-100 tracking-tight">
-                  Adapting to <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">Anatomical Changes</span>
+              <section className="space-y-3">
+                <h2 className="text-2xl font-bold text-text-primary tracking-tight">
+                  Adapting to <span className="text-sky-600">Anatomical & Biological Changes</span>
                 </h2>
-                <p className="text-lg text-zinc-400 max-w-3xl leading-relaxed">
-                  Adaptive Radiotherapy (ART) is a closed-loop process where the treatment plan is modified using feedback from image guidance to account for patient-specific anatomical or biological changes during the treatment course.
+                <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
+                  Adaptive Radiotherapy (ART) is a closed-loop clinical workflow where the treatment plan is systematically modified using feedback from daily or periodic image guidance to account for patient-specific anatomical or biological variations during treatment.
                 </p>
               </section>
 
               <section className="space-y-6">
-                <div className="flex items-center gap-2 border-b border-white/10 pb-4">
-                  <Activity className="w-5 h-5 text-cyan-400" />
-                  <h3 className="text-xl font-semibold text-zinc-100">ART Strategies</h3>
+                <div className="flex items-center gap-2 border-b border-[var(--border-color)] pb-3">
+                  <Activity className="w-5 h-5 text-sky-600" />
+                  <h3 className="text-lg font-bold text-text-primary">ART Strategies</h3>
                 </div>
                 
-                <div className="flex gap-2 p-1 bg-white/5 rounded-xl w-fit">
+                <div className="flex gap-2 p-1 bg-black/5 dark:bg-white/5 rounded-xl w-fit border border-[var(--border-color)]">
                   {ART_TYPES.map(type => (
                     <button
                       key={type.id}
                       onClick={() => setActiveArtTab(type.id)}
-                      className={`px-6 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                      className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
                         activeArtTab === type.id 
-                          ? "bg-white/10 text-white shadow-sm" 
-                          : "text-zinc-400 hover:text-zinc-200 hover:bg-white/5"
+                          ? "bg-bg-primary text-sky-700 shadow-sm border border-[var(--border-color)]" 
+                          : "text-slate-600 hover:text-text-primary hover:bg-black/10 dark:hover:bg-white/10/60"
                       }`}
                     >
                       {type.name}
@@ -320,36 +366,36 @@ export default function AdaptiveRT() {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
-                        className="col-span-2 bg-white/5 border border-white/10 rounded-2xl p-6 space-y-6"
+                        className="col-span-2 bg-bg-primary border border-[var(--border-color)] rounded-2xl p-6 shadow-sm space-y-6"
                       >
                         <div className="flex items-start gap-4">
-                          <div className="p-3 rounded-xl bg-white/5 border border-white/10">
+                          <div className="p-3 rounded-xl bg-sky-50 border border-sky-100">
                             {type.icon}
                           </div>
                           <div>
-                            <h4 className="text-lg font-semibold text-zinc-100">{type.name}</h4>
-                            <p className="text-zinc-400 mt-1">{type.description}</p>
+                            <h4 className="text-base font-bold text-text-primary">{type.name}</h4>
+                            <p className="text-sm text-slate-600 mt-1">{type.description}</p>
                           </div>
                         </div>
 
-                        <div className="grid sm:grid-cols-2 gap-6 pt-4 border-t border-white/10">
+                        <div className="grid sm:grid-cols-2 gap-6 pt-4 border-t border-[var(--border-color)]">
                           <div className="space-y-3">
-                            <h5 className="text-sm font-medium text-green-400 uppercase tracking-wider">Advantages</h5>
+                            <h5 className="text-xs font-bold text-emerald-700 uppercase tracking-wider">Advantages</h5>
                             <ul className="space-y-2">
                               {type.pros.map((pro, i) => (
-                                <li key={i} className="flex items-start gap-2 text-sm text-zinc-300">
-                                  <ChevronRight className="w-4 h-4 text-green-500/50 shrink-0 mt-0.5" />
+                                <li key={i} className="flex items-start gap-2 text-xs text-text-primary">
+                                  <ChevronRight className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                                   <span>{pro}</span>
                                 </li>
                               ))}
                             </ul>
                           </div>
                           <div className="space-y-3">
-                            <h5 className="text-sm font-medium text-red-400 uppercase tracking-wider">Challenges</h5>
+                            <h5 className="text-xs font-bold text-rose-700 uppercase tracking-wider">Challenges</h5>
                             <ul className="space-y-2">
                               {type.cons.map((con, i) => (
-                                <li key={i} className="flex items-start gap-2 text-sm text-zinc-300">
-                                  <ChevronRight className="w-4 h-4 text-red-500/50 shrink-0 mt-0.5" />
+                                <li key={i} className="flex items-start gap-2 text-xs text-text-primary">
+                                  <ChevronRight className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                                   <span>{con}</span>
                                 </li>
                               ))}
@@ -357,11 +403,11 @@ export default function AdaptiveRT() {
                           </div>
                         </div>
                         
-                        <div className="pt-4 border-t border-white/10">
-                           <h5 className="text-sm font-medium text-zinc-500 uppercase tracking-wider mb-2">Examples</h5>
+                        <div className="pt-4 border-t border-[var(--border-color)]">
+                           <h5 className="text-xs font-bold text-text-muted uppercase tracking-wider mb-2">Examples</h5>
                            <div className="flex flex-wrap gap-2">
                               {type.examples.map((ex, i) => (
-                                <span key={i} className="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-xs text-zinc-300">
+                                <span key={i} className="px-3 py-1 bg-black/5 dark:bg-white/5 border border-[var(--border-color)] rounded-full text-xs font-medium text-text-primary">
                                   {ex}
                                 </span>
                               ))}
@@ -373,28 +419,28 @@ export default function AdaptiveRT() {
                 </div>
               </section>
 
-              <section className="space-y-6">
-                <div className="flex items-center gap-2 border-b border-white/10 pb-4">
-                  <BookOpen className="w-5 h-5 text-cyan-400" />
-                  <h3 className="text-xl font-semibold text-zinc-100">Clinical Indications & Strategies</h3>
+              <section className="space-y-4">
+                <div className="flex items-center gap-2 border-b border-[var(--border-color)] pb-3">
+                  <BookOpen className="w-5 h-5 text-sky-600" />
+                  <h3 className="text-lg font-bold text-text-primary">Clinical Indications & Strategies</h3>
                 </div>
 
                 <div className="grid gap-4">
                   {CLINICAL_SITES.map((site, index) => (
-                    <div key={index} className="bg-white/5 border border-white/10 rounded-xl p-5 hover:bg-white/10 transition-colors">
-                      <h4 className="text-lg font-semibold text-cyan-400 mb-3">{site.site}</h4>
+                    <div key={index} className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-5 shadow-sm hover:border-slate-300 transition-colors">
+                      <h4 className="text-base font-bold text-sky-700 mb-3">{site.site}</h4>
                       <div className="grid sm:grid-cols-3 gap-4">
                         <div className="space-y-1">
-                          <span className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Rationale</span>
-                          <p className="text-sm text-zinc-300">{site.rationale}</p>
+                          <span className="text-xs font-bold text-text-muted uppercase tracking-wider">Rationale</span>
+                          <p className="text-xs text-text-primary leading-relaxed">{site.rationale}</p>
                         </div>
                         <div className="space-y-1">
-                          <span className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Strategy</span>
-                          <p className="text-sm text-zinc-300">{site.strategy}</p>
+                          <span className="text-xs font-bold text-text-muted uppercase tracking-wider">Strategy</span>
+                          <p className="text-xs text-text-primary leading-relaxed">{site.strategy}</p>
                         </div>
                         <div className="space-y-1">
-                          <span className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Clinical Benefit</span>
-                          <p className="text-sm text-zinc-300">{site.benefit}</p>
+                          <span className="text-xs font-bold text-text-muted uppercase tracking-wider">Clinical Benefit</span>
+                          <p className="text-xs text-text-primary leading-relaxed">{site.benefit}</p>
                         </div>
                       </div>
                     </div>
@@ -411,53 +457,50 @@ export default function AdaptiveRT() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="space-y-8"
+              className="space-y-6"
             >
               {/* Calc 1: Re-plan Need Assessment */}
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-6">
-                <div className="flex items-center gap-3 border-b border-white/10 pb-4">
-                  <div className="p-2 bg-cyan-500/20 rounded-lg">
-                    <Activity className="w-5 h-5 text-cyan-400" />
+              <div className="bg-bg-primary border border-[var(--border-color)] rounded-2xl p-6 shadow-sm space-y-6">
+                <div className="flex items-center gap-3 border-b border-[var(--border-color)] pb-4">
+                  <div className="p-2 bg-sky-50 border border-sky-100 rounded-lg">
+                    <Activity className="w-5 h-5 text-sky-600" />
                   </div>
-                  <h3 className="text-xl font-semibold text-zinc-100">Re-plan Need Assessment</h3>
+                  <h3 className="text-lg font-bold text-text-primary">Re-plan Need Assessment</h3>
                 </div>
                 
                 <div className="grid md:grid-cols-2 gap-8">
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-zinc-400 uppercase">Weight Loss (%)</label>
+                        <label className="text-xs font-bold text-text-muted uppercase">Weight Loss (%)</label>
                         <NumberInput 
-                           
                           value={calcState.weightLoss}
                           onChange={e => setCalcState({...calcState, weightLoss: Number(e.target.value)})}
-                          className="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-cyan-500"
+                          className="w-full bg-bg-secondary border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-text-primary focus:outline-none focus:border-sky-500"
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-zinc-400 uppercase">CBCT Shift (mm)</label>
+                        <label className="text-xs font-bold text-text-muted uppercase">CBCT Shift (mm)</label>
                         <NumberInput 
-                           
                           value={calcState.cbctShift}
                           onChange={e => setCalcState({...calcState, cbctShift: Number(e.target.value)})}
-                          className="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-cyan-500"
+                          className="w-full bg-bg-secondary border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-text-primary focus:outline-none focus:border-sky-500"
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-zinc-400 uppercase">Volume Change (%)</label>
+                        <label className="text-xs font-bold text-text-muted uppercase">Volume Change (%)</label>
                         <NumberInput 
-                           
                           value={calcState.volumeChange}
                           onChange={e => setCalcState({...calcState, volumeChange: Number(e.target.value)})}
-                          className="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-cyan-500"
+                          className="w-full bg-bg-secondary border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-text-primary focus:outline-none focus:border-sky-500"
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-zinc-400 uppercase">Toxicity Grade</label>
+                        <label className="text-xs font-bold text-text-muted uppercase">Toxicity Grade</label>
                         <select 
                           value={calcState.toxicity}
                           onChange={e => setCalcState({...calcState, toxicity: Number(e.target.value)})}
-                          className="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-cyan-500"
+                          className="w-full bg-bg-secondary border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-text-primary focus:outline-none focus:border-sky-500"
                         >
                           <option value={0}>Grade 0-1</option>
                           <option value={2}>Grade 2</option>
@@ -467,11 +510,11 @@ export default function AdaptiveRT() {
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-zinc-400 uppercase">OAR Status on CBCT</label>
+                      <label className="text-xs font-bold text-text-muted uppercase">OAR Status on CBCT</label>
                       <select 
                         value={calcState.oarStatus}
                         onChange={e => setCalcState({...calcState, oarStatus: e.target.value})}
-                        className="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-cyan-500"
+                        className="w-full bg-bg-secondary border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-text-primary focus:outline-none focus:border-sky-500"
                       >
                         <option value="safe">Safe (Well below tolerance)</option>
                         <option value="approaching">Approaching Tolerance</option>
@@ -480,17 +523,17 @@ export default function AdaptiveRT() {
                     </div>
                   </div>
                   
-                  <div className={`flex flex-col items-center justify-center p-6 rounded-xl border transition-all duration-500 ${verdict.bg} ${verdict.border} ${verdict.glow}`}>
-                    <div className="text-sm text-zinc-400 mb-2 uppercase tracking-wider font-medium">Assessment Score: {verdict.score}</div>
-                    <div className={`text-2xl sm:text-3xl font-bold text-center flex items-center justify-center gap-3 ${verdict.color}`}>
-                      <span className="relative flex h-4 w-4">
-                        <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${verdict.dot}`}></span>
-                        <span className={`relative inline-flex rounded-full h-4 w-4 ${verdict.dot}`}></span>
+                  <div className="flex flex-col items-center justify-center p-6 rounded-xl border border-sky-200 bg-sky-50/50">
+                    <div className="text-xs text-text-muted mb-2 uppercase tracking-wider font-bold">Assessment Score: {verdict.score}</div>
+                    <div className="text-xl sm:text-2xl font-black text-center flex items-center justify-center gap-3 text-sky-900">
+                      <span className="relative flex h-3 w-3">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-3 w-3 bg-sky-600"></span>
                       </span>
                       {verdict.text}
                     </div>
                     {verdict.score >= 5 && (
-                      <p className="text-sm text-red-300/80 text-center mt-4">
+                      <p className="text-xs text-rose-700 text-center mt-3 font-semibold">
                         Immediate physics consult and re-planning workflow initiation recommended.
                       </p>
                     )}
@@ -498,43 +541,41 @@ export default function AdaptiveRT() {
                 </div>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-8">
+              <div className="grid md:grid-cols-2 gap-6">
                 {/* Calc 2: EQD2 / BED */}
-                <div className="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-6">
-                  <div className="flex items-center gap-3 border-b border-white/10 pb-4">
-                    <div className="p-2 bg-amber-500/20 rounded-lg">
-                      <Calculator className="w-5 h-5 text-amber-400" />
+                <div className="bg-bg-primary border border-[var(--border-color)] rounded-2xl p-6 shadow-sm space-y-6">
+                  <div className="flex items-center gap-3 border-b border-[var(--border-color)] pb-4">
+                    <div className="p-2 bg-amber-50 border border-amber-200 rounded-lg">
+                      <Calculator className="w-5 h-5 text-amber-600" />
                     </div>
-                    <h3 className="text-xl font-semibold text-zinc-100">EQD2 / BED Converter</h3>
+                    <h3 className="text-lg font-bold text-text-primary">EQD2 / BED Converter</h3>
                   </div>
                   
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-zinc-400 uppercase">Total Dose (Gy)</label>
+                        <label className="text-xs font-bold text-text-muted uppercase">Total Dose (Gy)</label>
                         <NumberInput 
-                           
                           value={eqd2State.totalDose}
                           onChange={e => setEqd2State({...eqd2State, totalDose: Number(e.target.value)})}
-                          className="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-bg-secondary border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-text-primary focus:outline-none focus:border-amber-500"
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-zinc-400 uppercase">Dose/Fx (Gy)</label>
+                        <label className="text-xs font-bold text-text-muted uppercase">Dose/Fx (Gy)</label>
                         <NumberInput 
-                           
                           value={eqd2State.dosePerFx}
                           onChange={e => setEqd2State({...eqd2State, dosePerFx: Number(e.target.value)})}
-                          className="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-amber-500"
+                          className="w-full bg-bg-secondary border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-text-primary focus:outline-none focus:border-amber-500"
                         />
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-zinc-400 uppercase">Alpha/Beta Ratio (Gy)</label>
+                      <label className="text-xs font-bold text-text-muted uppercase">Alpha/Beta Ratio (Gy)</label>
                       <select 
                         value={eqd2State.abRatio}
                         onChange={e => setEqd2State({...eqd2State, abRatio: Number(e.target.value)})}
-                        className="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-amber-500"
+                        className="w-full bg-bg-secondary border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-text-primary focus:outline-none focus:border-amber-500"
                       >
                         <option value={10}>10 (Tumor / Early Responding)</option>
                         <option value={3}>3 (Late Responding / CNS)</option>
@@ -543,55 +584,53 @@ export default function AdaptiveRT() {
                     </div>
                     
                     <div className="grid grid-cols-2 gap-4 pt-2">
-                      <div className="bg-zinc-900/50 border border-white/5 rounded-lg p-3 text-center">
-                        <div className="text-xs text-zinc-500 uppercase tracking-wider mb-1">BED</div>
-                        <div className="text-xl font-semibold text-amber-400"><AnimatedNumber value={Number(eqd2Res.bed)} /> <span className="text-sm text-zinc-500">Gy</span></div>
+                      <div className="bg-amber-50/50 border border-amber-200 rounded-lg p-3 text-center">
+                        <div className="text-xs text-text-muted font-bold uppercase tracking-wider mb-1">BED</div>
+                        <div className="text-lg font-bold text-amber-900"><AnimatedNumber value={Number(eqd2Res.bed)} /> <span className="text-xs text-text-muted">Gy</span></div>
                       </div>
-                      <div className="bg-zinc-900/50 border border-white/5 rounded-lg p-3 text-center">
-                        <div className="text-xs text-zinc-500 uppercase tracking-wider mb-1">EQD2</div>
-                        <div className="text-xl font-semibold text-amber-400"><AnimatedNumber value={Number(eqd2Res.eqd2)} /> <span className="text-sm text-zinc-500">Gy</span></div>
+                      <div className="bg-amber-50/50 border border-amber-200 rounded-lg p-3 text-center">
+                        <div className="text-xs text-text-muted font-bold uppercase tracking-wider mb-1">EQD2</div>
+                        <div className="text-lg font-bold text-amber-900"><AnimatedNumber value={Number(eqd2Res.eqd2)} /> <span className="text-xs text-text-muted">Gy</span></div>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 {/* Calc 3: Timing Estimator */}
-                <div className="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-6">
-                  <div className="flex items-center gap-3 border-b border-white/10 pb-4">
-                    <div className="p-2 bg-green-500/20 rounded-lg">
-                      <Activity className="w-5 h-5 text-green-400" />
+                <div className="bg-bg-primary border border-[var(--border-color)] rounded-2xl p-6 shadow-sm space-y-6">
+                  <div className="flex items-center gap-3 border-b border-[var(--border-color)] pb-4">
+                    <div className="p-2 bg-emerald-50 border border-emerald-200 rounded-lg">
+                      <Activity className="w-5 h-5 text-emerald-600" />
                     </div>
-                    <h3 className="text-xl font-semibold text-zinc-100">Re-CT Timing Estimator</h3>
+                    <h3 className="text-lg font-bold text-text-primary">Re-CT Timing Estimator</h3>
                   </div>
                   
                   <div className="space-y-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-zinc-400 uppercase">Trigger Fx #</label>
+                        <label className="text-xs font-bold text-text-muted uppercase">Trigger Fx #</label>
                         <NumberInput 
-                           
                           value={timingState.triggerFx}
                           onChange={e => setTimingState({...timingState, triggerFx: Number(e.target.value)})}
-                          className="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-green-500"
+                          className="w-full bg-bg-secondary border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-text-primary focus:outline-none focus:border-emerald-500"
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-zinc-400 uppercase">Total Fx</label>
+                        <label className="text-xs font-bold text-text-muted uppercase">Total Fx</label>
                         <NumberInput 
-                           
                           value={timingState.totalFx}
                           onChange={e => setTimingState({...timingState, totalFx: Number(e.target.value)})}
-                          className="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-green-500"
+                          className="w-full bg-bg-secondary border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-text-primary focus:outline-none focus:border-emerald-500"
                         />
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-zinc-400 uppercase">Urgency</label>
+                        <label className="text-xs font-bold text-text-muted uppercase">Urgency</label>
                         <select 
                           value={timingState.urgency}
                           onChange={e => setTimingState({...timingState, urgency: e.target.value})}
-                          className="w-full bg-zinc-900 border border-white/10 rounded-lg px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-green-500"
+                          className="w-full bg-bg-secondary border border-slate-300 rounded-lg px-3 py-2 text-xs font-medium text-text-primary focus:outline-none focus:border-emerald-500"
                         >
                           <option value="standard">Standard (3 days)</option>
                           <option value="urgent">Urgent (1 day)</option>
@@ -603,21 +642,21 @@ export default function AdaptiveRT() {
                             type="checkbox" 
                             checked={timingState.weekend}
                             onChange={e => setTimingState({...timingState, weekend: e.target.checked})}
-                            className="w-4 h-4 rounded border-white/10 bg-zinc-900 text-green-500 focus:ring-green-500 focus:ring-offset-zinc-950"
+                            className="w-4 h-4 rounded border-slate-300 bg-bg-secondary text-emerald-600 focus:ring-emerald-500"
                           />
-                          <span className="text-sm text-zinc-300">Spans Weekend</span>
+                          <span className="text-xs text-text-primary font-medium">Spans Weekend</span>
                         </label>
                       </div>
                     </div>
                     
-                    <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-4 space-y-2">
-                      <div className="flex justify-between items-center text-sm">
-                        <span className="text-zinc-400">Estimated Missed Fx:</span>
-                        <span className="font-semibold text-zinc-100">{timingRes.missedFx}</span>
+                    <div className="bg-emerald-50/60 border border-emerald-200 rounded-lg p-4 space-y-2">
+                      <div className="flex justify-between items-center text-xs">
+                        <span className="text-slate-600 font-medium">Estimated Missed Fx:</span>
+                        <span className="font-bold text-text-primary">{timingRes.missedFx}</span>
                       </div>
-                      <div className="flex justify-between items-center text-sm">
-                        <span className="text-zinc-400">New Plan Ready By Fx:</span>
-                        <span className="font-semibold text-green-400">#{timingRes.newPlanFx}</span>
+                      <div className="flex justify-between items-center text-xs">
+                        <span className="text-slate-600 font-medium">New Plan Ready By Fx:</span>
+                        <span className="font-bold text-emerald-700">#{timingRes.newPlanFx}</span>
                       </div>
                     </div>
                   </div>
@@ -635,19 +674,19 @@ export default function AdaptiveRT() {
               exit={{ opacity: 0, y: -10 }}
               className="space-y-6"
             >
-              <div className="bg-white/5 border border-white/10 rounded-2xl p-6 space-y-6">
-                <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div className="bg-bg-primary border border-[var(--border-color)] rounded-2xl p-6 shadow-sm space-y-6">
+                <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-4">
                   <div className="flex items-center gap-3">
-                    <div className="p-2 bg-blue-500/20 rounded-lg">
-                      <CheckSquare className="w-5 h-5 text-blue-400" />
+                    <div className="p-2 bg-sky-50 border border-sky-100 rounded-lg">
+                      <CheckSquare className="w-5 h-5 text-sky-600" />
                     </div>
-                    <h3 className="text-xl font-semibold text-zinc-100">Adaptive Workflow Checklist</h3>
+                    <h3 className="text-lg font-bold text-text-primary">Adaptive Workflow Checklist</h3>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="text-sm font-medium text-zinc-400">{checklistProgress}% Complete</div>
-                    <div className="w-24 h-2 bg-zinc-800 rounded-full overflow-hidden">
+                    <div className="text-xs font-bold text-slate-600">{checklistProgress}% Complete</div>
+                    <div className="w-24 h-2 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden border border-[var(--border-color)]">
                       <div 
-                        className="h-full bg-blue-500 transition-all duration-500 ease-out"
+                        className="h-full bg-sky-600 transition-all duration-500 ease-out"
                         style={{ width: `${checklistProgress}%` }}
                       />
                     </div>
@@ -657,25 +696,25 @@ export default function AdaptiveRT() {
                 <div className="space-y-6">
                   {["Clinical Assessment", "Dosimetric Review", "Action Plan"].map(category => (
                     <div key={category} className="space-y-3">
-                      <h4 className="text-sm font-medium text-zinc-500 uppercase tracking-wider">{category}</h4>
+                      <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider">{category}</h4>
                       <div className="space-y-2">
                         {CHECKLIST_ITEMS.filter(item => item.category === category).map(item => (
                           <label 
                             key={item.id}
                             className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
                               checkedItems[item.id] 
-                                ? "bg-blue-500/10 border-blue-500/30" 
-                                : "bg-zinc-900/50 border-white/5 hover:border-white/10 hover:bg-zinc-900"
+                                ? "bg-sky-50/60 border-sky-300" 
+                                : "bg-bg-secondary/50 border-[var(--border-color)] hover:border-slate-300 hover:bg-black/5 dark:bg-white/5/50"
                             }`}
                           >
                             <div className="mt-0.5">
                               {checkedItems[item.id] ? (
-                                <CheckCircle2 className="w-5 h-5 text-blue-400" />
+                                <CheckCircle2 className="w-5 h-5 text-sky-600" />
                               ) : (
-                                <div className="w-5 h-5 rounded-full border-2 border-zinc-600" />
+                                <div className="w-5 h-5 rounded-full border-2 border-slate-300" />
                               )}
                             </div>
-                            <span className={`text-sm transition-colors ${checkedItems[item.id] ? "text-zinc-200" : "text-zinc-400"}`}>
+                            <span className={`text-xs transition-colors ${checkedItems[item.id] ? "text-text-primary font-semibold" : "text-slate-600"}`}>
                               {item.text}
                             </span>
                             <input 
@@ -712,35 +751,35 @@ export default function AdaptiveRT() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowUrgentModal(false)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+              className="absolute inset-0 bg-bg-secondary backdrop-blur-sm"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-lg bg-zinc-900 border border-red-500/30 rounded-2xl shadow-2xl shadow-red-500/10 overflow-hidden"
+              className="relative w-full max-w-lg bg-bg-primary border border-red-200 rounded-2xl shadow-xl overflow-hidden"
             >
-              <div className="p-6 border-b border-white/10 flex items-center justify-between bg-red-500/5">
+              <div className="p-5 border-b border-red-100 flex items-center justify-between bg-red-50/60">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-red-500/20 rounded-lg">
-                    <AlertTriangle className="w-6 h-6 text-red-400" />
+                  <div className="p-2 bg-red-100 rounded-lg">
+                    <AlertTriangle className="w-5 h-5 text-red-600" />
                   </div>
-                  <h3 className="text-xl font-bold text-zinc-100 font-display">Urgent Re-Plan Triggers</h3>
+                  <h3 className="text-base font-bold text-text-primary font-display">Urgent Re-Plan Triggers</h3>
                 </div>
                 <button 
                   onClick={() => setShowUrgentModal(false)}
-                  className="p-2 text-zinc-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
+                  className="p-1 text-text-secondary hover:text-text-primary hover:bg-black/5 dark:bg-white/5 rounded-lg transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
               
               <div className="p-6 space-y-4">
-                <p className="text-sm text-zinc-300">
+                <p className="text-xs text-slate-600 leading-relaxed font-medium">
                   The following are absolute indications for an immediate halt to treatment and urgent re-planning:
                 </p>
                 
-                <ul className="space-y-3">
+                <ul className="space-y-2.5">
                   {[
                     "Spinal cord or brainstem dose limit exceeded on daily CBCT.",
                     "Massive tumor progression outside the PTV.",
@@ -748,18 +787,18 @@ export default function AdaptiveRT() {
                     "Severe, unexpected Grade 3+ toxicity early in treatment course.",
                     "Significant anatomical shift (e.g., massive pleural effusion, atelectasis) compromising target coverage."
                   ].map((trigger, i) => (
-                    <li key={i} className="flex items-start gap-3 p-3 bg-red-500/5 border border-red-500/10 rounded-xl">
-                      <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
-                      <span className="text-sm text-zinc-200">{trigger}</span>
+                    <li key={i} className="flex items-start gap-2.5 p-3 bg-red-50/40 border border-red-100 rounded-xl">
+                      <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                      <span className="text-xs text-text-primary font-medium leading-relaxed">{trigger}</span>
                     </li>
                   ))}
                 </ul>
               </div>
               
-              <div className="p-4 bg-black/20 border-t border-white/5 flex justify-end">
+              <div className="p-4 bg-bg-secondary border-t border-[var(--border-color)] flex justify-end">
                 <button 
                   onClick={() => setShowUrgentModal(false)}
-                  className="px-5 py-2 bg-zinc-800 hover:bg-zinc-700 text-white text-sm font-medium rounded-lg transition-colors"
+                  className="px-4 py-2 bg-black/10 dark:bg-white/10 hover:bg-bg-secondary text-text-primary text-xs font-semibold rounded-lg transition-colors"
                 >
                   Acknowledge
                 </button>

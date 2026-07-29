@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { BookOpen, ChevronRight, GraduationCap } from 'lucide-react';
+import { BookOpen, ChevronRight, GraduationCap, Activity, RotateCcw } from 'lucide-react';
+import { ExportButton, ClinicalReport } from '../src/components/ClinicalPDFExport';
 import { motion, AnimatePresence } from 'motion/react';
 import KeyFactsSidebar, { KeyFactSection } from '../components/KeyFactsSidebar';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
@@ -132,23 +133,23 @@ const Field = ({ label, val, set, step = '1', unit = '', tip = '' }: {
   step?: string; unit?: string; tip?: string;
 }) => (
   <div>
-    <label className="flex items-center gap-1 text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">
-      {label} {unit && <span className="text-slate-300 normal-case font-normal">({unit})</span>}
+    <label className="flex items-center gap-1 text-[9px] font-black text-text-secondary uppercase tracking-widest mb-1">
+      {label} {unit && <span className="text-text-secondary normal-case font-normal">({unit})</span>}
       {tip && <span title={tip} className="text-indigo-300 cursor-help text-xs">ⓘ</span>}
     </label>
     <NumberInput  step={step} value={val}
       onChange={e => set?.(e.target.value)}
-      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-shadow" />
+      className="w-full px-3 py-2 border border-[var(--border-color)] rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-shadow" />
   </div>
 );
 
 const Result = ({ label, mbq, gbq, mci, hi = false, dim = false }: {
   label: string; mbq: number; gbq: number; mci: number; hi?: boolean; dim?: boolean;
 }) => (
-  <div className={`rounded-xl p-4 border ${hi ? 'bg-indigo-600 border-indigo-600 text-white' : dim ? 'bg-slate-50 border-slate-100' : 'bg-white border-slate-100 shadow-sm'}`}>
-    <p className={`text-[9px] font-black uppercase tracking-widest mb-1 ${hi ? 'text-indigo-200' : 'text-slate-400'}`}>{label}</p>
-    <p className={`text-2xl font-black leading-none ${hi ? 'text-white' : dim ? 'text-slate-500' : 'text-slate-900'}`}>{gbq} GBq</p>
-    <p className={`text-xs mt-1 font-semibold ${hi ? 'text-indigo-200' : 'text-slate-400'}`}>{mci} mCi · {mbq} MBq</p>
+  <div className={`rounded-xl p-4 border ${hi ? 'bg-indigo-600 border-indigo-600 text-text-primary' : dim ? 'bg-bg-secondary border-slate-100' : 'bg-bg-primary border-slate-100 shadow-sm'}`}>
+    <p className={`text-[9px] font-black uppercase tracking-widest mb-1 ${hi ? 'text-indigo-200' : 'text-text-secondary'}`}>{label}</p>
+    <p className={`text-2xl font-black leading-none ${hi ? 'text-text-primary' : dim ? 'text-text-muted' : 'text-text-primary'}`}>{gbq} GBq</p>
+    <p className={`text-xs mt-1 font-semibold ${hi ? 'text-indigo-200' : 'text-text-secondary'}`}>{mci} mCi · {mbq} MBq</p>
   </div>
 );
 
@@ -193,8 +194,32 @@ export default function RadioiodineI131Page() {
 
   const info = APPROACH_INFO[tab];
 
+  const reportData: ClinicalReport = useMemo(() => {
+    return {
+      title: "I-131 Radioiodine Dosimetry & Activity Report",
+      toolName: "I131Dosimetry",
+      parameters: [
+        { label: 'Indication', value: INDICATION_PRESETS[indication].label },
+        { label: 'Target Dose', value: `${targetDose} Gy` },
+        { label: 'Estimated Mass', value: `${mass} g` },
+        { label: '24h Uptake', value: `${uptake}%` },
+        { label: 'Effective Half-Life', value: `${R.Te} days` },
+      ],
+      results: [
+        { label: 'Marinelli Prescribed Activity', value: `${R.A_marinelli_GBq} GBq (${R.A_marinelli_mCi} mCi)`, highlight: true },
+        { label: 'Fixed Empirical Activity', value: `${fixedGBq} GBq (${(n(fixedGBq) * 27.027).toFixed(0)} mCi)` },
+        { label: 'Benua Max Safe Whole Body Activity', value: `${R.A_maxSafe_GBq} GBq` },
+      ],
+      interpretation: `Calculated I-131 activity for ${INDICATION_PRESETS[indication].label}: ${R.A_marinelli_GBq} GBq (${R.A_marinelli_mCi} mCi) by Marinelli-Quimby formulation.`
+    };
+  }, [indication, targetDose, mass, uptake, R, fixedGBq]);
+
+  const handleReset = () => {
+    loadPreset(0);
+  };
+
   return (
-    <div className="space-y-5 pb-12 relative">
+    <div className="max-w-5xl mx-auto space-y-6 pb-12 relative">
       {/* Quick Reference Sidebar */}
       <KeyFactsSidebar 
         isOpen={isSidebarOpen} 
@@ -206,26 +231,41 @@ export default function RadioiodineI131Page() {
       
 
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="bg-teal-600 text-white p-2.5 rounded-xl shadow">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4">
+        <div className="bg-teal-600 text-text-primary p-2.5 rounded-xl shadow">
           <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
             <circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M2 12h4M18 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
           </svg>
         </div>
         <div>
-          <h1 className="text-xl font-black text-slate-900 tracking-tight">I-131 Radioiodine Dosimetry</h1>
-          <p className="text-[10px] text-slate-400 font-semibold">Marinelli-Quimby · Fixed-Activity · Benua-Leeper Max-Safe · DTC / Graves</p>
+          <h1 className="text-xl font-bold text-text-primary flex items-center gap-2">
+            <Activity className="w-5 h-5 text-sky-600" />
+            I-131 Radioiodine Dosimetry
+          </h1>
+          <p className="text-xs text-text-muted mt-0.5">Marinelli-Quimby · Fixed-Activity · Benua-Leeper Max-Safe · DTC / Graves</p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <ExportButton report={reportData} />
+          <button
+            onClick={handleReset}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            title="Reset to defaults"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset
+          </button>
         </div>
       </div>
 
       {/* Indication Quick-Load */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
-        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-2">Clinical Indication</p>
+      <div className="bg-bg-primary rounded-2xl p-4 border border-slate-100 shadow-sm">
+        <p className="text-[9px] font-black text-text-secondary uppercase tracking-widest mb-2">Clinical Indication</p>
         <div className="flex flex-wrap gap-2">
           {INDICATION_PRESETS.map((p, i) => (
             <button key={i} onClick={() => loadPreset(i)}
               className={`text-[9px] px-2.5 py-1.5 rounded-lg font-black uppercase tracking-wide border transition-all
-                ${indication === i ? 'bg-teal-600 text-white border-teal-600' : 'bg-slate-50 text-slate-500 border-slate-200 hover:border-teal-300'}`}>
+                ${indication === i ? 'bg-teal-600 text-text-primary border-teal-600' : 'bg-bg-secondary text-text-muted border-[var(--border-color)] hover:border-teal-300'}`}>
               {p.label}
             </button>
           ))}
@@ -244,8 +284,8 @@ export default function RadioiodineI131Page() {
       <div className="grid gap-5 lg:grid-cols-3">
         {/* ── Input Panel ── */}
         <div className="space-y-4">
-          <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm space-y-3">
-            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Dosimetry Inputs</p>
+          <div className="bg-bg-primary rounded-2xl p-5 border border-slate-100 shadow-sm space-y-3">
+            <p className="text-[9px] font-black text-text-secondary uppercase tracking-widest">Dosimetry Inputs</p>
             <Field label="Target Tumour Dose" val={targetDose} set={setTargetDose} unit="Gy"
               tip="Absorbed dose to thyroid remnant or DTC lesion. ATA: ≥85 Gy ablation, ≥300 Gy treatment." />
             <Field label="Tissue Mass" val={mass} set={setMass} step="0.5" unit="g"
@@ -264,28 +304,28 @@ export default function RadioiodineI131Page() {
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm space-y-3">
-            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Fixed-Activity Reference</p>
+          <div className="bg-bg-primary rounded-2xl p-5 border border-slate-100 shadow-sm space-y-3">
+            <p className="text-[9px] font-black text-text-secondary uppercase tracking-widest">Fixed-Activity Reference</p>
             <Field label="Fixed Activity" val={fixedGBq} set={setFixedGBq} step="0.1" unit="GBq"
               tip="Guideline-recommended fixed activity for this indication (ATA/BTA/ETA)" />
             <div className="flex flex-wrap gap-1.5">
               {[['0.37','10mCi'], ['1.1','30mCi'], ['3.7','100mCi'], ['5.5','150mCi'], ['7.4','200mCi']].map(([v, l]) => (
                 <button key={v} onClick={() => setFixedGBq(v)}
                   className={`text-[9px] px-2 py-1 rounded-lg font-black border transition-all
-                    ${fixedGBq === v ? 'bg-slate-700 text-white border-slate-700' : 'bg-slate-50 text-slate-500 border-slate-200 hover:border-slate-400'}`}>
+                    ${fixedGBq === v ? 'bg-slate-700 text-text-primary border-[var(--border-color)]' : 'bg-bg-secondary text-text-muted border-[var(--border-color)] hover:border-slate-400'}`}>
                   {l}
                 </button>
               ))}
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm space-y-3">
-            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Max-Safe (Blood Dosimetry)</p>
+          <div className="bg-bg-primary rounded-2xl p-5 border border-slate-100 shadow-sm space-y-3">
+            <p className="text-[9px] font-black text-text-secondary uppercase tracking-widest">Max-Safe (Blood Dosimetry)</p>
             <Field label="Total Blood Volume" val={tbv} set={setTbv} step="0.1" unit="L"
               tip="Estimate: 70 mL/kg ♂, 65 mL/kg ♀" />
             <Field label="Haematocrit" val={hct} set={setHct} step="0.01"
               tip="Used to calculate plasma volume for blood dose limit (≤2 Gy)" />
-            <p className="text-[9px] text-slate-400 italic">{R.msNote}</p>
+            <p className="text-[9px] text-text-secondary italic">{R.msNote}</p>
           </div>
         </div>
 
@@ -302,8 +342,8 @@ export default function RadioiodineI131Page() {
           </div>
 
           {/* Dose delivered comparison */}
-          <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
-            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-3">Absorbed Dose Comparison (Gy to Target)</p>
+          <div className="bg-bg-primary rounded-2xl p-5 border border-slate-100 shadow-sm">
+            <p className="text-[9px] font-black text-text-secondary uppercase tracking-widest mb-3">Absorbed Dose Comparison (Gy to Target)</p>
             <div className="space-y-2.5">
               {[
                 { label: 'Marinelli-Quimby', dose: n(targetDose), pct: 100, color: 'bg-indigo-600' },
@@ -313,22 +353,22 @@ export default function RadioiodineI131Page() {
                 <div key={label}>
                   <div className="flex justify-between text-xs mb-1">
                     <span className="text-slate-600 font-semibold">{label}</span>
-                    <span className="font-black text-slate-800">{dose} Gy</span>
+                    <span className="font-black text-text-primary">{dose} Gy</span>
                   </div>
-                  <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="h-2 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
                     <div className={`h-full ${color} rounded-full transition-all`} style={{ width: `${Math.min(100, pct)}%` }} />
                   </div>
                 </div>
               ))}
               <div className="border-t border-slate-100 pt-2">
-                <p className="text-[9px] text-slate-400">Target: {targetDose} Gy. Bar = % of target achieved. Red bar = significant underdose vs target.</p>
+                <p className="text-[9px] text-text-secondary">Target: {targetDose} Gy. Bar = % of target achieved. Red bar = significant underdose vs target.</p>
               </div>
             </div>
           </div>
 
           {/* Decay curve */}
-          <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
-            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-3">
+          <div className="bg-bg-primary rounded-2xl p-5 border border-slate-100 shadow-sm">
+            <p className="text-[9px] font-black text-text-secondary uppercase tracking-widest mb-3">
               Activity Decay Curve — Marinelli Dose (Te = {R.Te}d)
             </p>
             <div className="h-44">
@@ -346,37 +386,37 @@ export default function RadioiodineI131Page() {
                 </LineChart>
               </ResponsiveContainer>
             </div>
-            <p className="text-[9px] text-slate-400 mt-1">Purple line = effective half-life (Te). Radiation isolation typically until &lt;200 MBq retained.</p>
+            <p className="text-[9px] text-text-secondary mt-1">Purple line = effective half-life (Te). Radiation isolation typically until &lt;200 MBq retained.</p>
           </div>
 
           {/* Approach tabs */}
-          <div className="bg-slate-900 text-white rounded-2xl p-5">
+          <div className="bg-bg-secondary text-text-primary rounded-2xl p-5">
             <div className="flex gap-2 mb-4">
               {(['marinelli', 'fixed', 'max_safe'] as const).map(t => (
                 <button key={t} onClick={() => setTab(t)}
                   className={`text-[9px] px-3 py-1.5 rounded-lg font-black uppercase tracking-wide transition-all
-                    ${tab === t ? 'bg-teal-500 text-white' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}>
+                    ${tab === t ? 'bg-teal-500 text-text-primary' : 'bg-black/10 dark:bg-white/10 text-text-secondary hover:bg-black/10 dark:hover:bg-black/10 dark:hover:bg-white/10'}`}>
                   {t === 'marinelli' ? 'Marinelli' : t === 'fixed' ? 'Fixed-Activity' : 'Max-Safe'}
                 </button>
               ))}
             </div>
-            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">{info.title}</p>
+            <p className="text-[9px] font-black text-text-secondary uppercase tracking-widest mb-1">{info.title}</p>
             <p className="text-[9px] text-teal-400 mb-3 font-semibold">{info.guideline}</p>
             <div className="grid grid-cols-3 gap-3 text-[10px]">
               <div>
-                <p className="font-black text-slate-400 uppercase text-[8px] mb-1">Pros</p>
-                <p className="text-slate-300">{info.pros}</p>
+                <p className="font-black text-text-secondary uppercase text-[8px] mb-1">Pros</p>
+                <p className="text-text-secondary">{info.pros}</p>
               </div>
               <div>
-                <p className="font-black text-slate-400 uppercase text-[8px] mb-1">Cons</p>
-                <p className="text-slate-300">{info.cons}</p>
+                <p className="font-black text-text-secondary uppercase text-[8px] mb-1">Cons</p>
+                <p className="text-text-secondary">{info.cons}</p>
               </div>
               <div>
-                <p className="font-black text-slate-400 uppercase text-[8px] mb-1">Use When</p>
-                <p className="text-slate-300">{info.who}</p>
+                <p className="font-black text-text-secondary uppercase text-[8px] mb-1">Use When</p>
+                <p className="text-text-secondary">{info.who}</p>
               </div>
             </div>
-            <p className="text-[9px] text-slate-600 mt-3 pt-3 border-t border-slate-800">
+            <p className="text-[9px] text-slate-600 mt-3 pt-3 border-t border-[var(--border-color)]">
               Marinelli-Quimby: A (MBq) = D(Gy) × M(g) / (21.4 × U × Te). Constant 21.4 = 2.24 × S / ρ where S=specific dose rate constant for I-131, ρ=tissue density. Benua-Leeper: blood dose ≤2 Gy; whole-lung ≤3 GBq/cycle if diffuse mets.
             </p>
           </div>

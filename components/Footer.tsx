@@ -11,7 +11,7 @@ const Footer: React.FC = () => {
 
         {/* Branding + author */}
         <div className="space-y-0.5">
-          <p className="font-bold text-white text-xs tracking-tight">RadOnc Pro Portal</p>
+          <p className="font-bold text-text-primary text-xs tracking-tight">RadOnc Pro Portal</p>
           <p className="text-blue-200/80">
             Dr. Narendra Rathore, MD (RT)<br />
             HoD Radiation Oncology<br />
@@ -21,7 +21,7 @@ const Footer: React.FC = () => {
             href="https://twitter.com/drn_dr"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block text-blue-300 hover:text-white transition font-medium mt-1"
+            className="inline-block text-blue-700 dark:text-blue-300 hover:text-text-primary transition font-medium mt-1"
           >
             @drn_dr
           </a>
@@ -29,7 +29,7 @@ const Footer: React.FC = () => {
 
         {/* Quick links */}
         <nav aria-label="Footer navigation">
-          <p className="text-[10px] font-black uppercase tracking-widest text-blue-300 mb-1">Tools</p>
+          <p className="text-[10px] font-black uppercase tracking-widest text-blue-700 dark:text-blue-300 mb-1">Tools</p>
           <ul className="space-y-0.5">
             {[
               { to: '/eqd2',       label: 'BED / EQD2' },
@@ -41,7 +41,7 @@ const Footer: React.FC = () => {
               <li key={l.to}>
                 <Link
                   to={l.to}
-                  className="text-blue-200/80 hover:text-white transition"
+                  className="text-blue-200/80 hover:text-text-primary transition"
                 >
                   {l.label}
                 </Link>
@@ -52,7 +52,7 @@ const Footer: React.FC = () => {
 
         {/* References */}
         <div>
-          <p className="text-[10px] font-black uppercase tracking-widest text-blue-300 mb-1">Evidence Base</p>
+          <p className="text-[10px] font-black uppercase tracking-widest text-blue-700 dark:text-blue-300 mb-1">Evidence Base</p>
           <ul className="space-y-0.5 text-blue-200/70">
             <li>QUANTEC 2010 (IJROBP)</li>
             <li>GEC-ESTRO EMBRACE</li>

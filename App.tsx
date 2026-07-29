@@ -17,7 +17,6 @@ const FracAdjustPage      = lazy(() => import('./pages/FracAdjustPage'));
 const TDFPage             = lazy(() => import('./pages/TDFPage'));
 const RadiationUnitsPage  = lazy(() => import('./pages/RadiationUnitsPage'));
 const DoseExposuresPage   = lazy(() => import('./pages/DoseExposuresPage'));
-const VivaDefinitionsPage = lazy(() => import('./pages/VivaDefinitionsPage'));
 const RadiationHistoryPage= lazy(() => import('./pages/RadiationHistoryPage'));
 const OARReferencePage    = lazy(() => import('./pages/OARReferencePage'));
 const ReirradiationCalcPage = lazy(() => import('./pages/ReirradiationCalcPage'));
@@ -102,11 +101,11 @@ const Layout: React.FC = () => {
   const isImmersive = !isHome && !isAbout;
 
   return (
-    <div className={`flex flex-col min-h-screen transition-colors duration-500 ${isImmersive ? 'bg-[#050505]' : 'bg-zinc-50'}`}>
+    <div className="flex flex-col min-h-screen transition-colors duration-500 bg-zinc-50 lg:pl-[310px]">
       <Header />
       <PWAInstallPrompt />
       <UpdateNotification />
-      <main className={`flex-grow w-full relative ${isImmersive ? '' : 'max-w-3xl mx-auto px-4 py-6 md:px-6 md:py-8 lg:px-8 lg:py-10'}`}>
+      <main className={`flex-grow w-full relative ${isImmersive ? '' : 'max-w-3xl mx-auto px-6 py-6 md:px-10 md:py-8 lg:px-12 lg:py-10'}`}>
         <ErrorBoundary>
           <Suspense fallback={<PageLoader />}>
             <div className="w-full h-full">
@@ -121,7 +120,6 @@ const Layout: React.FC = () => {
                   <Route path="/tdf"           element={<TDFPage />} />
                   <Route path="/radiation-units" element={<RadiationUnitsPage />} />
                   <Route path="/dose-exposures" element={<DoseExposuresPage />} />
-                  <Route path="/viva-definitions" element={<VivaDefinitionsPage />} />
                   <Route path="/radiation-history" element={<RadiationHistoryPage />} />
                   <Route path="/oar-limits"    element={<OARReferencePage />} />
                   <Route path="/reirradiation" element={<ReirradiationCalcPage />} />

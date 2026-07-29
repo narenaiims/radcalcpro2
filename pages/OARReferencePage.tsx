@@ -249,25 +249,25 @@ const CLINICAL_PEARLS = [
 
 // ─── Style maps ─────────────────────────────────────────────────────────────
 const EVIDENCE_COLORS: Record<EvidenceLevel, string> = {
-  Level_1A: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-  Level_1B: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
-  Level_2A: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-  Level_2B: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-  Level_3:  'bg-amber-500/10 text-amber-400 border-amber-500/20',
-  Expert:   'bg-slate-500/10 text-slate-400 border-slate-500/20',
+  Level_1A: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+  Level_1B: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+  Level_2A: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
+  Level_2B: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
+  Level_3:  'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
+  Expert:   'bg-bg-secondary0/10 text-text-secondary border-slate-500/20',
 };
 
 const PRIORITY_STYLES: Record<string, string> = {
   Absolute: 'bg-red-500/10 text-red-500 border-red-500/20',
-  Hard:     'bg-slate-500/10 text-slate-400 border-slate-500/20',
-  Soft:     'bg-white/5 text-slate-500 border-white/10',
+  Hard:     'bg-bg-secondary0/10 text-text-secondary border-slate-500/20',
+  Soft:     'bg-black/5 dark:bg-white/5 text-text-muted border-[var(--border-color)]',
   Goal:     'bg-teal-500/10 text-teal border-teal/20',
 };
 
 const TYPE_STYLES: Record<string, string> = {
   Serial:   'bg-red-500/10 text-red-400 border-red-500/20',
-  Parallel: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-  Mixed:    'bg-purple-500/10 text-purple-400 border-purple-500/20',
+  Parallel: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
+  Mixed:    'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
 };
 
 const TAG_BG: Record<string, string> = {
@@ -330,21 +330,21 @@ const NTCPCalculator: React.FC<{ ntcpModel: NTCPModel }> = ({ ntcpModel }) => {
   const [gEUD, setGEUD] = useState(TD50 * 0.7);
   const ntcp     = normCDF((gEUD - TD50) / (m * TD50));
   const ntcpPct  = (ntcp * 100).toFixed(1);
-  const ntcpColor = ntcp < 0.05 ? 'text-emerald-400' : ntcp < 0.20 ? 'text-amber-400' : 'text-red-400';
+  const ntcpColor = ntcp < 0.05 ? 'text-emerald-600 dark:text-emerald-400' : ntcp < 0.20 ? 'text-amber-600 dark:text-amber-400' : 'text-red-400';
   const riskLabel = ntcp < 0.05 ? 'Low (<5%)' : ntcp < 0.20 ? 'Moderate' : 'High (>20%)';
 
   return (
-    <div className="bg-slate-900 rounded-xl px-3 py-2.5 font-mono text-white">
-      <p className="text-[9px] text-slate-500 font-sans font-black uppercase tracking-widest mb-2">
+    <div className="bg-bg-secondary rounded-xl px-3 py-2.5 font-mono text-text-primary">
+      <p className="text-[9px] text-text-muted font-sans font-black uppercase tracking-widest mb-2">
         LKB NTCP Calculator
       </p>
       <div className="flex gap-4 text-[11px] mb-2">
-        <span>n = <span className="text-blue-300 font-bold">{n}</span></span>
-        <span>m = <span className="text-emerald-300 font-bold">{m}</span></span>
+        <span>n = <span className="text-blue-700 dark:text-blue-300 font-bold">{n}</span></span>
+        <span>m = <span className="text-emerald-700 dark:text-emerald-300 font-bold">{m}</span></span>
         <span>TD50 = <span className="text-amber-300 font-bold">{TD50} Gy</span></span>
       </div>
       <div className="flex items-center gap-3 mb-2">
-        <label className="text-[10px] text-slate-400 font-sans w-28 flex-shrink-0">
+        <label className="text-[10px] text-text-secondary font-sans w-28 flex-shrink-0">
           {isParallel ? 'Dmean (gEUD)' : 'Dmax (gEUD)'}
         </label>
         <input type="range" min={0} max={TD50 * 2} step={0.5}
@@ -353,26 +353,26 @@ const NTCPCalculator: React.FC<{ ntcpModel: NTCPModel }> = ({ ntcpModel }) => {
         <NumberInput  min={0} max={TD50 * 2} step={0.5}
           value={gEUD.toFixed(1)}
           onChange={e => { const v = parseFloat(e.target.value); if (!isNaN(v)) setGEUD(v); }}
-          className="w-16 bg-slate-800 border border-slate-700 rounded px-1.5 py-0.5 text-xs text-white text-right focus:outline-none focus:border-blue-500" />
-        <span className="text-[9px] text-slate-500">Gy</span>
+          className="w-16 bg-black/10 dark:bg-white/10 border border-[var(--border-color)] rounded px-1.5 py-0.5 text-xs text-text-primary text-right focus:outline-none focus:border-blue-500" />
+        <span className="text-[9px] text-text-muted">Gy</span>
       </div>
-      <div className="flex items-center justify-between bg-slate-800 rounded-lg px-3 py-2">
+      <div className="flex items-center justify-between bg-black/10 dark:bg-white/10 rounded-lg px-3 py-2">
         <div>
-          <p className="text-[9px] text-slate-500 font-sans uppercase tracking-wider">NTCP</p>
+          <p className="text-[9px] text-text-muted font-sans uppercase tracking-wider">NTCP</p>
           <p className={`text-xl font-black ${ntcpColor}`}>{ntcpPct}%</p>
         </div>
         <div className="text-right">
-          <p className="text-[9px] text-slate-500 font-sans uppercase tracking-wider">Formula</p>
-          <p className="text-[9px] text-slate-400 font-sans">
+          <p className="text-[9px] text-text-muted font-sans uppercase tracking-wider">Formula</p>
+          <p className="text-[9px] text-text-secondary font-sans">
             Φ[({gEUD.toFixed(1)} − {TD50}) / ({m} × {TD50})]
           </p>
         </div>
         <div className="text-right">
-          <p className="text-[9px] text-slate-500 font-sans uppercase tracking-wider">Risk</p>
+          <p className="text-[9px] text-text-muted font-sans uppercase tracking-wider">Risk</p>
           <p className={`text-[11px] font-bold font-sans ${ntcpColor}`}>{riskLabel}</p>
         </div>
       </div>
-      <p className="text-[9px] text-slate-500 font-sans mt-1.5">
+      <p className="text-[9px] text-text-muted font-sans mt-1.5">
         {isParallel
           ? `Parallel organ (n=${n}) — mean dose drives NTCP. Enter Dmean as gEUD.`
           : `Serial organ (n=${n}) — Dmax drives NTCP. Enter Dmax as gEUD.`}
@@ -575,9 +575,8 @@ const OARReferencePage: React.FC = () => {
   const FixedSizeListAny = (reactWindow as any).FixedSizeList;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-4 sm:py-8 space-y-4 sm:space-y-8 min-h-screen relative">
-      <div className="atmosphere-bg" />
-      <div className="mesh-grid" />
+    <div className="max-w-7xl mx-auto px-4 py-4 sm:py-8 space-y-4 sm:space-y-8 min-h-screen relative bg-bg-secondary">
+      <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none opacity-40" />
 
       <KeyFactsSidebar
         isOpen={sidebarOpen}
@@ -588,28 +587,28 @@ const OARReferencePage: React.FC = () => {
       />
 
       {/* ── Page Header ─────────────────────────────────────────────── */}
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-white/5 pb-8">
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[var(--border-color)] pb-8">
         <div className="space-y-2">
           <div className="flex items-center gap-2">
-            <Shield className="w-5 h-5 text-teal" />
-            <p className="label-micro text-teal">QUANTEC / HyTEC Database</p>
+            <Shield className="w-5 h-5 text-sky-600" />
+            <p className="label-micro text-sky-600">QUANTEC / HyTEC Database</p>
           </div>
-          <h1 className="text-3xl md:text-5xl font-black text-white uppercase tracking-tighter leading-none">OAR Dose Limits</h1>
-          <p className="text-xs md:text-sm text-slate-500 font-serif italic max-w-xl">
+          <h1 className="text-3xl md:text-5xl font-black text-text-primary uppercase tracking-tighter leading-none">OAR Dose Limits</h1>
+          <p className="text-xs md:text-sm text-text-muted font-serif italic max-w-xl">
             Comprehensive database of organ-at-risk constraints with real-time EQD2 scaling and evidence-based toxicity thresholds.
           </p>
         </div>
         
         <div className="flex flex-row md:flex-col items-center md:items-end justify-between md:justify-end gap-4">
           <div className="text-left md:text-right">
-            <p className="label-micro opacity-40">Active Regime</p>
-            <p className="text-xl md:text-2xl font-black text-white font-mono">
+            <p className="label-micro opacity-40 text-text-muted">Active Regime</p>
+            <p className="text-xl md:text-2xl font-black text-text-primary font-mono">
               {dFx.toFixed(1)} Gy × {Math.round(nFx)} fx
             </p>
           </div>
           <button
             onClick={() => setQuizMode(!quizMode)}
-            className={`btn-premium py-2 px-4 flex items-center gap-2 ${quizMode ? 'btn-primary' : 'bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10'}`}
+            className={`py-2 px-4 rounded-xl flex items-center gap-2 font-bold text-sm transition-all border ${quizMode ? 'bg-sky-600 text-text-primary border-sky-600' : 'bg-bg-primary border-[var(--border-color)] text-text-primary hover:bg-bg-secondary'}`}
           >
             <GraduationCap className="w-4 h-4" />
             <span className="whitespace-nowrap">{quizMode ? 'Back' : 'Quiz'}</span>
@@ -632,10 +631,10 @@ const OARReferencePage: React.FC = () => {
                   <CheckCircle className="w-10 h-10 text-teal" />
                 </div>
                 <div className="space-y-2">
-                  <h2 className="text-3xl font-black text-white uppercase tracking-tight">Assessment Complete</h2>
-                  <p className="text-slate-400 font-serif italic">You've completed the OAR constraints review.</p>
+                  <h2 className="text-3xl font-black text-text-primary uppercase tracking-tight">Assessment Complete</h2>
+                  <p className="text-text-secondary font-serif italic">You've completed the OAR constraints review.</p>
                 </div>
-                <div className="text-6xl font-black text-white">
+                <div className="text-6xl font-black text-text-primary">
                   {qScore}<span className="text-2xl text-slate-600">/{OAR_QUIZ_QUESTIONS.length}</span>
                 </div>
                 <button
@@ -647,14 +646,14 @@ const OARReferencePage: React.FC = () => {
               </section>
             ) : (
               <section className="card-premium p-8 space-y-8">
-                <div className="flex items-center justify-between border-b border-white/5 pb-4">
+                <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-4">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-teal/10 flex items-center justify-center text-teal font-bold">
                       {qIdx + 1}
                     </div>
                     <div>
                       <p className="label-micro opacity-40">Question {qIdx + 1} of {OAR_QUIZ_QUESTIONS.length}</p>
-                      <p className="text-xs font-bold text-white">{curQ?.difficulty.toUpperCase()}</p>
+                      <p className="text-xs font-bold text-text-primary">{curQ?.difficulty.toUpperCase()}</p>
                     </div>
                   </div>
                   <div className="text-right">
@@ -663,7 +662,7 @@ const OARReferencePage: React.FC = () => {
                   </div>
                 </div>
 
-                <h2 className="text-2xl font-bold text-white leading-tight">
+                <h2 className="text-2xl font-bold text-text-primary leading-tight">
                   {curQ?.question}
                 </h2>
 
@@ -681,9 +680,9 @@ const OARReferencePage: React.FC = () => {
                         onClick={() => { setQAnswered(i); if (i === curQ.correctIndex) setQScore(s => s + 1); }}
                         disabled={qAnswered !== null}
                         className={`w-full text-left p-4 rounded-xl border transition-all flex items-center justify-between ${
-                          status === 'correct' ? 'bg-emerald-500/10 border-emerald-500/50 text-emerald-400' :
+                          status === 'correct' ? 'bg-emerald-500/10 border-emerald-500/50 text-emerald-600 dark:text-emerald-400' :
                           status === 'wrong' ? 'bg-red-500/10 border-red-500/50 text-red-400' :
-                          'bg-white/5 border-white/5 text-slate-300 hover:bg-white/10 hover:border-white/10'
+                          'bg-black/5 dark:bg-white/5 border-[var(--border-color)] text-text-secondary hover:bg-black/10 dark:bg-white/10 hover:border-[var(--border-color)]'
                         }`}
                       >
                         <span className="font-medium">{opt}</span>
@@ -704,7 +703,7 @@ const OARReferencePage: React.FC = () => {
                       <Info className="w-4 h-4" />
                       <p className="label-micro">Clinical Explanation</p>
                     </div>
-                    <p className="text-sm text-slate-300 leading-relaxed italic">
+                    <p className="text-sm text-text-secondary leading-relaxed italic">
                       {curQ?.explanation}
                     </p>
                     <div className="pt-4 flex justify-end">
@@ -734,7 +733,7 @@ const OARReferencePage: React.FC = () => {
           >
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-start">
               {/* ── Left Column: Region & OAR List ────────────────── */}
-              <div className="lg:col-span-3 space-y-6 sticky top-[calc(52px+env(safe-area-inset-top))] lg:top-8 z-30 bg-[#060810]/80 backdrop-blur-md lg:bg-transparent -mx-4 px-4 py-4 lg:mx-0 lg:px-0 lg:py-0 border-b border-white/5 lg:border-none">
+              <div className="lg:col-span-3 space-y-6 sticky top-[calc(52px+env(safe-area-inset-top))] lg:top-8 z-30 bg-bg-secondary/95 backdrop-blur-md lg:bg-transparent -mx-4 px-4 py-4 lg:mx-0 lg:px-0 lg:py-0 border-b border-[var(--border-color)] lg:border-none">
                 {/* Region Selector inside Left Column */}
                 <section className="space-y-3">
                   <div className="flex items-center gap-2 px-2">
@@ -749,10 +748,10 @@ const OARReferencePage: React.FC = () => {
                         className={`px-3 py-2 rounded-xl border transition-all text-left flex-shrink-0 lg:flex-shrink ${
                           region === r.id
                             ? 'bg-teal/10 border-teal/50 shadow-sm shadow-teal/5'
-                            : 'bg-white/5 border-white/5 hover:bg-white/10'
+                            : 'bg-black/5 dark:bg-white/5 border-[var(--border-color)] hover:bg-black/10 dark:bg-white/10'
                         }`}
                       >
-                        <p className={`text-[10px] font-bold leading-tight whitespace-nowrap lg:whitespace-normal ${region === r.id ? 'text-white' : 'text-slate-400'}`}>
+                        <p className={`text-[10px] font-bold leading-tight whitespace-nowrap lg:whitespace-normal ${region === r.id ? 'text-text-primary' : 'text-text-secondary'}`}>
                           {r.label}
                         </p>
                       </button>
@@ -775,16 +774,16 @@ const OARReferencePage: React.FC = () => {
                           className={`min-w-[140px] text-left p-3 rounded-xl border transition-all group flex-shrink-0 ${
                             selId === oar.id
                               ? 'bg-teal/10 border-teal/50 shadow-md shadow-teal/5'
-                              : 'bg-white/5 border-white/5 hover:bg-white/10'
+                              : 'bg-black/5 dark:bg-white/5 border-[var(--border-color)] hover:bg-black/10 dark:bg-white/10'
                           }`}
                         >
                           <div className="flex items-center justify-between mb-1">
-                            <p className={`text-sm font-bold truncate ${selId === oar.id ? 'text-white' : 'text-slate-400'}`}>
+                            <p className={`text-sm font-bold truncate ${selId === oar.id ? 'text-text-primary' : 'text-text-secondary'}`}>
                               {oar.name}
                             </p>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="text-[9px] px-1.5 py-0.5 bg-white/5 rounded text-slate-500 uppercase">
+                            <span className="text-[9px] px-1.5 py-0.5 bg-black/5 dark:bg-white/5 rounded text-text-muted uppercase">
                               {oar.type}
                             </span>
                           </div>
@@ -812,17 +811,17 @@ const OARReferencePage: React.FC = () => {
                                     className={`w-full text-left p-3 rounded-xl border transition-all group ${
                                       selId === oar.id
                                         ? 'bg-teal/10 border-teal/50 shadow-md shadow-teal/5'
-                                        : 'bg-white/5 border-white/5 hover:bg-white/10'
+                                        : 'bg-black/5 dark:bg-white/5 border-[var(--border-color)] hover:bg-black/10 dark:bg-white/10'
                                     }`}
                                   >
                                     <div className="flex items-center justify-between mb-1">
-                                      <p className={`text-sm font-bold truncate ${selId === oar.id ? 'text-white' : 'text-slate-400'}`}>
+                                      <p className={`text-sm font-bold truncate ${selId === oar.id ? 'text-text-primary' : 'text-text-secondary'}`}>
                                         {oar.name}
                                       </p>
                                       <ChevronRight className={`w-3 h-3 transition-transform ${selId === oar.id ? 'text-teal translate-x-1' : 'text-slate-600 opacity-0 group-hover:opacity-100'}`} />
                                     </div>
                                     <div className="flex items-center gap-2">
-                                      <span className="text-[9px] px-1.5 py-0.5 bg-white/5 rounded text-slate-500 uppercase">
+                                      <span className="text-[9px] px-1.5 py-0.5 bg-black/5 dark:bg-white/5 rounded text-text-muted uppercase">
                                         {oar.type}
                                       </span>
                                       {metrics[oar.id] && (
@@ -853,48 +852,48 @@ const OARReferencePage: React.FC = () => {
                   {/* Dose & Fraction Inputs */}
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <p className="text-[9px] text-slate-400 uppercase tracking-widest font-bold">Total Dose (Gy)</p>
+                      <p className="text-[9px] text-text-secondary uppercase tracking-widest font-bold">Total Dose (Gy)</p>
                       <NumberInput
                         step="1"
                         min="1"
                         max="120"
                         value={isCustom ? totalDose : String(preset?.totalDose ?? 70)}
                         onChange={e => { setPresetKey('Custom'); setTotalDose(e.target.value); }}
-                        className="w-full bg-slate-900 border border-teal/30 rounded-xl px-3 py-2 text-base font-mono text-white focus:outline-none focus:border-teal"
-                        buttonClassName="bg-slate-800 hover:bg-slate-700 text-teal border-teal/30"
+                        className="w-full bg-bg-secondary border border-teal/30 rounded-xl px-3 py-2 text-base font-mono text-text-primary focus:outline-none focus:border-teal"
+                        buttonClassName="bg-black/10 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-black/10 dark:hover:bg-white/10 text-teal border-teal/30"
                       />
                     </div>
                     <div className="space-y-1">
-                      <p className="text-[9px] text-slate-400 uppercase tracking-widest font-bold">Fractions (#)</p>
+                      <p className="text-[9px] text-text-secondary uppercase tracking-widest font-bold">Fractions (#)</p>
                       <NumberInput
                         step="1"
                         min="1"
                         max="45"
                         value={isCustom ? fractions : String(preset?.nFx ?? 35)}
                         onChange={e => { setPresetKey('Custom'); setFractions(e.target.value); }}
-                        className="w-full bg-slate-900 border border-teal/30 rounded-xl px-3 py-2 text-base font-mono text-white focus:outline-none focus:border-teal"
-                        buttonClassName="bg-slate-800 hover:bg-slate-700 text-teal border-teal/30"
+                        className="w-full bg-bg-secondary border border-teal/30 rounded-xl px-3 py-2 text-base font-mono text-text-primary focus:outline-none focus:border-teal"
+                        buttonClassName="bg-black/10 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-black/10 dark:hover:bg-white/10 text-teal border-teal/30"
                       />
                     </div>
                   </div>
 
                   {/* Live calculated display */}
-                  <div className="flex items-center justify-between bg-slate-900/80 rounded-xl px-4 py-3 border border-white/5">
+                  <div className="flex items-center justify-between bg-bg-secondary rounded-xl px-4 py-3 border border-[var(--border-color)]">
                     <div className="text-center">
-                      <p className="text-[8px] text-slate-500 uppercase">Dose/fx</p>
+                      <p className="text-[8px] text-text-muted uppercase">Dose/fx</p>
                       <p className="text-xl font-black text-teal font-mono">{dFx.toFixed(2)}</p>
-                      <p className="text-[8px] text-slate-500">Gy/fx</p>
+                      <p className="text-[8px] text-text-muted">Gy/fx</p>
                     </div>
-                    <div className="w-px h-8 bg-white/10" />
+                    <div className="w-px h-8 bg-black/10 dark:bg-white/10" />
                     <div className="text-center">
-                      <p className="text-[8px] text-slate-500 uppercase">Fractions</p>
-                      <p className="text-xl font-black text-white font-mono">{Math.round(nFx)}</p>
-                      <p className="text-[8px] text-slate-500">fx</p>
+                      <p className="text-[8px] text-text-muted uppercase">Fractions</p>
+                      <p className="text-xl font-black text-text-primary font-mono">{Math.round(nFx)}</p>
+                      <p className="text-[8px] text-text-muted">fx</p>
                     </div>
-                    <div className="w-px h-8 bg-white/10" />
+                    <div className="w-px h-8 bg-black/10 dark:bg-white/10" />
                     <div className="text-center">
-                      <p className="text-[8px] text-slate-500 uppercase">Type</p>
-                      <p className="text-[10px] font-bold text-white">
+                      <p className="text-[8px] text-text-muted uppercase">Type</p>
+                      <p className="text-[10px] font-bold text-text-primary">
                         {dFx <= 2.1 ? 'Conv' : dFx <= 4 ? 'Hypo' : dFx <= 8 ? 'V-Hypo' : 'SBRT'}
                       </p>
                       <p className="text-[8px] text-teal font-mono">
@@ -911,8 +910,8 @@ const OARReferencePage: React.FC = () => {
                   )}
 
                   {/* Quick-fill presets */}
-                  <div className="space-y-2 pt-2 border-t border-white/5">
-                    <p className="text-[8px] text-slate-500 uppercase tracking-widest">Quick Presets</p>
+                  <div className="space-y-2 pt-2 border-t border-[var(--border-color)]">
+                    <p className="text-[8px] text-text-muted uppercase tracking-widest">Quick Presets</p>
                     <div className="grid grid-cols-2 gap-1.5">
                       {Object.keys(FRACTIONATION_PRESETS).map(key => (
                         <button
@@ -920,8 +919,8 @@ const OARReferencePage: React.FC = () => {
                           onClick={() => setPresetKey(key)}
                           className={`px-2 py-1.5 rounded-lg text-[9px] font-bold transition-all text-left ${
                             presetKey === key
-                              ? 'bg-teal text-white'
-                              : 'bg-white/5 text-slate-400 hover:bg-white/10'
+                              ? 'bg-teal text-text-primary'
+                              : 'bg-black/5 dark:bg-white/5 text-text-secondary hover:bg-black/10 dark:bg-white/10'
                           }`}
                         >
                           {key}
@@ -943,28 +942,28 @@ const OARReferencePage: React.FC = () => {
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <p className="text-[9px] text-slate-400 uppercase tracking-widest font-bold">Total Dose (Gy)</p>
+                        <p className="text-[9px] text-text-secondary uppercase tracking-widest font-bold">Total Dose (Gy)</p>
                         <NumberInput
                           step="1" min="1" max="120"
                           value={isCustom ? totalDose : String(preset?.totalDose ?? 70)}
                           onChange={e => { setPresetKey('Custom'); setTotalDose(e.target.value); }}
-                          className="w-full bg-slate-900 border border-teal/30 rounded-xl px-3 py-2 text-base font-mono text-white focus:outline-none focus:border-teal"
-                          buttonClassName="bg-slate-800 hover:bg-slate-700 text-teal border-teal/30"
+                          className="w-full bg-bg-secondary border border-teal/30 rounded-xl px-3 py-2 text-base font-mono text-text-primary focus:outline-none focus:border-teal"
+                          buttonClassName="bg-black/10 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-black/10 dark:hover:bg-white/10 text-teal border-teal/30"
                         />
                       </div>
                       <div className="space-y-1">
-                        <p className="text-[9px] text-slate-400 uppercase tracking-widest font-bold">Fractions (#)</p>
+                        <p className="text-[9px] text-text-secondary uppercase tracking-widest font-bold">Fractions (#)</p>
                         <NumberInput
                           step="1" min="1" max="45"
                           value={isCustom ? fractions : String(preset?.nFx ?? 35)}
                           onChange={e => { setPresetKey('Custom'); setFractions(e.target.value); }}
-                          className="w-full bg-slate-900 border border-teal/30 rounded-xl px-3 py-2 text-base font-mono text-white focus:outline-none focus:border-teal"
-                          buttonClassName="bg-slate-800 hover:bg-slate-700 text-teal border-teal/30"
+                          className="w-full bg-bg-secondary border border-teal/30 rounded-xl px-3 py-2 text-base font-mono text-text-primary focus:outline-none focus:border-teal"
+                          buttonClassName="bg-black/10 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-black/10 dark:hover:bg-white/10 text-teal border-teal/30"
                         />
                       </div>
                     </div>
-                    <div className="flex items-center justify-between bg-slate-900/80 rounded-xl px-4 py-2 border border-white/5">
-                      <p className="text-[9px] text-slate-500">Dose/fx:</p>
+                    <div className="flex items-center justify-between bg-bg-secondary rounded-xl px-4 py-2 border border-[var(--border-color)]">
+                      <p className="text-[9px] text-text-muted">Dose/fx:</p>
                       <p className="text-base font-black text-teal font-mono">{dFx.toFixed(2)} Gy/fx</p>
                       {!isRef2Gy && <span className="text-[9px] px-2 py-0.5 bg-teal/10 text-teal rounded-full border border-teal/20">Scaled</span>}
                     </div>
@@ -975,8 +974,8 @@ const OARReferencePage: React.FC = () => {
                           onClick={() => setPresetKey(key)}
                           className={`px-3 py-1.5 rounded-lg text-[9px] font-bold transition-all whitespace-nowrap flex-shrink-0 ${
                             presetKey === key
-                              ? 'bg-teal text-white'
-                              : 'bg-white/5 text-slate-400 hover:bg-white/10'
+                              ? 'bg-teal text-text-primary'
+                              : 'bg-black/5 dark:bg-white/5 text-text-secondary hover:bg-black/10 dark:bg-white/10'
                           }`}
                         >
                           {key}
@@ -992,12 +991,12 @@ const OARReferencePage: React.FC = () => {
                       <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
                         <div className="space-y-2">
                           <div className="flex items-center gap-3">
-                            <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tight">{selOAR.name}</h2>
+                            <h2 className="text-2xl sm:text-3xl font-black text-text-primary uppercase tracking-tight">{selOAR.name}</h2>
                             <span className="px-3 py-1 bg-teal/10 border border-teal/50 rounded-full text-[10px] font-bold text-teal uppercase tracking-widest">
                               {selOAR.type}
                             </span>
                           </div>
-                          <p className="text-sm text-slate-400 font-serif italic leading-relaxed max-w-2xl">
+                          <p className="text-sm text-text-secondary font-serif italic leading-relaxed max-w-2xl">
                             {selOAR.organFunction}
                           </p>
                         </div>
@@ -1010,39 +1009,39 @@ const OARReferencePage: React.FC = () => {
                               placeholder="Enter value"
                               value={metrics[selOAR.id] ?? ''}
                               onChange={e => setMetrics(m => ({ ...m, [selOAR.id]: e.target.value }))}
-                              className="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-base font-mono w-full sm:w-32 text-center text-white focus:outline-none focus:ring-1 focus:ring-teal"
+                              className="bg-black/5 dark:bg-white/5 border border-[var(--border-color)] rounded-xl px-3 py-2 text-base font-mono w-full sm:w-32 text-center text-text-primary focus:outline-none focus:ring-1 focus:ring-teal"
                             />
                             {metrics[selOAR.id] && (
                               <div className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest ${
                                 checkerResults.find(r => r.oar.id === selOAR.id)?.status === 'fail' ? 'bg-red-500/20 text-red-400 border border-red-500/30' :
-                                checkerResults.find(r => r.oar.id === selOAR.id)?.status === 'warn' ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                                checkerResults.find(r => r.oar.id === selOAR.id)?.status === 'warn' ? 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30' : 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
                               }`}>
                                 {checkerResults.find(r => r.oar.id === selOAR.id)?.status}
                               </div>
                             )}
                           </div>
-                          <p className="text-[10px] text-slate-500 font-mono uppercase tracking-tighter">Units: {selOAR.constraints[0]?.unit || 'Gy'}</p>
+                          <p className="text-[10px] text-text-muted font-mono uppercase tracking-tighter">Units: {selOAR.constraints[0]?.unit || 'Gy'}</p>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6 border-t border-white/5">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6 border-t border-[var(--border-color)]">
                         <div className="space-y-1">
                           <p className="label-micro opacity-40">Clinical Significance</p>
-                          <p className="text-xs text-slate-400 leading-relaxed">{selOAR.whyItMatters}</p>
+                          <p className="text-xs text-text-secondary leading-relaxed">{selOAR.whyItMatters}</p>
                         </div>
                         <div className="space-y-1">
                           <p className="label-micro opacity-40">PRV Expansion</p>
-                          <p className="text-xs text-white font-bold">{selOAR.prvExpansion || 'None specified'}</p>
+                          <p className="text-xs text-text-primary font-bold">{selOAR.prvExpansion || 'None specified'}</p>
                         </div>
                         <div className="space-y-1">
                           <p className="label-micro opacity-40">Re-RT Guidance</p>
-                          <p className="text-xs text-slate-400 italic">{REIRRT[selOAR.id]?.notes || 'No specific data'}</p>
+                          <p className="text-xs text-text-secondary italic">{REIRRT[selOAR.id]?.notes || 'No specific data'}</p>
                         </div>
                       </div>
                     </section>
 
                     <section className="card-premium overflow-hidden">
-                      <div className="px-6 py-4 border-b border-white/5 bg-white/[0.02] flex items-center justify-between">
+                      <div className="px-6 py-4 border-b border-[var(--border-color)] bg-white/[0.02] flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Shield className="w-4 h-4 text-teal" />
                           <h2 className="label-micro">Dose Constraints (Active Regime: {dFx.toFixed(1)} Gy × {Math.round(nFx)} fx)</h2>
@@ -1050,11 +1049,11 @@ const OARReferencePage: React.FC = () => {
                         <div className="flex items-center gap-4">
                           <div className="flex items-center gap-1.5">
                             <div className="w-2 h-2 rounded-full bg-red-500" />
-                            <span className="text-[9px] text-slate-500 uppercase">Absolute</span>
+                            <span className="text-[9px] text-text-muted uppercase">Absolute</span>
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <div className="w-2 h-2 rounded-full bg-slate-500" />
-                            <span className="text-[9px] text-slate-500 uppercase">Hard</span>
+                            <div className="w-2 h-2 rounded-full bg-bg-secondary0" />
+                            <span className="text-[9px] text-text-muted uppercase">Hard</span>
                           </div>
                         </div>
                       </div>
@@ -1062,7 +1061,7 @@ const OARReferencePage: React.FC = () => {
                       <div className="hidden md:block overflow-x-auto">
                         <table className="w-full text-left">
                           <thead>
-                            <tr className="border-b border-white/5 bg-white/[0.01]">
+                            <tr className="border-b border-[var(--border-color)] bg-white/[0.01]">
                               <th className="px-6 py-4 label-micro">Endpoint</th>
                               <th className="px-6 py-4 label-micro">Metric</th>
                               <th className="px-6 py-4 label-micro text-right">Limit (Ref)</th>
@@ -1079,13 +1078,13 @@ const OARReferencePage: React.FC = () => {
                                 <tr key={ci} className="hover:bg-white/[0.01] transition-colors group">
                                   <td className="px-6 py-4">
                                     <div className="flex items-center gap-2">
-                                      <div className={`w-1.5 h-1.5 rounded-full ${c.priority === 'Absolute' ? 'bg-red-500' : 'bg-slate-500'}`} />
-                                      <p className="text-sm font-bold text-white">{c.toxicityEndpoint}</p>
+                                      <div className={`w-1.5 h-1.5 rounded-full ${c.priority === 'Absolute' ? 'bg-red-500' : 'bg-bg-secondary0'}`} />
+                                      <p className="text-sm font-bold text-text-primary">{c.toxicityEndpoint}</p>
                                     </div>
-                                    <p className="text-[10px] text-slate-500 uppercase mt-0.5">{c.regime.join(', ')}</p>
+                                    <p className="text-[10px] text-text-muted uppercase mt-0.5">{c.regime.join(', ')}</p>
                                   </td>
                                   <td className="px-6 py-4">
-                                    <p className="text-xs text-slate-400">{c.metric}</p>
+                                    <p className="text-xs text-text-secondary">{c.metric}</p>
                                     <div className="flex items-center gap-2 mt-1">
                                       <span className={`text-[9px] px-1.5 py-0.5 rounded uppercase border ${EVIDENCE_COLORS[c.evidenceLevel]}`}>
                                         Ev: {c.evidenceLevel.replace('Level_', '')}
@@ -1093,17 +1092,17 @@ const OARReferencePage: React.FC = () => {
                                     </div>
                                   </td>
                                   <td className="px-6 py-4 text-right">
-                                    <p className="text-lg font-black text-white font-mono">
-                                      {c.limit} <span className="text-[10px] font-normal text-slate-500">{c.unit}</span>
+                                    <p className="text-lg font-black text-text-primary font-mono">
+                                      {c.limit} <span className="text-[10px] font-normal text-text-muted">{c.unit}</span>
                                     </p>
-                                    <p className="text-[9px] text-slate-500 uppercase">Ref: {c.regime.includes('conventional') ? '2Gy/fx' : c.regime.join(', ')}</p>
+                                    <p className="text-[9px] text-text-muted uppercase">Ref: {c.regime.includes('conventional') ? '2Gy/fx' : c.regime.join(', ')}</p>
                                   </td>
                                   <td className="px-6 py-4 text-right">
                                     <div className="space-y-0.5">
                                       <p className={`text-lg font-black font-mono ${isScaled ? 'text-teal' : 'text-slate-600'}`}>
                                         {typeof limitToShow === 'number' ? limitToShow.toFixed(2) : limitToShow}
                                       </p>
-                                      <p className="text-[9px] text-slate-500">α/β: {ab}</p>
+                                      <p className="text-[9px] text-text-muted">α/β: {ab}</p>
                                     </div>
                                     {metrics[selOAR.id] && !isNaN(Number(limitToShow)) && (
                                       <div className="mt-2 ml-auto flex justify-end">
@@ -1135,8 +1134,8 @@ const OARReferencePage: React.FC = () => {
                             <div key={ci} className="p-4 space-y-3">
                               <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                  <div className={`w-1.5 h-1.5 rounded-full ${c.priority === 'Absolute' ? 'bg-red-500' : 'bg-slate-500'}`} />
-                                  <p className="text-sm font-bold text-white">{c.toxicityEndpoint}</p>
+                                  <div className={`w-1.5 h-1.5 rounded-full ${c.priority === 'Absolute' ? 'bg-red-500' : 'bg-bg-secondary0'}`} />
+                                  <p className="text-sm font-bold text-text-primary">{c.toxicityEndpoint}</p>
                                 </div>
                                 <span className={`text-[9px] px-1.5 py-0.5 rounded uppercase border ${EVIDENCE_COLORS[c.evidenceLevel]}`}>
                                   Ev: {c.evidenceLevel.replace('Level_', '')}
@@ -1145,17 +1144,17 @@ const OARReferencePage: React.FC = () => {
                               <div className="grid grid-cols-2 gap-4">
                                 <div>
                                   <p className="label-micro opacity-40 mb-1">Metric</p>
-                                  <p className="text-xs text-slate-400">{c.metric}</p>
-                                  <p className="text-[9px] text-slate-500 uppercase mt-1">{c.regime.join(', ')}</p>
+                                  <p className="text-xs text-text-secondary">{c.metric}</p>
+                                  <p className="text-[9px] text-text-muted uppercase mt-1">{c.regime.join(', ')}</p>
                                 </div>
                                 <div className="text-right">
                                   <p className="label-micro opacity-40 mb-1">Limit (Ref: {c.regime.includes('conventional') ? '2Gy/fx' : c.regime.join(', ')})</p>
-                                  <p className="text-lg font-black text-white font-mono">
-                                    {c.limit} <span className="text-[10px] font-normal text-slate-500">{c.unit}</span>
+                                  <p className="text-lg font-black text-text-primary font-mono">
+                                    {c.limit} <span className="text-[10px] font-normal text-text-muted">{c.unit}</span>
                                   </p>
                                 </div>
                               </div>
-                              <div className="pt-2 border-t border-white/5 flex items-center justify-between">
+                              <div className="pt-2 border-t border-[var(--border-color)] flex items-center justify-between">
                                 <div>
                                   <p className="label-micro opacity-40">α/β: {ab}</p>
                                 </div>
@@ -1185,7 +1184,7 @@ const OARReferencePage: React.FC = () => {
 
                     {/* Sigmoid Dose-Response Curve */}
                     <section className="card-premium overflow-hidden">
-                      <div className="px-6 py-4 border-b border-white/5 bg-white/[0.02] flex items-center justify-between">
+                      <div className="px-6 py-4 border-b border-[var(--border-color)] bg-white/[0.02] flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Activity className="w-4 h-4 text-teal" />
                           <h2 className="label-micro">NTCP Dose-Response Curve (LKB Model Approximation)</h2>
@@ -1212,7 +1211,7 @@ const OARReferencePage: React.FC = () => {
                             </LineChart>
                           </ResponsiveContainer>
                         </div>
-                        <p className="text-[10px] text-slate-500 mt-4 italic text-center">
+                        <p className="text-[10px] text-text-muted mt-4 italic text-center">
                           * This is a simplified visualization of the Lyman-Kutcher-Burman (LKB) Normal Tissue Complication Probability (NTCP) model. Actual clinical probability depends on specific plan dosimetry (DVH) and patient factors.
                         </p>
                       </div>
@@ -1220,7 +1219,7 @@ const OARReferencePage: React.FC = () => {
 
                     {/* Regime Overview Section */}
                     <section className="card-premium overflow-hidden">
-                      <div className="px-6 py-4 border-b border-white/5 bg-white/[0.02] flex items-center justify-between">
+                      <div className="px-6 py-4 border-b border-[var(--border-color)] bg-white/[0.02] flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Activity className="w-4 h-4 text-teal" />
                           <h2 className="label-micro">Regime Overview (All Applicable)</h2>
@@ -1229,7 +1228,7 @@ const OARReferencePage: React.FC = () => {
                       <div className="overflow-x-auto">
                         <table className="w-full text-left">
                           <thead>
-                            <tr className="border-b border-white/5 bg-white/[0.01]">
+                            <tr className="border-b border-[var(--border-color)] bg-white/[0.01]">
                               <th className="px-6 py-4 label-micro">Regime</th>
                               <th className="px-6 py-4 label-micro">Constraint</th>
                               <th className="px-6 py-4 label-micro text-right">Limit</th>
@@ -1239,8 +1238,8 @@ const OARReferencePage: React.FC = () => {
                             {selOAR.constraints.map((c, ci) => (
                               c.regime.map((regime, ri) => (
                                 <tr key={`${ci}-${ri}`} className="hover:bg-white/[0.01] transition-colors">
-                                  <td className="px-6 py-4 text-xs text-slate-400 capitalize">{regime.replace('_', ' ')}</td>
-                                  <td className="px-6 py-4 text-xs text-white">{c.metric}</td>
+                                  <td className="px-6 py-4 text-xs text-text-secondary capitalize">{regime.replace('_', ' ')}</td>
+                                  <td className="px-6 py-4 text-xs text-text-primary">{c.metric}</td>
                                   <td className="px-6 py-4 text-right text-sm font-bold text-teal font-mono">{c.limit} {c.unit}</td>
                                 </tr>
                               ))
@@ -1251,27 +1250,27 @@ const OARReferencePage: React.FC = () => {
                     </section>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="card-premium p-6 bg-blue-500/5 border-blue-500/10">
-                        <div className="flex items-center gap-2 text-blue-400 mb-3">
+                      <div className="card-premium p-6 bg-sky-500/5 border-sky-500/10">
+                        <div className="flex items-center gap-2 text-sky-600 mb-3">
                           <BookOpen className="w-4 h-4" />
                           <h3 className="label-micro">Evidence Sources</h3>
                         </div>
                         <div className="flex flex-wrap gap-2">
                           {Array.from(new Set(selOAR.constraints.flatMap(c => c.source || []))).map((s, i) => (
-                            <span key={i} className="text-[9px] px-2 py-1 bg-white/5 rounded text-slate-500 uppercase tracking-wider">
+                            <span key={i} className="text-[9px] px-2 py-1 bg-black/5 dark:bg-white/5 rounded text-slate-600 uppercase tracking-wider font-bold">
                               {s}
                             </span>
                           ))}
                         </div>
                       </div>
-                      <div className="card-premium p-6 bg-teal-500/5 border-teal-500/10">
-                        <div className="flex items-center gap-2 text-teal mb-3">
+                      <div className="card-premium p-6 bg-emerald-500/5 border-emerald-500/10">
+                        <div className="flex items-center gap-2 text-emerald-600 mb-3">
                           <Zap className="w-4 h-4" />
                           <h3 className="label-micro">Clinical Pearls</h3>
                         </div>
                         <div className="space-y-2">
                           {selOAR.clinicalPearls?.map((p, i) => (
-                            <p key={i} className="text-[10px] text-slate-400 leading-relaxed italic border-l border-teal/30 pl-3">
+                            <p key={i} className="text-[10px] text-slate-600 leading-relaxed italic border-l border-emerald-500/30 pl-3">
                               {p}
                             </p>
                           ))}
@@ -1281,8 +1280,8 @@ const OARReferencePage: React.FC = () => {
                   </div>
                 ) : (
                   <div className="card-premium p-12 text-center flex flex-col items-center justify-center space-y-4">
-                    <Shield className="w-12 h-12 text-slate-700" />
-                    <p className="text-slate-500 italic">Select an organ from the list to view detailed constraints.</p>
+                    <Shield className="w-12 h-12 text-text-primary" />
+                    <p className="text-text-muted italic">Select an organ from the list to view detailed constraints.</p>
                   </div>
                 )}
               </div>
@@ -1292,7 +1291,7 @@ const OARReferencePage: React.FC = () => {
       </AnimatePresence>
 
       {/* ── Reference footer ─────────────────────────────────── */}
-      <footer className="text-[9px] text-slate-500 px-1 space-y-1 border-t border-white/5 pt-6 mt-12 opacity-50">
+      <footer className="text-[9px] text-text-muted px-1 space-y-1 border-t border-[var(--border-color)] pt-6 mt-12 opacity-50">
         <p>QUANTEC (Marks LB et al. IJROBP 76(3) Suppl 2010) · HyTEC (Grimm/Herman et al. 2021)</p>
         <p>GEC-ESTRO EMBRACE II (Pötter 2021) · AAPM TG-101 · TG-158 (cisplatin/cochlea)</p>
         <p>RTOG/NRG protocol constraints · Emami 1991 TD values · Darby NEJM 2013 (heart)</p>

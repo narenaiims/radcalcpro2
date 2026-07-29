@@ -2,11 +2,12 @@ import { NumberInput } from '../src/components/NumberInput';
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import KeyFactsSidebar, { KeyFactSection } from '../components/KeyFactsSidebar';
+import { ExportButton, ClinicalReport } from '../src/components/ClinicalPDFExport';
 import { 
   Calculator, Info, Activity, AlertTriangle, 
   ChevronRight, BarChart3, BookOpen, Clock, Zap,
   Settings2, Database, ExternalLink, ArrowRight,
-  ShieldCheck, TrendingUp
+  ShieldCheck, TrendingUp, RotateCcw
 } from 'lucide-react';
 import { 
 
@@ -202,8 +203,28 @@ const RepairKineticsPage: React.FC = () => {
     }
   ];
 
+  const reportData: ClinicalReport = useMemo(() => {
+    return {
+      title: "Sublethal Damage Repair Kinetics Report",
+      toolName: "RepairKinetics",
+      parameters: [
+        { label: 'Selected Tissue', value: tissue.name },
+        { label: 'Repair Model', value: isTwoComponent && hasTwoComp ? 'Two-Component (Fast + Slow)' : 'Single-Component' },
+        { label: 'Repair Half-Life', value: isTwoComponent && hasTwoComp ? `T½₁=${tissue.tHalf1}h, T½₂=${tissue.tHalf2}h` : `T½=${tissue.tHalfSingle}h` },
+        { label: 'Fraction Dose', value: `${dFrac} Gy` },
+        { label: 'Alpha/Beta Ratio', value: `${ab} Gy` },
+      ],
+      results: [
+        { label: '6h Residual Unrepaired', value: `${(getDamageFraction(6, isTwoComponent) * 100).toFixed(1)}%` },
+        { label: '8h Residual Unrepaired', value: `${(getDamageFraction(8, isTwoComponent) * 100).toFixed(1)}%` },
+        { label: 'Safe Interval (95% repair)', value: `${safeInterval.toFixed(1)} hours` },
+      ],
+      interpretation: `At 6h inter-fraction interval, ${((1 - getDamageFraction(6, isTwoComponent)) * 100).toFixed(1)}% of sublethal damage is repaired in ${tissue.name}. Safe 95% repair interval estimated at ${safeInterval.toFixed(1)} hours.`
+    };
+  }, [tissue, isTwoComponent, hasTwoComp, dFrac, ab, safeInterval]);
+
   return (
-    <div className="space-y-6 fade-in pb-10">
+    <div className="max-w-5xl mx-auto space-y-6 fade-in pb-10">
       <KeyFactsSidebar 
         isOpen={isSidebarOpen} 
         onClose={() => setIsSidebarOpen(false)} 
@@ -211,37 +232,55 @@ const RepairKineticsPage: React.FC = () => {
         data={SIDEBAR_DATA} 
       />
 
-      <div className="flex items-center justify-between">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Repair Kinetics</h1>
-          <p className="text-sm text-slate-500">Sublethal Damage Repair Visualiser</p>
+          <h1 className="text-xl font-bold text-text-primary flex items-center gap-2">
+            <Clock className="w-5 h-5 text-sky-600" />
+            Repair Kinetics &amp; Sublethal Damage Visualiser
+          </h1>
+          <p className="text-xs text-text-muted mt-0.5">
+            Single vs. Two-Component repair models &amp; Lea-Catcheside g(T) factor analysis
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <ExportButton report={reportData} />
+          <button
+            onClick={() => { setSelectedTissueKey('spinal-cord'); setIsTwoComponent(true); setDosePerFraction('2.0'); setAlphaBeta('2.0'); }}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            title="Reset to defaults"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset
+          </button>
         </div>
       </div>
 
       {/* 1. MODEL SELECTION & TISSUE PRESETS */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="p-6 border-b border-slate-100 bg-slate-50/50">
+      <div className="bg-bg-primary rounded-2xl border border-[var(--border-color)] shadow-sm overflow-hidden">
+        <div className="p-6 border-b border-slate-100 bg-bg-secondary/50">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-blue-600 rounded-lg shadow-sm">
-                <Settings2 className="w-5 h-5 text-white" />
+                <Settings2 className="w-5 h-5 text-text-primary" />
               </div>
               <div>
-                <h2 className="text-sm font-black text-slate-800 uppercase tracking-tight">Model Configuration</h2>
-                <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Select Tissue & Repair Model</p>
+                <h2 className="text-sm font-black text-text-primary uppercase tracking-tight">Model Configuration</h2>
+                <p className="text-[10px] text-text-muted font-bold uppercase tracking-widest">Select Tissue & Repair Model</p>
               </div>
             </div>
             
-            <div className="flex items-center bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
+            <div className="flex items-center bg-bg-primary p-1 rounded-xl border border-[var(--border-color)] shadow-sm">
               <button 
                 onClick={() => setIsTwoComponent(false)}
-                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${!isTwoComponent ? 'bg-blue-600 text-white shadow-md' : 'text-slate-500 hover:bg-slate-50'}`}
+                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${!isTwoComponent ? 'bg-blue-600 text-text-primary shadow-md' : 'text-text-muted hover:bg-bg-secondary'}`}
               >
                 Single Component
               </button>
               <button 
                 onClick={() => setIsTwoComponent(true)}
-                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${isTwoComponent ? 'bg-blue-600 text-white shadow-md' : 'text-slate-500 hover:bg-slate-50'}`}
+                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${isTwoComponent ? 'bg-blue-600 text-text-primary shadow-md' : 'text-text-muted hover:bg-bg-secondary'}`}
               >
                 Two Component
               </button>
@@ -252,40 +291,40 @@ const RepairKineticsPage: React.FC = () => {
         <div className="p-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="md:col-span-1">
-              <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Tissue Preset</label>
+              <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">Tissue Preset</label>
               <select 
                 value={selectedTissueKey}
                 onChange={(e) => setSelectedTissueKey(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-blue-500 outline-none transition appearance-none"
+                className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-xl px-4 py-3 text-sm font-bold text-text-primary focus:ring-2 focus:ring-blue-500 outline-none transition appearance-none"
               >
                 {Object.entries(TISSUE_LIBRARY).map(([key, t]) => (
                   <option key={key} value={key}>{t.name}</option>
                 ))}
               </select>
-              <div className="mt-4 p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <div className="mt-4 p-3 bg-bg-secondary rounded-xl border border-slate-100">
                 <div className="flex items-center gap-2 mb-2">
-                  <Database className="w-3 h-3 text-slate-400" />
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Parameters</span>
+                  <Database className="w-3 h-3 text-text-secondary" />
+                  <span className="text-[10px] font-bold text-text-muted uppercase tracking-widest">Parameters</span>
                 </div>
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-[11px]">
-                    <span className="text-slate-500">T½ Single:</span>
-                    <span className="font-bold text-slate-700">{tissue.tHalfSingle}h</span>
+                    <span className="text-text-muted">T½ Single:</span>
+                    <span className="font-bold text-text-primary">{tissue.tHalfSingle}h</span>
                   </div>
                   {hasTwoComp && (
                     <>
                       <div className="flex justify-between text-[11px]">
-                        <span className="text-slate-500">T½ Fast (A={tissue.fastFraction}):</span>
-                        <span className="font-bold text-slate-700">{tissue.tHalf1}h</span>
+                        <span className="text-text-muted">T½ Fast (A={tissue.fastFraction}):</span>
+                        <span className="font-bold text-text-primary">{tissue.tHalf1}h</span>
                       </div>
                       <div className="flex justify-between text-[11px]">
-                        <span className="text-slate-500">T½ Slow (1-A):</span>
-                        <span className="font-bold text-slate-700">{tissue.tHalf2}h</span>
+                        <span className="text-text-muted">T½ Slow (1-A):</span>
+                        <span className="font-bold text-text-primary">{tissue.tHalf2}h</span>
                       </div>
                     </>
                   )}
-                  <div className="pt-1.5 mt-1.5 border-t border-slate-200 flex justify-between text-[11px]">
-                    <span className="text-slate-500 italic">Source:</span>
+                  <div className="pt-1.5 mt-1.5 border-t border-[var(--border-color)] flex justify-between text-[11px]">
+                    <span className="text-text-muted italic">Source:</span>
                     <span className="font-bold text-blue-600">{tissue.source}</span>
                   </div>
                 </div>
@@ -365,7 +404,7 @@ const RepairKineticsPage: React.FC = () => {
                 </ResponsiveContainer>
               </div>
               <div className="mt-2 text-center">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                <span className="text-[10px] font-bold text-text-secondary uppercase tracking-widest">
                   {isTwoComponent && hasTwoComp ? "Two-component model captures the slow repair tail" : "Single-component exponential repair"}
                 </span>
               </div>
@@ -376,36 +415,36 @@ const RepairKineticsPage: React.FC = () => {
 
       {/* 2. INTER-FRACTION INTERVAL CALCULATOR */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <div className="lg:col-span-2 bg-bg-primary rounded-2xl border border-[var(--border-color)] shadow-sm p-6">
           <div className="flex items-center gap-3 mb-6">
             <div className="p-2 bg-emerald-600 rounded-lg shadow-sm">
-              <Calculator className="w-5 h-5 text-white" />
+              <Calculator className="w-5 h-5 text-text-primary" />
             </div>
             <div>
-              <h2 className="text-sm font-black text-slate-800 uppercase tracking-tight">BID Interval Calculator</h2>
-              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Residual Damage & BED Correction</p>
+              <h2 className="text-sm font-black text-text-primary uppercase tracking-tight">BID Interval Calculator</h2>
+              <p className="text-[10px] text-text-muted font-bold uppercase tracking-widest">Residual Damage & BED Correction</p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4 mb-6">
             <div>
-              <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Dose / Frac (Gy)</label>
+              <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">Dose / Frac (Gy)</label>
               <NumberInput 
                  
                 step="0.1"
                 value={dosePerFraction}
                 onChange={(e) => setDosePerFraction(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-lg font-black text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500 transition"
+                className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-xl px-4 py-2 text-lg font-black text-text-primary outline-none focus:ring-2 focus:ring-emerald-500 transition"
               />
             </div>
             <div>
-              <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">α/β Ratio (Gy)</label>
+              <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">α/β Ratio (Gy)</label>
               <NumberInput 
                  
                 step="0.1"
                 value={alphaBeta}
                 onChange={(e) => setAlphaBeta(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-lg font-black text-slate-700 outline-none focus:ring-2 focus:ring-emerald-500 transition"
+                className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-xl px-4 py-2 text-lg font-black text-text-primary outline-none focus:ring-2 focus:ring-emerald-500 transition"
               />
             </div>
           </div>
@@ -414,23 +453,23 @@ const RepairKineticsPage: React.FC = () => {
             <table className="w-full text-left">
               <thead>
                 <tr className="border-b border-slate-100">
-                  <th className="pb-3 text-[10px] font-black text-slate-400 uppercase tracking-widest">Interval</th>
-                  <th className="pb-3 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Residual Damage</th>
-                  <th className="pb-3 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">BED Correction</th>
+                  <th className="pb-3 text-[10px] font-black text-text-secondary uppercase tracking-widest">Interval</th>
+                  <th className="pb-3 text-[10px] font-black text-text-secondary uppercase tracking-widest text-center">Residual Damage</th>
+                  <th className="pb-3 text-[10px] font-black text-text-secondary uppercase tracking-widest text-right">BED Correction</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50">
                 {bidResults.map((res) => (
-                  <tr key={res.interval} className="group hover:bg-slate-50 transition-colors">
+                  <tr key={res.interval} className="group hover:bg-bg-secondary transition-colors">
                     <td className="py-3">
                       <div className="flex items-center gap-2">
-                        <Clock className="w-3 h-3 text-slate-300" />
-                        <span className="text-sm font-bold text-slate-700">{res.interval}h</span>
+                        <Clock className="w-3 h-3 text-text-secondary" />
+                        <span className="text-sm font-bold text-text-primary">{res.interval}h</span>
                       </div>
                     </td>
                     <td className="py-3 text-center">
                       <div className="inline-flex items-center gap-2">
-                        <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div className="w-16 h-1.5 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
                           <div 
                             className={`h-full rounded-full ${res.residual > 10 ? 'bg-amber-500' : 'bg-emerald-500'}`} 
                             style={{ width: `${res.residual}%` }}
@@ -442,7 +481,7 @@ const RepairKineticsPage: React.FC = () => {
                       </div>
                     </td>
                     <td className="py-3 text-right">
-                      <span className="text-xs font-mono font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded">
+                      <span className="text-xs font-mono font-bold text-text-muted bg-black/5 dark:bg-white/5 px-2 py-1 rounded">
                         ×{res.bedFactor.toFixed(3)}
                       </span>
                     </td>
@@ -453,45 +492,45 @@ const RepairKineticsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-slate-900 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+        <div className="bg-bg-secondary rounded-2xl p-6 text-text-primary shadow-xl relative overflow-hidden">
           <div className="absolute top-0 right-0 p-8 opacity-10">
             <ShieldCheck className="w-32 h-32" />
           </div>
           
-          <h3 className="text-xs font-black uppercase tracking-widest text-blue-400 mb-4">Clinical Rule Output</h3>
+          <h3 className="text-xs font-black uppercase tracking-widest text-blue-600 dark:text-blue-400 mb-4">Clinical Rule Output</h3>
           
           <div className="space-y-6 relative z-10">
             <div>
-              <p className="text-xs text-slate-400 mb-1">Tissue Target:</p>
-              <p className="text-lg font-black text-white">{tissue.name}</p>
-              {hasTwoComp && <p className="text-[10px] font-bold text-blue-300 uppercase">T½_slow = {tissue.tHalf2}h</p>}
+              <p className="text-xs text-text-secondary mb-1">Tissue Target:</p>
+              <p className="text-lg font-black text-text-primary">{tissue.name}</p>
+              {hasTwoComp && <p className="text-[10px] font-bold text-blue-700 dark:text-blue-300 uppercase">T½_slow = {tissue.tHalf2}h</p>}
             </div>
 
-            <div className="p-4 bg-white/5 rounded-xl border border-white/10">
+            <div className="p-4 bg-black/5 dark:bg-white/5 rounded-xl border border-[var(--border-color)]">
               <div className="flex items-center gap-2 mb-2">
-                <AlertTriangle className="w-4 h-4 text-amber-400" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-amber-400">Warning</span>
+                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                <span className="text-[10px] font-black uppercase tracking-widest text-amber-600 dark:text-amber-400">Warning</span>
               </div>
-              <p className="text-xs leading-relaxed text-slate-300">
-                Standard 6h BID interval leaves <span className="text-white font-bold">{getDamageFraction(6, isTwoComponent).toLocaleString(undefined, {style: 'percent', minimumFractionDigits: 1})}</span> unrepaired damage. 
-                This increases the effective BED by <span className="text-white font-bold">{((getDamageFraction(6, isTwoComponent)) * 100).toFixed(1)}%</span> relative to complete repair.
+              <p className="text-xs leading-relaxed text-text-secondary">
+                Standard 6h BID interval leaves <span className="text-text-primary font-bold">{getDamageFraction(6, isTwoComponent).toLocaleString(undefined, {style: 'percent', minimumFractionDigits: 1})}</span> unrepaired damage. 
+                This increases the effective BED by <span className="text-text-primary font-bold">{((getDamageFraction(6, isTwoComponent)) * 100).toFixed(1)}%</span> relative to complete repair.
               </p>
             </div>
 
             <div className="p-4 bg-emerald-500/10 rounded-xl border border-emerald-500/20">
               <div className="flex items-center gap-2 mb-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-emerald-400">Safe Interval</span>
+                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400">Safe Interval</span>
               </div>
-              <p className="text-sm font-black text-white mb-1">
+              <p className="text-sm font-black text-text-primary mb-1">
                 {safeInterval.toFixed(1)} Hours
               </p>
-              <p className="text-[10px] text-emerald-400 font-bold uppercase tracking-tight">
+              <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-tight">
                 Minimum interval for 95% repair
               </p>
             </div>
 
-            <p className="text-[10px] text-slate-500 italic">
+            <p className="text-[10px] text-text-muted italic">
               * Based on {isTwoComponent ? "Two-component" : "Single-component"} kinetics for {tissue.name}.
             </p>
           </div>
@@ -499,18 +538,18 @@ const RepairKineticsPage: React.FC = () => {
       </div>
 
       {/* 3. DOSE-RATE BED CORRECTION */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+      <div className="bg-bg-primary rounded-2xl border border-[var(--border-color)] shadow-sm p-6">
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-purple-600 rounded-lg shadow-sm">
-              <TrendingUp className="w-5 h-5 text-white" />
+              <TrendingUp className="w-5 h-5 text-text-primary" />
             </div>
             <div>
-              <h2 className="text-sm font-black text-slate-800 uppercase tracking-tight">Dose-Rate BED Correction</h2>
-              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Incomplete Repair during LDR/MDR</p>
+              <h2 className="text-sm font-black text-text-primary uppercase tracking-tight">Dose-Rate BED Correction</h2>
+              <p className="text-[10px] text-text-muted font-bold uppercase tracking-widest">Incomplete Repair during LDR/MDR</p>
             </div>
           </div>
-          <div className="hidden md:flex items-center gap-4 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+          <div className="hidden md:flex items-center gap-4 text-[10px] font-bold uppercase tracking-widest text-text-secondary">
             <div className="flex items-center gap-1.5">
               <div className="w-2 h-2 rounded-full bg-purple-500"></div>
               <span>LDR: &lt;0.6 Gy/h</span>
@@ -581,13 +620,13 @@ const RepairKineticsPage: React.FC = () => {
                 </p>
               </div>
             </div>
-            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
+            <div className="p-4 bg-bg-secondary rounded-xl border border-[var(--border-color)]">
               <div className="flex items-center gap-2 mb-2">
-                <Zap className="w-3 h-3 text-slate-400" />
-                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">LDR Link</span>
+                <Zap className="w-3 h-3 text-text-secondary" />
+                <span className="text-[10px] font-bold text-text-muted uppercase tracking-widest">LDR Link</span>
               </div>
-              <p className="text-[10px] text-slate-500 mb-2">Use these factors in the Brachytherapy calculator for precise BED.</p>
-              <button className="w-full py-2 bg-white border border-slate-200 rounded-lg text-[10px] font-black uppercase tracking-widest text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-2">
+              <p className="text-[10px] text-text-muted mb-2">Use these factors in the Brachytherapy calculator for precise BED.</p>
+              <button className="w-full py-2 bg-bg-primary border border-[var(--border-color)] rounded-lg text-[10px] font-black uppercase tracking-widest text-slate-600 hover:bg-black/5 dark:bg-white/5 transition flex items-center justify-center gap-2">
                 Open LDR Calc <ArrowRight className="w-3 h-3" />
               </button>
             </div>
@@ -596,15 +635,15 @@ const RepairKineticsPage: React.FC = () => {
       </div>
 
       {/* 4. TISSUE LIBRARY WITH REPAIR PARAMETERS */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="bg-bg-primary rounded-2xl border border-[var(--border-color)] shadow-sm overflow-hidden">
         <div className="p-6 border-b border-slate-100">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-slate-800 rounded-lg shadow-sm">
-              <BookOpen className="w-5 h-5 text-white" />
+            <div className="p-2 bg-black/10 dark:bg-white/10 rounded-lg shadow-sm">
+              <BookOpen className="w-5 h-5 text-text-primary" />
             </div>
             <div>
-              <h2 className="text-sm font-black text-slate-800 uppercase tracking-tight">Tissue Repair Library</h2>
-              <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest">Reference Parameters & Citations</p>
+              <h2 className="text-sm font-black text-text-primary uppercase tracking-tight">Tissue Repair Library</h2>
+              <p className="text-[10px] text-text-muted font-bold uppercase tracking-widest">Reference Parameters & Citations</p>
             </div>
           </div>
         </div>
@@ -612,27 +651,27 @@ const RepairKineticsPage: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-50">
-                <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Tissue</th>
-                <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">T½ (Single)</th>
-                <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">T½₁ / T½₂ (Two)</th>
-                <th className="p-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Source</th>
+              <tr className="bg-bg-secondary">
+                <th className="p-4 text-[10px] font-black text-text-secondary uppercase tracking-widest">Tissue</th>
+                <th className="p-4 text-[10px] font-black text-text-secondary uppercase tracking-widest">T½ (Single)</th>
+                <th className="p-4 text-[10px] font-black text-text-secondary uppercase tracking-widest">T½₁ / T½₂ (Two)</th>
+                <th className="p-4 text-[10px] font-black text-text-secondary uppercase tracking-widest">Source</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {Object.entries(TISSUE_LIBRARY).map(([key, t]) => (
-                <tr key={key} className={`hover:bg-slate-50 transition-colors ${selectedTissueKey === key ? 'bg-blue-50/50' : ''}`}>
+                <tr key={key} className={`hover:bg-bg-secondary transition-colors ${selectedTissueKey === key ? 'bg-blue-50/50' : ''}`}>
                   <td className="p-4">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-slate-700">{t.name}</span>
+                      <span className="text-sm font-bold text-text-primary">{t.name}</span>
                       {selectedTissueKey === key && <div className="w-1.5 h-1.5 rounded-full bg-blue-600"></div>}
                     </div>
                   </td>
                   <td className="p-4">
-                    <span className="text-xs font-mono text-slate-500">{t.tHalfSingle}h</span>
+                    <span className="text-xs font-mono text-text-muted">{t.tHalfSingle}h</span>
                   </td>
                   <td className="p-4">
-                    <span className="text-xs font-mono text-slate-500">
+                    <span className="text-xs font-mono text-text-muted">
                       {t.tHalf1 ? `${t.tHalf1}h / ${t.tHalf2}h` : '—'}
                     </span>
                   </td>

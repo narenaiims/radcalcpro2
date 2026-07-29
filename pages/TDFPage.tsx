@@ -16,11 +16,12 @@
  *   Thames HD, Hendry JH. Fractionation in Radiotherapy. Taylor & Francis 1987.
  */
 import React, { useState, useMemo } from 'react';
-import { BookOpen, ChevronRight, GraduationCap } from 'lucide-react';
+import { BookOpen, ChevronRight, GraduationCap, RotateCcw, Clock, Activity } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { RadialBarChart, RadialBar, PolarAngleAxis, ResponsiveContainer } from 'recharts';
 import KeyFactsSidebar, { KeyFactSection } from '../components/KeyFactsSidebar';
 import TumourSelector from '../components/TumourSelector';
+import { ExportButton, ClinicalReport } from '../src/components/ClinicalPDFExport';
 import { RadiobiologyData } from '../src/data/radiobiologyData';
 import { useRxContext } from '../src/context/RadiobiologyContext';
 
@@ -83,33 +84,6 @@ const REF_SCHEDULES = [
   { label: '45/20 (breast hypo)',n: 20, d: 2.25,T: 28 },
 ];
 
-// ── Viva questions ─────────────────────────────────────────────────────────
-const VIVA_POINTS = [
-  {
-    q: 'What does TDF stand for and who introduced it?',
-    a: 'Time-Dose-Fractionation. Introduced by Orton & Ellis (1973) as a simplification of Ellis\'s NSD (Normal Standard Dose) model (1969), which itself derived from Strandqvist\'s isoeffect curves (1944).',
-  },
-  {
-    q: 'What is the TDF formula and what do the exponents mean?',
-    a: 'TDF = n × d^1.538 × (T/n)^−0.169 × 10^−3. The exponent 1.538 reflects dose-per-fraction sensitivity (high-dose fx more effective per unit dose — repair/repopulation penalty). The exponent −0.169 reflects time dependency (longer treatment = lower effect per unit time due to repopulation).',
-  },
-  {
-    q: 'How does TDF relate to NSD and CRE?',
-    a: 'NSD (Ellis 1969): NSD = D × N^−0.24 × T^−0.11. TDF is a tabular reformulation of NSD. CRE (Kirk 1971) is a similar model using CRE = D × N^−0.25 × T^−0.11. All three are pre-LQ empirical models. TDF has largely been superseded by BED/EQD2.',
-  },
-  {
-    q: 'What are the limitations of TDF compared to LQ model?',
-    a: '(1) Not validated for SBRT/hypofractionation (>5 Gy/fx). (2) Does not account for α/β ratio — one model for all tissues. (3) No mechanistic basis for repair kinetics. (4) Time factor (T) is approximate. LQ is mechanistically grounded in DSB repair biology.',
-  },
-  {
-    q: 'What TDF value corresponds to standard tolerance doses?',
-    a: 'TDF ≈ 100 corresponds approximately to TD5/5 for several critical structures (Orton-Ellis, 1973). 60 Gy/30fx gives TDF ≈ 97–98. Spinal cord tolerance (45 Gy/25fx) gives TDF ≈ 70–72.',
-  },
-  {
-    q: 'Why is TDF still tested in physics vivas?',
-    a: 'TDF represents the historical development of fractionation theory — understanding it demonstrates knowledge of radiobiology evolution. It also illustrates dose-rate and time-factor effects which are still relevant in brachytherapy dose-rate considerations.',
-  },
-];
 
 // ── Gauge Component ─────────────────────────────────────────────────────────
 const Gauge = ({ value, max, label, sublabel, color, size = 100, strokeWidth = 8 }: { value: number, max: number, label: React.ReactNode, sublabel: string, color: string, size?: number, strokeWidth?: number }) => {
@@ -152,8 +126,6 @@ const TDFPage: React.FC = () => {
   const { rx, setTumourSite } = useRxContext();
   const selectedTumour = rx.selectedTumour;
   const setSelectedTumour = (entry: RadiobiologyData | null) => setTumourSite(entry?.site ?? '', entry?.subsite ?? '', entry);
-  const [showViva, setShowViva] = useState(false);
-  const [openViva, setOpenViva] = useState<number | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const SIDEBAR_DATA: KeyFactSection[] = QUICK_REF_DATA.map(sec => ({
@@ -196,8 +168,34 @@ const TDFPage: React.FC = () => {
   const isHypo = d > 3.0;
   const isVeryHypo = d > 5.0;
 
+  const reportData: ClinicalReport = {
+    title: "Time-Dose-Fractionation (TDF) Factor Report",
+    toolName: "TDFCalc",
+    parameters: [
+      { label: 'Dose per Fraction', value: `${dpf} Gy (${(d * 100).toFixed(0)} cGy)` },
+      { label: 'Fraction Count', value: String(n) },
+      { label: 'Overall Time', value: `${T} days (${(T/7).toFixed(1)} weeks)` },
+      { label: 'Alpha / Beta Ratio', value: `${ab} Gy` },
+    ],
+    results: [
+      { label: 'TDF Factor', value: tdf.toFixed(2), unit: 'units', highlight: true },
+      { label: 'Total Absorbed Dose', value: D.toFixed(1), unit: 'Gy' },
+      { label: 'LQ BED', value: bed.toFixed(2), unit: 'Gy' },
+      { label: 'LQ EQD2', value: eqd2.toFixed(2), unit: 'Gy' },
+    ],
+    interpretation: tdfInterp ? `TDF = ${tdf.toFixed(2)}: ${tdfInterp.text}` : `Calculated TDF factor is ${tdf.toFixed(2)}.`
+  };
+
+  const handleReset = () => {
+    setDpf('2.0');
+    setFx('30');
+    setDays('42');
+    setAlphaBeta('10');
+    setSelectedTumour(null);
+  };
+
   return (
-    <div className="space-y-4 fade-in pb-2 relative">
+    <div className="max-w-5xl mx-auto space-y-4 fade-in pb-8 px-6 sm:px-10 pt-6 relative">
       {/* Quick Reference Sidebar */}
       <KeyFactsSidebar 
         isOpen={isSidebarOpen} 
@@ -206,18 +204,28 @@ const TDFPage: React.FC = () => {
         data={SIDEBAR_DATA} 
       />
 
-      
-
       {/* ── Header ───────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4">
         <div>
-          <h1 className="text-base font-extrabold text-slate-900 tracking-tight">TDF Factor Solver</h1>
-          <p className="text-sm text-slate-500">Orton-Ellis 1973 · Historical fractionation model</p>
+          <h1 className="text-xl font-bold text-text-primary flex items-center gap-2">
+            <Clock className="w-5 h-5 text-sky-600" />
+            TDF Factor Solver
+          </h1>
+          <p className="text-xs text-text-muted mt-0.5">
+            Orton-Ellis 1973 · Historical Time-Dose-Fractionation model with LQ comparison
+          </p>
         </div>
-        <button onClick={() => setShowViva(v => !v)}
-          className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded border border-slate-200 text-slate-500 hover:bg-slate-100 transition">
-          {showViva ? 'Hide' : 'Viva'}
-        </button>
+        <div className="flex items-center gap-2">
+          <ExportButton report={reportData} />
+          <button
+            onClick={handleReset}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            title="Reset inputs"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset
+          </button>
+        </div>
       </div>
 
       {/* ── Validity warning ─────────────────────────────────────────── */}
@@ -228,35 +236,35 @@ const TDFPage: React.FC = () => {
       </div>
 
       {/* ── Formula display ──────────────────────────────────────────── */}
-      <div className="bg-slate-900 rounded-lg px-3 py-2.5 font-mono text-xs text-slate-200 space-y-1">
-        <p className="text-[11px] text-slate-500 font-sans font-black uppercase tracking-widest mb-1">Orton-Ellis Formula</p>
+      <div className="bg-bg-secondary rounded-lg px-3 py-2.5 font-mono text-xs text-slate-200 space-y-1">
+        <p className="text-[11px] text-text-muted font-sans font-black uppercase tracking-widest mb-1">Orton-Ellis Formula</p>
         <p className="text-amber-300">TDF = n × d(cGy)<sup>1.538</sup> × (T/n)<sup>−0.169</sup> × 10<sup>−3</sup></p>
-        <p className="text-slate-400 text-[10px]">= n × [d(Gy)×100]<sup>1.538</sup> × (T/n)<sup>−0.169</sup> × 10<sup>−3</sup></p>
-        <p className="text-slate-500 text-[11px]">n = fractions · d = dose/fx · T = overall time (days)</p>
+        <p className="text-text-secondary text-[10px]">= n × [d(Gy)×100]<sup>1.538</sup> × (T/n)<sup>−0.169</sup> × 10<sup>−3</sup></p>
+        <p className="text-text-muted text-[11px]">n = fractions · d = dose/fx · T = overall time (days)</p>
       </div>
 
       {/* ── Inputs ───────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
-        <div className="px-3 py-2 bg-slate-50 border-b border-slate-100">
-          <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">Schedule Parameters</p>
+      <div className="bg-bg-primary rounded-lg border border-[var(--border-color)] overflow-hidden">
+        <div className="px-3 py-2 bg-bg-secondary border-b border-slate-100">
+          <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary">Schedule Parameters</p>
         </div>
         <div className="px-3 py-3 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1">Dose/Fx (Gy)</label>
+              <label className="block text-xs font-semibold text-text-muted mb-1">Dose/Fx (Gy)</label>
               <NumberInput  step="0.1" min="0.1" max="30"
                 value={dpf} onChange={e => setDpf(e.target.value)}
                 className={`input-clinical num ${isVeryHypo ? 'border-red-300' : isHypo ? 'border-amber-300' : ''}`} />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-500 mb-1">Fractions</label>
+              <label className="block text-xs font-semibold text-text-muted mb-1">Fractions</label>
               <NumberInput  step="1" min="1"
                 value={fx} onChange={e => setFx(e.target.value)}
                 className="input-clinical num" />
             </div>
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-semibold text-slate-500">Overall Time (d)</label>
+                <label className="block text-xs font-semibold text-text-muted">Overall Time (d)</label>
                 <button 
                   onClick={() => setDays(String(Math.ceil((n / 5) * 7)))}
                   className="text-[9px] font-bold text-blue-600 hover:text-blue-800 uppercase tracking-tighter"
@@ -272,7 +280,7 @@ const TDFPage: React.FC = () => {
 
           {/* Tumour Selector for alpha/beta */}
           <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1">
+            <label className="block text-xs font-semibold text-text-muted mb-1">
               Tumour Site & α/β (for BED/EQD2 comparison)
             </label>
             <TumourSelector
@@ -285,7 +293,7 @@ const TDFPage: React.FC = () => {
             />
             {!selectedTumour && (
               <div className="mt-2">
-                <label className="block text-xs font-semibold text-slate-500 mb-1">
+                <label className="block text-xs font-semibold text-text-muted mb-1">
                   Or manually set α/β Ratio (Gy)
                 </label>
                 <NumberInput
@@ -318,13 +326,16 @@ const TDFPage: React.FC = () => {
       {/* ── Results ──────────────────────────────────────────────────── */}
       {valid && (
         <>
-          <div className="bg-[#1e3a5f] rounded-lg text-white px-4 py-4">
-            <p className="text-[11px] font-black uppercase tracking-widest text-blue-200/70 mb-4">Results</p>
+          <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl px-4 py-6 shadow-2xs">
+            <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary mb-6 flex items-center gap-2">
+              <Activity className="w-3.5 h-3.5 text-sky-600" />
+              Calculated Results
+            </p>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              <Gauge value={tdf} max={120} label="TDF" sublabel="Orton-Ellis" color="#fcd34d" />
-              <Gauge value={D} max={80} label="Total Dose" sublabel="Gy" color="#f8fafc" />
-              <Gauge value={bed} max={120} label={<span>BED<sub>{ab}</sub></span>} sublabel="Gy (LQ)" color="#6ee7b7" />
-              <Gauge value={eqd2} max={80} label={<span>EQD2<sub>{ab}</sub></span>} sublabel="Gy (LQ)" color="#bfdbfe" />
+              <Gauge value={tdf} max={120} label="TDF" sublabel="Orton-Ellis" color="#0369a1" />
+              <Gauge value={D} max={80} label="Total Dose" sublabel="Gy" color="#334155" />
+              <Gauge value={bed} max={120} label={<span>BED<sub>{ab}</sub></span>} sublabel="Gy (LQ)" color="#059669" />
+              <Gauge value={eqd2} max={80} label={<span>EQD2<sub>{ab}</sub></span>} sublabel="Gy (LQ)" color="#2563eb" />
             </div>
           </div>
 
@@ -336,27 +347,27 @@ const TDFPage: React.FC = () => {
           )}
 
           {/* Late tissue BED */}
-          <div className="bg-white rounded-lg border border-slate-200 px-3 py-2.5">
-            <p className="text-[11px] font-black uppercase tracking-widest text-slate-400 mb-1.5">LQ Model Comparison</p>
+          <div className="bg-bg-primary rounded-lg border border-[var(--border-color)] px-3 py-2.5">
+            <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary mb-1.5">LQ Model Comparison</p>
             <div className="grid grid-cols-2 gap-x-6 text-xs">
               <div className="flex justify-between border-b border-slate-50 py-1">
-                <span className="text-slate-500">BED<sub>{ab}</sub> (tumour)</span>
-                <span className="num font-bold text-slate-800">{bed.toFixed(2)} Gy</span>
+                <span className="text-text-muted">BED<sub>{ab}</sub> (tumour)</span>
+                <span className="num font-bold text-text-primary">{bed.toFixed(2)} Gy</span>
               </div>
               <div className="flex justify-between border-b border-slate-50 py-1">
-                <span className="text-slate-500">EQD2<sub>{ab}</sub></span>
-                <span className="num font-bold text-slate-800">{eqd2.toFixed(2)} Gy</span>
+                <span className="text-text-muted">EQD2<sub>{ab}</sub></span>
+                <span className="num font-bold text-text-primary">{eqd2.toFixed(2)} Gy</span>
               </div>
               <div className="flex justify-between border-b border-slate-50 py-1">
-                <span className="text-slate-500">BED₃ (late)</span>
+                <span className="text-text-muted">BED₃ (late)</span>
                 <span className="num font-bold text-red-700">{bedLate.toFixed(2)} Gy</span>
               </div>
               <div className="flex justify-between border-b border-slate-50 py-1">
-                <span className="text-slate-500">EQD2₃</span>
+                <span className="text-text-muted">EQD2₃</span>
                 <span className="num font-bold text-red-700">{calcEQD2(D, d, 3).toFixed(2)} Gy</span>
               </div>
             </div>
-            <p className="text-[11px] text-slate-400 mt-1.5 italic">
+            <p className="text-[11px] text-text-secondary mt-1.5 italic">
               TDF does not differentiate α/β — LQ late-tissue BED₃ is more clinically relevant for OAR assessment.
             </p>
           </div>
@@ -364,16 +375,16 @@ const TDFPage: React.FC = () => {
       )}
 
       {/* ── Common schedules reference table ─────────────────────────── */}
-      <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
-        <div className="px-3 py-2 bg-slate-50 border-b border-slate-100">
-          <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">
+      <div className="bg-bg-primary rounded-lg border border-[var(--border-color)] overflow-hidden">
+        <div className="px-3 py-2 bg-bg-secondary border-b border-slate-100">
+          <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary">
             Common Schedule TDF Reference (click to load)
           </p>
         </div>
         <div className="scroll-x">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-[11px] text-slate-400 uppercase border-b border-slate-100">
+              <tr className="text-[11px] text-text-secondary uppercase border-b border-slate-100">
                 <th className="px-3 py-2 text-left">Schedule</th>
                 <th className="px-3 py-2 text-right">TDF</th>
                 <th className="px-3 py-2 text-right">BED<sub>{ab}</sub></th>
@@ -389,9 +400,9 @@ const TDFPage: React.FC = () => {
                 return (
                   <tr key={i}
                     onClick={() => { setDpf(String(s.d)); setFx(String(s.n)); setDays(String(s.T)); }}
-                    className={`cursor-pointer ${isCur ? 'bg-blue-50 font-bold text-blue-800' : 'text-slate-700 hover:bg-slate-50'}`}>
+                    className={`cursor-pointer ${isCur ? 'bg-blue-50 font-bold text-blue-800' : 'text-text-primary hover:bg-bg-secondary'}`}>
                     <td className="px-3 py-2">{s.label}{isCur && ' ←'}</td>
-                    <td className={`px-3 py-2 text-right num font-bold ${sTDF > 100 ? 'text-red-600' : sTDF > 80 ? 'text-amber-700' : 'text-slate-700'}`}>
+                    <td className={`px-3 py-2 text-right num font-bold ${sTDF > 100 ? 'text-red-600' : sTDF > 80 ? 'text-amber-700' : 'text-text-primary'}`}>
                       {sTDF.toFixed(2)}
                     </td>
                     <td className="px-3 py-2 text-right num">{sBED.toFixed(1)}</td>
@@ -406,16 +417,16 @@ const TDFPage: React.FC = () => {
 
       {/* ── Time sensitivity table ────────────────────────────────────── */}
       {valid && (
-        <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
-          <div className="px-3 py-2 bg-slate-50 border-b border-slate-100">
-            <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">
+        <div className="bg-bg-primary rounded-lg border border-[var(--border-color)] overflow-hidden">
+          <div className="px-3 py-2 bg-bg-secondary border-b border-slate-100">
+            <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary">
               Overall Time Sensitivity ({n} fx · {d} Gy/fx)
             </p>
           </div>
           <div className="scroll-x">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-[11px] text-slate-400 uppercase border-b border-slate-100">
+                <tr className="text-[11px] text-text-secondary uppercase border-b border-slate-100">
                   <th className="px-3 py-2 text-left">Time (days)</th>
                   <th className="px-3 py-2 text-right">TDF</th>
                   <th className="px-3 py-2 text-right">vs baseline</th>
@@ -428,13 +439,13 @@ const TDFPage: React.FC = () => {
                   const delta = tdfT - tdf;
                   const isCur = t === T;
                   return (
-                    <tr key={t} className={isCur ? 'bg-blue-50 font-bold text-blue-800' : 'text-slate-700'}>
+                    <tr key={t} className={isCur ? 'bg-blue-50 font-bold text-blue-800' : 'text-text-primary'}>
                       <td className="px-3 py-2 num">{t}{isCur && ' ←'}</td>
                       <td className="px-3 py-2 text-right num">{tdfT.toFixed(2)}</td>
                       <td className={`px-3 py-2 text-right num ${delta < 0 ? 'text-green-700' : delta > 0 ? 'text-red-600' : ''}`}>
                         {isCur ? '—' : (delta >= 0 ? '+' : '') + delta.toFixed(2)}
                       </td>
-                      <td className="px-3 py-2 text-xs text-slate-400">
+                      <td className="px-3 py-2 text-xs text-text-secondary">
                         {t < T ? 'Accelerated' : t > T ? 'Prolonged (gap/holiday)' : 'Planned'}
                       </td>
                     </tr>
@@ -447,9 +458,9 @@ const TDFPage: React.FC = () => {
       )}
 
       {/* ── Historical context ────────────────────────────────────────── */}
-      <div className="bg-white rounded-lg border border-slate-200 overflow-hidden">
-        <div className="px-3 py-2 bg-slate-50 border-b border-slate-100">
-          <p className="text-[11px] font-black uppercase tracking-widest text-slate-400">Historical Development</p>
+      <div className="bg-bg-primary rounded-lg border border-[var(--border-color)] overflow-hidden">
+        <div className="px-3 py-2 bg-bg-secondary border-b border-slate-100">
+          <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary">Historical Development</p>
         </div>
         <div className="divide-y divide-slate-50 text-xs">
           {[
@@ -457,13 +468,13 @@ const TDFPage: React.FC = () => {
             { year: '1961', event: 'Cohen',       detail: 'Modified Strandqvist to separate tumour and normal tissue curves.' },
             { year: '1969', event: 'Ellis (NSD)', detail: 'Normal Standard Dose: NSD = D × N⁻⁰·²⁴ × T⁻⁰·¹¹. First algebraic model.' },
             { year: '1971', event: 'Kirk (CRE)',  detail: 'Cumulative Radiation Effect — similar to NSD with slightly different exponents.' },
-            { year: '1973', event: 'Orton-Ellis (TDF)', detail: 'TDF tables — simplified NSD for clinical use. Still used in vivas.' },
+            { year: '1973', event: 'Orton-Ellis (TDF)', detail: 'TDF tables — simplified NSD for clinical use. ' },
             { year: '1976', event: 'Thames',      detail: 'α/β concept applied to fractionation — precursor to modern LQ.' },
             { year: '1982', event: 'LQ model',    detail: 'Fowler, Thames, Withers — LQ formalism adopted. BED/EQD2 supersede TDF.' },
           ].map(item => (
             <div key={item.year} className="flex gap-3 px-3 py-2">
               <span className="text-[11px] font-black text-blue-700 flex-shrink-0 w-8 num">{item.year}</span>
-              <span className="font-bold text-slate-800 flex-shrink-0 w-20">{item.event}</span>
+              <span className="font-bold text-text-primary flex-shrink-0 w-20">{item.event}</span>
               <span className="text-slate-600 leading-relaxed">{item.detail}</span>
             </div>
           ))}
@@ -471,32 +482,8 @@ const TDFPage: React.FC = () => {
       </div>
 
       {/* ── Viva Q&A ─────────────────────────────────────────────────── */}
-      {showViva && (
-        <div className="space-y-2">
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1">
-            Viva Questions — TDF &amp; Fractionation History
-          </p>
-          {VIVA_POINTS.map((item, i) => (
-            <div key={i} className="bg-white rounded-lg border border-slate-200 overflow-hidden">
-              <button
-                onClick={() => setOpenViva(openViva === i ? null : i)}
-                className="w-full text-left px-3 py-2.5 flex items-center justify-between gap-2"
-              >
-                <p className="text-[12px] font-semibold text-slate-800">{item.q}</p>
-                <span className="text-slate-400 flex-shrink-0 text-lg">{openViva === i ? '−' : '+'}</span>
-              </button>
-              {openViva === i && (
-                <div className="px-3 pb-3 pt-0 border-t border-slate-100">
-                  <p className="text-[12px] text-slate-700 leading-relaxed">{item.a}</p>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-
       {/* ── Reference ────────────────────────────────────────────────── */}
-      <p className="text-[11px] text-slate-400 px-1">
+      <p className="text-[11px] text-text-secondary px-1">
         Ref: Orton CG, Ellis F. Br J Radiol 1973;46:529–537.
         Ellis F. Clin Radiol 1969;20:1–7.
         Thames HD, Hendry JH. Fractionation in Radiotherapy. Taylor &amp; Francis 1987.

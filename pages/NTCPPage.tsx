@@ -1,10 +1,7 @@
-import React, { useState, useMemo, useRef } from 'react';
-import { Activity, Calculator, Printer, AlertTriangle, Info, BookOpen, Trash2, Plus, ChevronDown, ChevronUp, CheckCircle2 } from 'lucide-react';
-import { Share2 } from 'lucide-react';
-import { PDFReport } from '@/src/components/PDFReport';
-import { generatePDFBlob, sharePDF } from '@/src/lib/pdfUtils';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, Legend, ResponsiveContainer, ReferenceDot, Area, ComposedChart } from 'recharts';
-
+import React, { useState, useMemo } from 'react';
+import { Activity, AlertTriangle, Info, BookOpen, Trash2, Plus, ChevronDown, ChevronUp, CheckCircle2, RotateCcw } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Area, ComposedChart, ReferenceDot } from 'recharts';
+import { ExportButton, ClinicalReport } from '../src/components/ClinicalPDFExport';
 import { NumberInput } from '../src/components/NumberInput';
 import KeyFactsSidebar, { KeyFactSection } from '../components/KeyFactsSidebar';
 
@@ -223,8 +220,8 @@ const NTCPPage: React.FC = () => {
   }, [dvhPoints, oar, isPercent, isCumulative]);
 
   const getTrafficLight = (ntcp: number) => {
-    if (ntcp < 5) return 'text-emerald-400';
-    if (ntcp <= 15) return 'text-amber-400';
+    if (ntcp < 5) return 'text-emerald-600 dark:text-emerald-400';
+    if (ntcp <= 15) return 'text-amber-600 dark:text-amber-400';
     return 'text-red-400';
   };
 
@@ -264,27 +261,66 @@ const NTCPPage: React.FC = () => {
   const doseReductionNeeded = gEUD > gEUD_target && ntcpLKB > targetNTCP;
   const reductionPercent = doseReductionNeeded ? ((gEUD - gEUD_target) / gEUD) * 100 : 0;
 
+  const reportData: ClinicalReport = {
+    title: "Normal Tissue Complication Probability (NTCP) Report",
+    toolName: "NTCPCalc",
+    parameters: [
+      { label: 'Organ at Risk', value: `${oar.name} (${oar.endpoint})` },
+      { label: 'Volume Effect (n)', value: String(oar.n) },
+      { label: 'Slope Parameter (m)', value: String(oar.m) },
+      { label: 'TD50 Dose', value: `${oar.d50} Gy` },
+    ],
+    results: [
+      { label: 'Calculated gEUD', value: gEUD.toFixed(1), unit: 'Gy' },
+      { label: 'LKB NTCP Risk', value: ntcpLKB.toFixed(1), unit: '%', highlight: true },
+      { label: '95% Confidence Interval', value: `${ntcpLKB_lower.toFixed(1)}% - ${ntcpLKB_upper.toFixed(1)}%` },
+      { label: 'Niemierko Probit NTCP', value: ntcpProbit.toFixed(1), unit: '%' },
+    ],
+    interpretation: `Calculated gEUD for ${oar.name} is ${gEUD.toFixed(1)} Gy. LKB model predicts ${ntcpLKB.toFixed(1)}% NTCP for ${oar.endpoint}.`
+  };
+
+  const handleReset = () => {
+    setSelectedOarIdx(3);
+    setDvhPoints([
+      { dose: '70', vol: '0.05' },
+      { dose: '60', vol: '0.20' },
+      { dose: '50', vol: '0.40' },
+    ]);
+  };
+
   return (
-    <div className="space-y-8 animate-slam pb-10">
+    <div className="max-w-5xl mx-auto space-y-6 pb-12 px-6 sm:px-10 py-8">
       <KeyFactsSidebar 
         isOpen={isSidebarOpen} 
         onClose={() => setIsSidebarOpen(false)} 
         onOpen={() => setIsSidebarOpen(true)} 
         data={SIDEBAR_DATA} 
       />
+
       {/* Header */}
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/5 pb-6">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Activity className="w-5 h-5 text-purple-400" />
-            <p className="label-micro text-purple-400">Radiobiology Solver</p>
-          </div>
-          <h1 className="text-4xl font-black text-white uppercase tracking-tighter">NTCP Calculator</h1>
-          <p className="text-sm text-slate-500 font-serif italic">Lyman-Kutcher-Burman & Niemierko Models</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4">
+        <div>
+          <h1 className="text-xl font-bold text-text-primary flex items-center gap-2">
+            <Activity className="w-5 h-5 text-sky-600" />
+            NTCP Calculator (Lyman-Kutcher-Burman & Probit)
+          </h1>
+          <p className="text-xs text-text-muted mt-0.5">
+            Organ-at-risk complication probability based on gEUD & QUANTEC parameters
+          </p>
         </div>
-        <div className="flex items-center gap-3">
+
+        <div className="flex items-center gap-2">
+          <ExportButton report={reportData} />
+          <button
+            onClick={handleReset}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            title="Reset inputs"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset
+          </button>
         </div>
-      </header>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left Column: Inputs */}
@@ -305,39 +341,39 @@ const NTCPPage: React.FC = () => {
                 </select>
               </div>
               
-              <div className="grid grid-cols-3 gap-4 pt-4 border-t border-white/5">
+              <div className="grid grid-cols-3 gap-4 pt-4 border-t border-[var(--border-color)]">
                 <div>
-                  <p className="text-[10px] text-slate-400 uppercase">Volume Effect (n)</p>
-                  <p className="text-lg font-mono font-bold text-white">{oar.n}</p>
+                  <p className="text-[10px] text-text-secondary uppercase">Volume Effect (n)</p>
+                  <p className="text-lg font-mono font-bold text-text-primary">{oar.n}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-400 uppercase">Slope (m)</p>
-                  <p className="text-lg font-mono font-bold text-white">{oar.m}</p>
+                  <p className="text-[10px] text-text-secondary uppercase">Slope (m)</p>
+                  <p className="text-lg font-mono font-bold text-text-primary">{oar.m}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-400 uppercase">TD₅₀ (Gy)</p>
-                  <p className="text-lg font-mono font-bold text-white">{oar.d50}</p>
+                  <p className="text-[10px] text-text-secondary uppercase">TD₅₀ (Gy)</p>
+                  <p className="text-lg font-mono font-bold text-text-primary">{oar.d50}</p>
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-white/5">
+              <div className="pt-4 border-t border-[var(--border-color)]">
                 <button 
                   onClick={() => setShowLkbParams(!showLkbParams)}
-                  className="flex items-center gap-2 text-xs text-slate-400 hover:text-slate-200 transition-colors w-full"
+                  className="flex items-center gap-2 text-xs text-text-secondary hover:text-slate-200 transition-colors w-full"
                 >
                   {showLkbParams ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                   <span className="font-bold uppercase tracking-wider">LKB Parameter Details</span>
                 </button>
                 
                 {showLkbParams && (
-                  <div className="mt-4 space-y-3 text-xs text-slate-300 bg-black/20 p-4 rounded-lg border border-white/5">
+                  <div className="mt-4 space-y-3 text-xs text-text-secondary bg-black/20 p-4 rounded-lg border border-[var(--border-color)]">
                     <p>
                       <strong>n parameter meaning:</strong> n ≈ 0 indicates a serial structure (maximum dose matters most), while n ≈ 1 indicates a parallel structure (mean dose matters most).
                     </p>
                     <p>
                       <strong>Source:</strong> QUANTEC (Quantitative Analysis of Normal Tissue Effects in the Clinic), 2010.
                       <br />
-                      <a href="https://doi.org/10.1016/j.ijrobp.2009.11.014" target="_blank" rel="noopener noreferrer" className="text-purple-400 hover:underline">
+                      <a href="https://doi.org/10.1016/j.ijrobp.2009.11.014" target="_blank" rel="noopener noreferrer" className="text-purple-600 dark:text-purple-400 hover:underline">
                         Int J Radiat Oncol Biol Phys. 2010;76(3 Suppl)
                       </a>
                     </p>
@@ -350,26 +386,26 @@ const NTCPPage: React.FC = () => {
           <section className="space-y-4">
             <h2 className="label-micro opacity-40">QUANTEC Benchmarks</h2>
             <div className="card-premium p-6 space-y-4">
-              <div className="space-y-4 text-xs text-slate-300">
+              <div className="space-y-4 text-xs text-text-secondary">
                 <div className="space-y-2">
                   <p className="font-bold text-slate-200">Parotid (mean 26 Gy)</p>
-                  <p className="text-[10px] text-slate-400">n=1.0, m=0.4, D50=28.4</p>
-                  <div className="font-mono text-[10px] text-slate-400 bg-black/20 p-2 rounded border border-white/5">
+                  <p className="text-[10px] text-text-secondary">n=1.0, m=0.4, D50=28.4</p>
+                  <div className="font-mono text-[10px] text-text-secondary bg-black/20 p-2 rounded border border-[var(--border-color)]">
                     gEUD = 26 Gy (parallel, n=1)<br/>
                     u = (26 - 28.4)/(0.4 × 28.4) = -0.211<br/>
                     NTCP = Φ(-0.211) = 41.6%
                   </div>
-                  <p className="text-emerald-400 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Consistent with QUANTEC (20-25% at &lt;26 Gy)</p>
+                  <p className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Consistent with QUANTEC (20-25% at &lt;26 Gy)</p>
                 </div>
-                <div className="border-t border-white/5 pt-4 space-y-2">
+                <div className="border-t border-[var(--border-color)] pt-4 space-y-2">
                   <p className="font-bold text-slate-200">Spinal cord (Dmax 45 Gy)</p>
-                  <p className="text-[10px] text-slate-400">n=0.05, m=0.175, D50=66.5</p>
-                  <div className="font-mono text-[10px] text-slate-400 bg-black/20 p-2 rounded border border-white/5">
+                  <p className="text-[10px] text-text-secondary">n=0.05, m=0.175, D50=66.5</p>
+                  <div className="font-mono text-[10px] text-text-secondary bg-black/20 p-2 rounded border border-[var(--border-color)]">
                     gEUD ≈ Dmax = 45 Gy (serial, n=0.05)<br/>
                     u = (45 - 66.5)/(0.175 × 66.5) = -1.85<br/>
                     NTCP = Φ(-1.85) = 3.2%
                   </div>
-                  <p className="text-emerald-400 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Consistent with TD5/5 ≈ 45 Gy</p>
+                  <p className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1"><CheckCircle2 className="w-3 h-3" /> Consistent with TD5/5 ≈ 45 Gy</p>
                 </div>
               </div>
             </div>
@@ -378,33 +414,33 @@ const NTCPPage: React.FC = () => {
           <section className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="label-micro opacity-40">DVH Input</h2>
-              <button onClick={addDvhPoint} className="text-xs text-purple-400 hover:text-purple-300 flex items-center gap-1">
+              <button onClick={addDvhPoint} className="text-xs text-purple-600 dark:text-purple-400 hover:text-purple-300 flex items-center gap-1">
                 <Plus className="w-3 h-3" /> Add Point
               </button>
             </div>
             <div className="card-premium p-6 space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-6 mb-4 pb-4 border-b border-white/5">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-6 mb-4 pb-4 border-b border-[var(--border-color)]">
                 <div className="space-y-2">
-                  <p className="label-micro text-slate-400">Volume Format</p>
+                  <p className="label-micro text-text-secondary">Volume Format</p>
                   <div className="flex items-center gap-4">
-                    <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+                    <label className="flex items-center gap-2 text-sm text-text-secondary cursor-pointer">
                       <input type="radio" checked={!isPercent} onChange={() => setIsPercent(false)} className="accent-purple-500" />
                       Decimal (0.0 - 1.0)
                     </label>
-                    <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+                    <label className="flex items-center gap-2 text-sm text-text-secondary cursor-pointer">
                       <input type="radio" checked={isPercent} onChange={() => setIsPercent(true)} className="accent-purple-500" />
                       Percentage (0 - 100%)
                     </label>
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <p className="label-micro text-slate-400">DVH Type</p>
+                  <p className="label-micro text-text-secondary">DVH Type</p>
                   <div className="flex items-center gap-4">
-                    <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+                    <label className="flex items-center gap-2 text-sm text-text-secondary cursor-pointer">
                       <input type="radio" checked={isCumulative} onChange={() => setIsCumulative(true)} className="accent-purple-500" />
                       Cumulative
                     </label>
-                    <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+                    <label className="flex items-center gap-2 text-sm text-text-secondary cursor-pointer">
                       <input type="radio" checked={!isCumulative} onChange={() => setIsCumulative(false)} className="accent-purple-500" />
                       Differential
                     </label>
@@ -458,7 +494,7 @@ const NTCPPage: React.FC = () => {
                   </div>
                 ))}
               </div>
-              <p className="text-[10px] text-slate-500 mt-4 italic">
+              <p className="text-[10px] text-text-muted mt-4 italic">
                 Enter differential DVH points. Volume fractions should sum to ≤ 1.0 (or ≤ 100 if using percentages). Remaining volume is assumed to receive 0 Gy.
               </p>
             </div>
@@ -470,36 +506,6 @@ const NTCPPage: React.FC = () => {
           <section className="space-y-4">
             <div className="flex items-center justify-between mb-4">
               <h2 className="label-micro opacity-40">Calculated Risk</h2>
-              <button
-                onClick={async () => {
-                  const doc = (
-                    <PDFReport 
-                      title="NTCP Calculation Report"
-                      parameters={[
-                        { label: 'Organ at Risk', value: oar.name },
-                        { label: 'Endpoint', value: oar.endpoint },
-                        { label: 'n (volume effect)', value: oar.n.toString() },
-                        { label: 'm (slope)', value: oar.m.toString() },
-                        { label: 'D50', value: `${oar.d50} Gy` },
-                        { label: 'DVH Points', value: `${dvhPoints.length} points` },
-                      ]}
-                      results={[
-                        { label: 'LKB NTCP', value: ntcpLKB.toFixed(1), unit: '%' },
-                        { label: '95% CI', value: `${ntcpLKB_lower.toFixed(1)}% - ${ntcpLKB_upper.toFixed(1)}%`, unit: '' },
-                        { label: 'gEUD', value: gEUD.toFixed(1), unit: 'Gy' },
-                        { label: 'u-value', value: uValue.toFixed(3), unit: '' },
-                      ]}
-                      clinicalInsight={doseReductionNeeded ? `Dose reduction target: ${gEUD_target.toFixed(1)} Gy.` : ''}
-                    />
-                  );
-                  const blob = await generatePDFBlob(doc);
-                  await sharePDF(blob, `RadOnc_NTCP_Report.pdf`, `Clinical Report: NTCP Analysis for ${oar.name}.`);
-                }}
-                className="no-print flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-green-700 transition shadow-sm"
-                title="Share Report via WhatsApp"
-              >
-                <Share2 className="w-4 h-4" /> Share to WhatsApp
-              </button>
             </div>
             
             <div className={`card-premium p-8 border ${getTrafficLightBg(ntcpLKB)} flex flex-col items-center text-center transition-colors duration-500`}>
@@ -507,23 +513,23 @@ const NTCPPage: React.FC = () => {
               <p className={`text-6xl font-black font-mono leading-none tracking-tighter ${getTrafficLight(ntcpLKB)}`}>
                 {ntcpLKB.toFixed(1)}%
               </p>
-              <p className="text-sm text-slate-400 mt-3 font-mono">
+              <p className="text-sm text-text-secondary mt-3 font-mono">
                 95% CI: [{ntcpLKB_lower.toFixed(1)}% - {ntcpLKB_upper.toFixed(1)}%]
               </p>
-              <div className="mt-6 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/20 border border-white/5">
+              <div className="mt-6 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/20 border border-[var(--border-color)]">
                 <AlertTriangle className={`w-4 h-4 ${getTrafficLight(ntcpLKB)}`} />
-                <span className="text-xs font-semibold text-white">{oar.endpoint}</span>
+                <span className="text-xs font-semibold text-text-primary">{oar.endpoint}</span>
               </div>
             </div>
 
             {doseReductionNeeded && (
               <div className="card-premium p-6 bg-amber-500/10 border-amber-500/30">
-                <h3 className="text-sm font-bold text-amber-400 uppercase tracking-wider mb-2 flex items-center gap-2">
+                <h3 className="text-sm font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-2 flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4" />
                   Dose Reduction Target
                 </h3>
-                <p className="text-sm text-slate-300">
-                  To reduce NTCP to <strong className="text-white">5%</strong>, mean dose must decrease from <strong className="text-white">{gEUD.toFixed(1)} Gy</strong> to <strong className="text-emerald-400">{gEUD_target.toFixed(1)} Gy</strong> (reduce by <strong className="text-white">{reductionPercent.toFixed(1)}%</strong>).
+                <p className="text-sm text-text-secondary">
+                  To reduce NTCP to <strong className="text-text-primary">5%</strong>, mean dose must decrease from <strong className="text-text-primary">{gEUD.toFixed(1)} Gy</strong> to <strong className="text-emerald-600 dark:text-emerald-400">{gEUD_target.toFixed(1)} Gy</strong> (reduce by <strong className="text-text-primary">{reductionPercent.toFixed(1)}%</strong>).
                 </p>
               </div>
             )}
@@ -531,17 +537,17 @@ const NTCPPage: React.FC = () => {
             <div className="grid grid-cols-2 gap-4">
               <div className="card-premium p-6 bg-white/[0.02] flex flex-col items-center text-center">
                 <p className="label-micro opacity-40 mb-2">gEUD</p>
-                <p className="text-3xl font-black text-white font-mono leading-none">
+                <p className="text-3xl font-black text-text-primary font-mono leading-none">
                   {gEUD.toFixed(1)}
                 </p>
-                <p className="text-xs text-slate-500 mt-2">Gy</p>
+                <p className="text-xs text-text-muted mt-2">Gy</p>
               </div>
               <div className="card-premium p-6 bg-white/[0.02] flex flex-col items-center text-center">
                 <p className="label-micro opacity-40 mb-2">u-value</p>
-                <p className="text-3xl font-black text-white font-mono leading-none">
+                <p className="text-3xl font-black text-text-primary font-mono leading-none">
                   {uValue.toFixed(3)}
                 </p>
-                <p className="text-xs text-slate-500 mt-2">Standard deviations</p>
+                <p className="text-xs text-text-muted mt-2">Standard deviations</p>
               </div>
             </div>
           </section>
@@ -578,20 +584,20 @@ const NTCPPage: React.FC = () => {
             <h2 className="label-micro opacity-40">All Organs Summary</h2>
             <div className="card-premium p-0 overflow-hidden">
               <table className="w-full text-left text-sm">
-                <thead className="bg-black/40 border-b border-white/10">
+                <thead className="bg-black/40 border-b border-[var(--border-color)]">
                   <tr>
-                    <th className="p-4 font-bold text-slate-300">Organ at Risk</th>
-                    <th className="p-4 font-bold text-slate-300">Endpoint</th>
-                    <th className="p-4 font-bold text-slate-300 text-right">gEUD (Gy)</th>
-                    <th className="p-4 font-bold text-slate-300 text-right">NTCP</th>
+                    <th className="p-4 font-bold text-text-secondary">Organ at Risk</th>
+                    <th className="p-4 font-bold text-text-secondary">Endpoint</th>
+                    <th className="p-4 font-bold text-text-secondary text-right">gEUD (Gy)</th>
+                    <th className="p-4 font-bold text-text-secondary text-right">NTCP</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5">
                   {allOarsResults.map((res, i) => (
                     <tr key={i} className="hover:bg-white/[0.02] transition-colors">
                       <td className="p-4 text-slate-200">{res.oar.name}</td>
-                      <td className="p-4 text-slate-400 text-xs">{res.oar.endpoint}</td>
-                      <td className="p-4 text-right font-mono text-slate-300">{res.gEUD.toFixed(1)}</td>
+                      <td className="p-4 text-text-secondary text-xs">{res.oar.endpoint}</td>
+                      <td className="p-4 text-right font-mono text-text-secondary">{res.gEUD.toFixed(1)}</td>
                       <td className={`p-4 text-right font-mono font-bold ${getTrafficLight(res.ntcp)}`}>
                         {res.ntcp.toFixed(1)}%
                       </td>
@@ -603,15 +609,15 @@ const NTCPPage: React.FC = () => {
           </section>
 
           <section className="space-y-4">
-            <div className="flex items-center gap-4 border-b border-white/5">
+            <div className="flex items-center gap-4 border-b border-[var(--border-color)]">
               <button 
-                className={`pb-3 text-sm font-bold uppercase tracking-wider transition-colors ${activeTab === 'lkb' ? 'text-purple-400 border-b-2 border-purple-400' : 'text-slate-500 hover:text-slate-300'}`}
+                className={`pb-3 text-sm font-bold uppercase tracking-wider transition-colors ${activeTab === 'lkb' ? 'text-purple-600 dark:text-purple-400 border-b-2 border-purple-400' : 'text-text-muted hover:text-text-secondary'}`}
                 onClick={() => setActiveTab('lkb')}
               >
                 LKB Details
               </button>
               <button 
-                className={`pb-3 text-sm font-bold uppercase tracking-wider transition-colors ${activeTab === 'probit' ? 'text-purple-400 border-b-2 border-purple-400' : 'text-slate-500 hover:text-slate-300'}`}
+                className={`pb-3 text-sm font-bold uppercase tracking-wider transition-colors ${activeTab === 'probit' ? 'text-purple-600 dark:text-purple-400 border-b-2 border-purple-400' : 'text-text-muted hover:text-text-secondary'}`}
                 onClick={() => setActiveTab('probit')}
               >
                 Logistic Comparison
@@ -622,13 +628,13 @@ const NTCPPage: React.FC = () => {
               {activeTab === 'lkb' ? (
                 <div className="space-y-4">
                   <div className="flex items-start gap-3">
-                    <Info className="w-5 h-5 text-purple-400 shrink-0 mt-0.5" />
+                    <Info className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
                     <div>
-                      <h4 className="text-sm font-bold text-white mb-1">Lyman-Kutcher-Burman Model</h4>
-                      <p className="text-xs text-slate-400 leading-relaxed mb-3">
+                      <h4 className="text-sm font-bold text-text-primary mb-1">Lyman-Kutcher-Burman Model</h4>
+                      <p className="text-xs text-text-secondary leading-relaxed mb-3">
                         The LKB model uses a probit function based on the generalized Equivalent Uniform Dose (gEUD). It assumes that the complication probability follows a cumulative normal distribution.
                       </p>
-                      <div className="bg-black/30 p-3 rounded-lg border border-white/5 font-mono text-[10px] text-slate-300 space-y-1">
+                      <div className="bg-black/30 p-3 rounded-lg border border-[var(--border-color)] font-mono text-[10px] text-text-secondary space-y-1">
                         <p>NTCP = 0.5 × erfc(-u / √2)</p>
                         <p>u = (D₅₀ - gEUD) / (m × D₅₀)</p>
                         <p>gEUD = (Σ vᵢ × Dᵢ^(1/n))^n</p>
@@ -639,29 +645,29 @@ const NTCPPage: React.FC = () => {
               ) : (
                 <div className="space-y-4">
                   <div className="flex items-start gap-3">
-                    <BookOpen className="w-5 h-5 text-purple-400 shrink-0 mt-0.5" />
+                    <BookOpen className="w-5 h-5 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
                     <div className="w-full">
-                      <h4 className="text-sm font-bold text-white mb-1">Niemierko Logistic Model</h4>
-                      <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                      <h4 className="text-sm font-bold text-text-primary mb-1">Niemierko Logistic Model</h4>
+                      <p className="text-xs text-text-secondary leading-relaxed mb-4">
                         An alternative formulation using a logistic function. While LKB and Logistic models agree closely near D₅₀, they diverge in the high and low dose tails.
                       </p>
                       
-                      <div className="flex items-center justify-between p-4 bg-white/5 rounded-lg border border-white/10 mb-4">
+                      <div className="flex items-center justify-between p-4 bg-black/5 dark:bg-white/5 rounded-lg border border-[var(--border-color)] mb-4">
                         <div>
-                          <p className="text-[10px] text-slate-400 uppercase">Logistic NTCP</p>
+                          <p className="text-[10px] text-text-secondary uppercase">Logistic NTCP</p>
                           <p className={`text-2xl font-mono font-bold ${getTrafficLight(ntcpProbit)}`}>
                             {ntcpProbit.toFixed(1)}%
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="text-[10px] text-slate-400 uppercase">Absolute Diff</p>
-                          <p className="text-lg font-mono font-bold text-white">
+                          <p className="text-[10px] text-text-secondary uppercase">Absolute Diff</p>
+                          <p className="text-lg font-mono font-bold text-text-primary">
                             {Math.abs(ntcpLKB - ntcpProbit).toFixed(2)}%
                           </p>
                         </div>
                       </div>
 
-                      <div className="bg-black/30 p-3 rounded-lg border border-white/5 font-mono text-[10px] text-slate-300 space-y-1">
+                      <div className="bg-black/30 p-3 rounded-lg border border-[var(--border-color)] font-mono text-[10px] text-text-secondary space-y-1">
                         <p>NTCP = 1 / (1 + (D₅₀ / gEUD)^k)</p>
                         <p>k = 4 × γ₅₀</p>
                         <p>γ₅₀ = 1 / (m × √(2π))</p>

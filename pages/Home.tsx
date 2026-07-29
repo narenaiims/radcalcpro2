@@ -91,8 +91,8 @@ const GROUP_META: Record<string, { color: string; dot: string; desc: string }> =
   },
   Education: {
     color: 'text-slate-600',
-    dot: 'bg-slate-500',
-    desc: 'Viva prep, history, units',
+    dot: 'bg-bg-secondary0',
+    desc: 'Radiobiology, history, units',
   },
 };
 
@@ -125,7 +125,6 @@ const ROUTE_HINTS: Record<string, string> = {
   '/guidelines':       'SVC syndrome · MSCC · pericardial effusion · SVCO',
   '/dose-exposures':   'Imaging dose reference · LNT/BEIR VII risk models',
   '/radiation-units':  'Gy · Sv · Bq · Ci · R — SI & legacy conversions',
-  '/viva-definitions': 'α/β · Dmax · TD5/5 · OER · RBE · LQ model',
   '/radioactive-sources': 'Co-60 · Ir-192 · I-125 · Lu-177 · Ra-223 · EBRT vs Brachy sources',
   '/radioiodine-i131': 'Thyroid cancer · Graves disease · Hyperthyroidism · Dose calculations',
   '/icru':             'ICRU 50/62/83/91 · GTV/CTV/PTV · D50%/D2%/D98% · Reporting standards',
@@ -139,7 +138,7 @@ const ROUTE_HINTS: Record<string, string> = {
 
 // ── Inline SVG arrows ─────────────────────────────────────────────────────
 const ChevronRight = () => (
-  <svg className="w-3.5 h-3.5 text-slate-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+  <svg className="w-3.5 h-3.5 text-text-secondary flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
   </svg>
 );
@@ -147,205 +146,179 @@ const ChevronRight = () => (
 // ── Home ──────────────────────────────────────────────────────────────────
 const Home: React.FC = () => {
   const [recent, setRecent] = React.useState<RecentItem[]>([]);
-  const [canInstall, setCanInstall] = React.useState(!!getDeferredPrompt());
-  const [showInstallCard, setShowInstallCard] = React.useState(true);
+  const [selectedGroup, setSelectedGroup] = React.useState<string>('All');
+  const [filterQuery, setFilterQuery] = React.useState<string>('');
 
   React.useEffect(() => {
     incrementVisitCount();
     setRecent(getRecentSessions());
-    
-    const handler = () => setCanInstall(!!getDeferredPrompt());
-    window.addEventListener('pwa-prompt-available', handler);
-    window.addEventListener('pwa-prompt-cleared', handler);
-    
-    if (window.matchMedia('(display-mode: standalone)').matches) {
-      setCanInstall(false);
-    }
-
-    return () => {
-      window.removeEventListener('pwa-prompt-available', handler);
-      window.removeEventListener('pwa-prompt-cleared', handler);
-    };
   }, []);
 
-  // Group routes preserving ROUTES order
-  const grouped = Object.keys(GROUPS).map(group => ({
-    group,
-    routes: ROUTES.filter(r => r.group === group),
-  }));
-
-  const stats = Object.keys(GROUPS).map(group => ({
-    val: ROUTES.filter(r => r.group === group).length.toString(),
-    label: group,
-  }));
+  const filteredRoutes = React.useMemo(() => {
+    return ROUTES.filter(r => {
+      const matchesGroup = selectedGroup === 'All' || r.group === selectedGroup;
+      const q = filterQuery.toLowerCase().trim();
+      const matchesQuery = !q || r.label.toLowerCase().includes(q) || r.group.toLowerCase().includes(q) || r.keywords.some(k => k.toLowerCase().includes(q));
+      return matchesGroup && matchesQuery;
+    });
+  }, [selectedGroup, filterQuery]);
 
   return (
-    <div className="space-y-4 fade-in pb-2">
-
-      {/* ── Masthead (Command Center) ─────────────────────────────────── */}
-      <div className="relative overflow-hidden rounded-2xl bg-slate-950 border border-white/10 shadow-2xl group">
-        {/* Animated Background Layers */}
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-slate-950 to-indigo-950" />
-        <div className="absolute inset-0 opacity-20 mesh-grid" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(56,189,248,0.1)_0%,transparent_50%)]" />
-        
-        <div className="relative px-6 py-8 sm:px-8 sm:py-10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center backdrop-blur-sm group-hover:scale-110 transition-transform duration-500">
-                <div className="w-5 h-5 rounded-full border-2 border-blue-500 border-t-transparent animate-[spin_3s_linear_infinite]" />
-              </div>
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-blue-400 mb-0.5 font-mono">
-                  RadCalcPro System OS v2.4
-                </p>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-3xl sm:text-4xl font-black tracking-tighter text-white font-display">
-                    RadCalcPro<span className="text-blue-500">2</span>
-                  </h1>
-                </div>
-              </div>
-            </div>
-            
-            <div className="flex flex-col gap-1">
-              <p className="text-sm font-bold text-white/90">Dr. Narendra Rathore</p>
-              <p className="text-xs text-slate-400 font-medium flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Senior Oncologist · RNT Medical College, Udaipur
-              </p>
-            </div>
+    <div className="space-y-6 pb-8">
+      {/* ── Header ──────────────────────────────────────────────────────── */}
+      <div className="border-b border-[var(--border-color)] pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-text-primary">
+              Radiation Oncology Clinical Portal
+            </h1>
+            <p className="text-xs text-text-muted mt-0.5">
+              LQ radiobiology calculators, QUANTEC/HyTEC OAR constraints &amp; contouring atlas
+            </p>
           </div>
-
-          <div className="flex flex-wrap gap-2">
-            <span className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 backdrop-blur-sm text-[10px] font-bold text-white uppercase tracking-wider flex items-center gap-2">
-              <div className="w-1 h-1 rounded-full bg-blue-400" />
-              Standard A.I. Enhanced
-            </span>
-            <span className="px-3 py-1.5 rounded-lg bg-blue-500 text-[10px] font-black text-white hover:bg-blue-400 transition-colors uppercase tracking-widest cursor-default">
-              Enterprise
+          <div className="flex items-center gap-2 text-xs text-text-secondary font-medium">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/5 text-slate-600 font-mono text-[11px]">
+              35+ Verified Tools
             </span>
           </div>
         </div>
 
-        {/* Console Data Strip */}
-        <div className="relative px-6 py-4 bg-white/[0.02] border-t border-white/10 grid grid-cols-2 sm:grid-cols-5 gap-4">
-          {stats.map(s => (
-            <div key={s.label} className="space-y-0.5">
-              <p className="text-xl font-black text-white num leading-none">{s.val}</p>
-              <p className="text-[9px] text-slate-500 uppercase tracking-[0.15em] font-bold font-mono">{s.label}</p>
-            </div>
-          ))}
+        {/* Quick Filter Input */}
+        <div className="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div className="relative flex-1">
+            <input
+              type="text"
+              placeholder="Filter by keyword (e.g., EQD2, QUANTEC, Cervix, SBRT)..."
+              value={filterQuery}
+              onChange={(e) => setFilterQuery(e.target.value)}
+              className="w-full pl-9 pr-4 py-2 bg-bg-primary border border-[var(--border-color)] rounded-lg text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition-all"
+            />
+            <svg className="w-4 h-4 text-text-secondary absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            {filterQuery && (
+              <button onClick={() => setFilterQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-slate-600 text-xs">
+                Clear
+              </button>
+            )}
+          </div>
+
+          {/* Group Filter Tabs */}
+          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
+            {['All', ...Object.keys(GROUPS)].map(g => (
+              <button
+                key={g}
+                onClick={() => setSelectedGroup(g)}
+                className={`px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
+                  selectedGroup === g
+                    ? 'bg-bg-secondary text-text-primary shadow-sm'
+                    : 'bg-bg-primary text-slate-600 hover:bg-black/5 dark:bg-white/5 border border-[var(--border-color)]'
+                }`}
+              >
+                {g}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* ── PWA Install Card ─────────────────────────────────────────── */}
-      {canInstall && showInstallCard && (
-        <div className="bg-white rounded-lg border border-blue-200 p-3 flex items-center gap-3 shadow-sm animate-in slide-in-from-top-2 duration-300">
-          <div className="bg-blue-50 p-2 rounded-lg text-blue-600 shrink-0">
-            <Download className="w-5 h-5" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-bold text-slate-800">Install RadOnc Pro</p>
-            <p className="text-[10px] text-slate-500">Access tools offline from your home screen.</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={installPWA}
-              className="bg-blue-600 text-white text-[10px] font-bold px-3 py-1.5 rounded-md hover:bg-blue-700 transition"
-            >
-              Install
-            </button>
-            <button
-              onClick={() => setShowInstallCard(false)}
-              className="p-1 text-slate-300 hover:text-slate-500 transition"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-      )}
-
       {/* ── Recent sessions ───────────────────────────────────────────── */}
-      {recent.length > 0 && (
-        <section>
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1 mb-1">
-            Resume Session
+      {recent.length > 0 && !filterQuery && selectedGroup === 'All' && (
+        <section className="bg-sky-50/50 border border-sky-100 rounded-xl p-3.5">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-sky-900 mb-2 flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-sky-500 animate-pulse" />
+            Recent Clinical Calculations
           </p>
-          <div className="bg-white rounded-lg border border-zinc-100 divide-y divide-zinc-50">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {recent.map(r => (
               <Link
                 key={r.path}
                 to={r.path}
-                className="flex items-center justify-between px-3 py-2.5 hover:bg-blue-50 hover:-translate-y-0.5 hover:shadow-sm active:scale-[0.98] transition-all duration-200"
+                className="flex items-center justify-between p-2.5 bg-bg-primary border border-sky-100 rounded-lg hover:border-sky-300 transition-all shadow-2xs group"
               >
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-800 leading-tight">{r.label}</p>
-                  <p className="text-[11px] text-slate-500 num truncate">{r.summary}</p>
+                <div className="min-w-0 pr-2">
+                  <p className="text-xs font-semibold text-text-primary leading-snug group-hover:text-sky-600">{r.label}</p>
+                  <p className="text-[11px] text-text-muted font-mono truncate">{r.summary}</p>
                 </div>
-                <span className="ml-2 text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded flex-shrink-0">
-                  Resume →
-                </span>
+                <span className="text-xs font-medium text-sky-600 shrink-0">Resume →</span>
               </Link>
             ))}
           </div>
         </section>
       )}
 
-      {/* ── Tool groups ───────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {grouped.map(({ group, routes }) => {
+      {/* ── Tool grid ─────────────────────────────────────────────────── */}
+      <div className="space-y-6">
+        {Object.keys(GROUPS).map(group => {
+          if (selectedGroup !== 'All' && selectedGroup !== group) return null;
+          const groupRoutes = filteredRoutes.filter(r => r.group === group);
+          if (groupRoutes.length === 0) return null;
           const meta = GROUP_META[group];
+
           return (
-            <section key={group} className="space-y-3">
-              {/* Group header */}
+            <section key={group} className="space-y-2">
               <div className="flex items-center justify-between px-1">
-                <div className="flex items-center gap-3">
-                  <div className={`w-1.5 h-4 rounded-full ${meta.dot}`} />
-                  <h3 className={`text-xs font-black uppercase tracking-[0.2em] ${meta.color}`}>
+                <div className="flex items-center gap-2">
+                  <span className={`w-2.5 h-2.5 rounded-full ${meta.dot}`} />
+                  <h2 className={`text-xs font-bold uppercase tracking-wider ${meta.color}`}>
                     {group}
-                  </h3>
+                  </h2>
                 </div>
-                <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-full">
-                  {routes.length} Tools
-                </span>
+                <span className="text-[11px] text-text-secondary font-normal">{meta.desc}</span>
               </div>
 
-              {/* Route list */}
-              <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300">
-                {routes.map(r => (
-                  <Link
-                    key={r.path}
-                    to={r.path}
-                    className="flex items-center gap-4 px-4 py-3.5 group hover:bg-slate-50 transition-all duration-300"
-                  >
-                    <div className={`w-2 h-2 rounded-full ${meta.dot} opacity-20 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300`} />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p className="text-sm font-bold text-slate-800 leading-tight group-hover:text-blue-600 transition-colors">
-                          {r.label}
+              <div className="bg-bg-primary rounded-xl border border-[var(--border-color)]/80 divide-y divide-slate-100 shadow-2xs overflow-hidden">
+                {groupRoutes.map(r => {
+                  const Icon = r.icon;
+                  return (
+                    <Link
+                      key={r.path}
+                      to={r.path}
+                      className="flex items-center gap-3 px-3.5 py-3 hover:bg-bg-secondary/80 transition-colors group"
+                    >
+                      <div className="p-2 rounded-lg bg-black/5 dark:bg-white/5 text-slate-600 group-hover:bg-sky-50 group-hover:text-sky-600 transition-colors shrink-0">
+                        <Icon className="w-4 h-4" />
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="text-xs font-bold text-text-primary leading-tight group-hover:text-sky-600 transition-colors">
+                            {r.label}
+                          </p>
+                        </div>
+                        <p className="text-[11px] text-text-muted truncate mt-0.5">
+                          {ROUTE_HINTS[r.path] || r.keywords.join(' · ')}
                         </p>
                       </div>
-                      <p className="text-[11px] text-slate-400 font-mono truncate mt-1">
-                        {ROUTE_HINTS[r.path] || ''}
-                      </p>
-                    </div>
-                    <div className="opacity-0 group-hover:opacity-100 transform translate-x-2 group-hover:translate-x-0 transition-all duration-300">
+
                       <ChevronRight />
-                    </div>
-                  </Link>
-                ))}
+                    </Link>
+                  );
+                })}
               </div>
             </section>
           );
         })}
+
+        {filteredRoutes.length === 0 && (
+          <div className="text-center py-12 bg-bg-primary rounded-xl border border-[var(--border-color)]">
+            <p className="text-sm text-text-muted font-medium">No clinical tools match your search criteria.</p>
+            <button
+              onClick={() => { setFilterQuery(''); setSelectedGroup('All'); }}
+              className="mt-2 text-xs font-semibold text-sky-600 hover:underline"
+            >
+              Reset filters
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* ── Clinical notice ───────────────────────────────────────────── */}
-      <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-800 leading-relaxed">
-        <span className="font-bold">⚕ Clinical Use:</span>{' '}
-        All results must be independently verified against current institutional protocols
-        by a qualified Radiation Oncologist and Medical Physicist.
-        α/β values and OAR constraints vary by institution and clinical context.
+      {/* ── Clinical Verification Footer Notice ───────────────────────── */}
+      <div className="rounded-xl border border-[var(--border-color)] bg-bg-secondary p-3.5 text-xs text-slate-600 leading-relaxed">
+        <p className="font-semibold text-text-primary flex items-center gap-1.5 mb-1">
+          <span>⚕</span> Evidence-Based Verification Notice
+        </p>
+        Calculations are based on Linear-Quadratic (LQ) radiobiology models, QUANTEC/HyTEC published constraints, and GEC-ESTRO EMBRACE protocols. All output parameters should be independently reviewed against institutional treatment planning guidelines by a certified Radiation Oncologist or Medical Physicist prior to patient treatment.
       </div>
     </div>
   );

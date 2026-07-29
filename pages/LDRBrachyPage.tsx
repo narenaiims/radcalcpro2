@@ -2,11 +2,11 @@ import { NumberInput } from '../src/components/NumberInput';
 import React, { useState, useMemo } from 'react';
 import { motion } from 'motion/react';
 import KeyFactsSidebar, { KeyFactSection } from '../components/KeyFactsSidebar';
+import { ExportButton, ClinicalReport } from '../src/components/ClinicalPDFExport';
 import { 
-
   Calculator, Info, Activity, AlertTriangle, 
   ChevronRight, Clock, Zap, Database, 
-  ArrowRightLeft, Beaker, BookOpen
+  ArrowRightLeft, Beaker, BookOpen, RotateCcw
 } from 'lucide-react';
 
 // ─── Constants & Formulas ───────────────
@@ -226,96 +226,134 @@ const LDRBrachyPage: React.FC = () => {
     setSelectedPreset(p);
   };
 
+  const reportData: ClinicalReport = useMemo(() => {
+    return {
+      title: "LDR Brachytherapy Dose Rate & BED Report",
+      toolName: "LDRBrachy",
+      parameters: [
+        { label: 'Implant Type', value: mode.toUpperCase() },
+        { label: 'Prescribed Dose', value: `${dose} Gy` },
+        { label: 'Dose Rate', value: `${doseRate} Gy/h` },
+        { label: 'α/β Ratio', value: `${alphaBeta} Gy` },
+        { label: 'Repair T½', value: `${tHalfRepair} h` },
+      ],
+      results: [
+        { label: 'BED', value: results?.bed.toFixed(2) || '0', unit: 'Gy', highlight: true },
+        { label: 'EQD2', value: results?.eqd2.toFixed(2) || '0', unit: 'Gy' },
+        { label: 'Lea-Catcheside g(t)', value: results?.gT.toFixed(4) || '0' },
+      ],
+      interpretation: `LDR/Permanent BED calculated according to Dale (1985) model taking incomplete repair kinetics into account.`
+    };
+  }, [mode, dose, doseRate, alphaBeta, tHalfRepair, results]);
+
+  const handleReset = () => {
+    applyPreset(PRESETS[0]);
+  };
+
   return (
-    <div className="space-y-8 animate-slam pb-20">
+    <div className="max-w-5xl mx-auto space-y-6 pb-12">
       <KeyFactsSidebar 
         isOpen={isSidebarOpen} 
         onClose={() => setIsSidebarOpen(false)} 
         onOpen={() => setIsSidebarOpen(true)} 
         data={SIDEBAR_DATA} 
       />
+      
       {/* Header */}
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/5 pb-6">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Zap className="w-5 h-5 text-yellow-400" />
-            <p className="label-micro text-yellow-400">Brachytherapy Physics</p>
-          </div>
-          <h1 className="text-4xl font-black text-white uppercase tracking-tighter">LDR Dose Rate Correction</h1>
-          <p className="text-sm text-slate-500 font-serif italic">Dale (1985) Incomplete Repair Model</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4">
+        <div>
+          <h1 className="text-xl font-bold text-text-primary flex items-center gap-2">
+            <Activity className="w-5 h-5 text-sky-600" />
+            LDR Dose Rate Correction &amp; BED Calculator
+          </h1>
+          <p className="text-xs text-text-muted mt-0.5">
+            Dale (1985) Incomplete Repair Model for temporary and permanent implants
+          </p>
         </div>
-      </header>
+
+        <div className="flex items-center gap-2">
+          <ExportButton report={reportData} />
+          <button
+            onClick={handleReset}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            title="Reset to defaults"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset
+          </button>
+        </div>
+      </div>
 
       {/* Mode Selector */}
-      <div className="flex p-1 bg-white/5 rounded-xl w-fit">
+      <div className="flex p-1 bg-black/5 dark:bg-white/5 rounded-xl w-fit border border-[var(--border-color)]">
         <button 
           onClick={() => setMode('temporary')}
-          className={`px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${mode === 'temporary' ? 'bg-white text-black shadow-lg' : 'text-slate-400 hover:text-white'}`}
+          className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${mode === 'temporary' ? 'bg-bg-secondary text-text-primary shadow-2xs' : 'text-slate-600 hover:text-text-primary'}`}
         >
           Temporary (LDR/MDR)
         </button>
         <button 
           onClick={() => setMode('permanent')}
-          className={`px-6 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${mode === 'permanent' ? 'bg-white text-black shadow-lg' : 'text-slate-400 hover:text-white'}`}
+          className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${mode === 'permanent' ? 'bg-bg-secondary text-text-primary shadow-2xs' : 'text-slate-600 hover:text-text-primary'}`}
         >
           Permanent (Seeds)
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Inputs */}
-        <div className="lg:col-span-5 space-y-6">
+        <div className="lg:col-span-5 space-y-5">
           <section className="space-y-4">
-            <h2 className="label-micro opacity-40">Treatment Parameters</h2>
-            <div className="card-premium p-6 space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="label-micro">Total Dose (Gy)</label>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted">Treatment Parameters</h2>
+            <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-5 shadow-2xs space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="block text-[11px] font-semibold text-slate-600">Total Dose (Gy)</label>
                   <NumberInput 
-                     inputMode="decimal"
+                    inputMode="decimal"
                     value={dose} onChange={(e) => setDose(e.target.value)}
-                    className="input-premium w-full"
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
                   />
                 </div>
-                <div className="space-y-2">
-                  <label className="label-micro">{mode === 'temporary' ? 'Dose Rate (Gy/h)' : 'Initial Rate (Gy/h)'}</label>
+                <div className="space-y-1">
+                  <label className="block text-[11px] font-semibold text-slate-600">{mode === 'temporary' ? 'Dose Rate (Gy/h)' : 'Initial Rate (Gy/h)'}</label>
                   <NumberInput 
-                     inputMode="decimal" step="0.01"
+                    inputMode="decimal" step="0.01"
                     value={doseRate} onChange={(e) => setDoseRate(e.target.value)}
-                    className="input-premium w-full"
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="label-micro">α/β Ratio (Gy)</label>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="block text-[11px] font-semibold text-slate-600">α/β Ratio (Gy)</label>
                   <NumberInput 
-                     inputMode="decimal" step="0.1"
+                    inputMode="decimal" step="0.1"
                     value={alphaBeta} onChange={(e) => setAlphaBeta(e.target.value)}
-                    className="input-premium w-full"
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
                   />
                 </div>
-                <div className="space-y-2">
-                  <label className="label-micro">Repair Half-Time (T½, hours)</label>
+                <div className="space-y-1">
+                  <label className="block text-[11px] font-semibold text-slate-600">Repair T½ (hours)</label>
                   <NumberInput 
-                     inputMode="decimal" step="0.1"
+                    inputMode="decimal" step="0.1"
                     value={tHalfRepair} onChange={(e) => setTHalfRepair(e.target.value)}
-                    className="input-premium w-full"
+                    className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
                   />
                 </div>
               </div>
 
               {mode === 'permanent' && (
-                <div className="space-y-2 pt-2 border-t border-white/5">
-                  <label className="label-micro">Physical T½ (h)</label>
+                <div className="space-y-1 pt-3 border-t border-slate-100">
+                  <label className="block text-[11px] font-semibold text-slate-600">Physical T½ (hours)</label>
                   <div className="flex gap-2">
                     <NumberInput 
-                       inputMode="decimal"
+                      inputMode="decimal"
                       value={tHalfPhysical} onChange={(e) => setTHalfPhysical(e.target.value)}
-                      className="input-premium flex-grow"
+                      className="flex-grow px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
                     />
-                    <div className="flex items-center px-3 bg-white/5 rounded-lg text-[10px] text-slate-400 uppercase font-bold">
+                    <div className="flex items-center px-3 bg-black/5 dark:bg-white/5 rounded-lg text-xs text-slate-600 font-mono font-bold">
                       {(parseFloat(tHalfPhysical) / 24).toFixed(1)} Days
                     </div>
                   </div>
@@ -324,45 +362,45 @@ const LDRBrachyPage: React.FC = () => {
             </div>
 
             {/* Advanced Repair Model Tab */}
-            <div className="card-premium overflow-hidden">
-              <div className="flex border-b border-white/5">
+            <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] overflow-hidden shadow-2xs">
+              <div className="flex border-b border-[var(--border-color)] bg-bg-secondary">
                 <button 
                   onClick={() => setRepairModel('standard')}
-                  className={`flex-1 py-3 text-[11px] font-bold uppercase tracking-wider transition-colors ${repairModel === 'standard' ? 'bg-white/5 text-white' : 'text-slate-500 hover:text-slate-300'}`}
+                  className={`flex-1 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors ${repairModel === 'standard' ? 'bg-bg-primary text-text-primary border-b-2 border-sky-600' : 'text-text-muted hover:text-text-primary'}`}
                 >
                   Standard Repair
                 </button>
                 <button 
                   onClick={() => setRepairModel('advanced')}
-                  className={`flex-1 py-3 text-[11px] font-bold uppercase tracking-wider transition-colors ${repairModel === 'advanced' ? 'bg-white/5 text-white' : 'text-slate-500 hover:text-slate-300'}`}
+                  className={`flex-1 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors ${repairModel === 'advanced' ? 'bg-bg-primary text-text-primary border-b-2 border-sky-600' : 'text-text-muted hover:text-text-primary'}`}
                 >
                   Two-Component Repair
                 </button>
               </div>
               
               {repairModel === 'advanced' && (
-                <div className="p-6 space-y-4 bg-white/[0.02]">
-                  <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4 flex gap-3 mb-4">
-                    <Info className="w-5 h-5 text-blue-400 shrink-0" />
-                    <p className="text-xs text-blue-200 leading-relaxed">
+                <div className="p-4 space-y-3 bg-bg-secondary/50">
+                  <div className="bg-sky-50 border border-sky-200 rounded-xl p-3 flex gap-2.5">
+                    <Info className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
+                    <p className="text-xs text-sky-900 leading-relaxed font-medium">
                       Models incomplete repair using both fast and slow repair components.
                     </p>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <label className="label-micro">Fast Fraction (A)</label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-semibold text-slate-600">Fast Fraction (A)</label>
                       <NumberInput 
-                         inputMode="decimal" step="0.1" min="0" max="1"
+                        inputMode="decimal" step="0.1" min="0" max="1"
                         value={fastFraction} onChange={(e) => setFastFraction(e.target.value)}
-                        className="input-premium w-full"
+                        className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none bg-bg-primary"
                       />
                     </div>
-                    <div className="space-y-2">
-                      <label className="label-micro">Slow T½ (h)</label>
+                    <div className="space-y-1">
+                      <label className="block text-[11px] font-semibold text-slate-600">Slow T½ (h)</label>
                       <NumberInput 
-                         inputMode="decimal" step="0.1"
+                        inputMode="decimal" step="0.1"
                         value={tHalfSlow} onChange={(e) => setTHalfSlow(e.target.value)}
-                        className="input-premium w-full"
+                        className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none bg-bg-primary"
                       />
                     </div>
                   </div>
@@ -371,21 +409,21 @@ const LDRBrachyPage: React.FC = () => {
             </div>
           </section>
 
-          <section className="space-y-4">
-            <h2 className="label-micro opacity-40">Clinical Presets</h2>
+          <section className="space-y-3">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted">Clinical Presets</h2>
             <div className="grid grid-cols-1 gap-2">
               {PRESETS.filter(p => p.type === mode).map((p, i) => (
                 <button 
                   key={i}
                   onClick={() => applyPreset(p)}
-                  className={`card-premium p-4 text-left transition-colors group ${selectedPreset?.name === p.name ? 'bg-white/10 border-white/20' : 'hover:bg-white/5'}`}
+                  className={`p-3.5 text-left rounded-xl border transition-all ${selectedPreset?.name === p.name ? 'bg-sky-50/80 border-sky-300 shadow-2xs' : 'bg-bg-primary border-[var(--border-color)] hover:border-slate-300'}`}
                 >
                   <div className="flex justify-between items-start">
                     <div>
-                      <p className={`text-sm font-bold transition-colors ${selectedPreset?.name === p.name ? 'text-yellow-400' : 'text-white group-hover:text-yellow-400'}`}>{p.name}</p>
-                      <p className="text-[10px] text-slate-500 uppercase mt-1">{p.description}</p>
+                      <p className={`text-xs font-bold transition-colors ${selectedPreset?.name === p.name ? 'text-sky-900' : 'text-text-primary'}`}>{p.name}</p>
+                      <p className="text-[11px] text-text-muted mt-0.5">{p.description}</p>
                     </div>
-                    <ChevronRight className={`w-4 h-4 transition-colors ${selectedPreset?.name === p.name ? 'text-yellow-400' : 'text-slate-600 group-hover:text-white'}`} />
+                    <ChevronRight className={`w-4 h-4 transition-colors ${selectedPreset?.name === p.name ? 'text-sky-600' : 'text-text-secondary'}`} />
                   </div>
                 </button>
               ))}
@@ -395,13 +433,13 @@ const LDRBrachyPage: React.FC = () => {
               <motion.div 
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-slate-800/50 border border-slate-700 rounded-xl p-4 mt-4"
+                className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mt-3"
               >
                 <div className="flex items-start gap-3">
-                  <Activity className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                  <Activity className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1">Clinical Context</h4>
-                    <p className="text-sm text-slate-300 leading-relaxed">{selectedPreset.clinicalContext}</p>
+                    <h4 className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider mb-1">Clinical Context</h4>
+                    <p className="text-xs text-emerald-950 leading-relaxed font-medium">{selectedPreset.clinicalContext}</p>
                   </div>
                 </div>
               </motion.div>
@@ -410,23 +448,23 @@ const LDRBrachyPage: React.FC = () => {
         </div>
 
         {/* Right Column: Results */}
-        <div className="lg:col-span-7 space-y-6">
-          <section className="space-y-4">
-            <h2 className="label-micro opacity-40">Biological Effect</h2>
+        <div className="lg:col-span-7 space-y-5">
+          <section className="space-y-3">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted">Biological Effect</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="card-premium p-8 bg-yellow-400/5 border-yellow-400/20 flex flex-col items-center text-center">
-                <p className="label-micro text-yellow-400 mb-2">Chronic BED_{alphaBeta}</p>
-                <p className="text-6xl font-black font-mono text-white leading-none tracking-tighter">
+              <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-6 flex flex-col items-center text-center shadow-2xs">
+                <p className="text-[10px] font-bold text-amber-800 uppercase tracking-wider mb-2">Chronic BED_{alphaBeta}</p>
+                <p className="text-5xl font-extrabold font-mono text-amber-950 leading-none tracking-tight">
                   {results.bed.toFixed(1)}
                 </p>
-                <p className="text-xs text-slate-500 mt-4 uppercase font-bold tracking-widest">Gy_{alphaBeta}</p>
+                <p className="text-xs text-amber-800 mt-3 font-bold">Gy_{alphaBeta}</p>
               </div>
-              <div className="card-premium p-8 bg-white/[0.02] flex flex-col items-center text-center">
-                <p className="label-micro opacity-40 mb-2">{mode === 'permanent' ? 'Acute BED' : 'EQD2'}</p>
-                <p className="text-6xl font-black font-mono text-white leading-none tracking-tighter">
+              <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-6 flex flex-col items-center text-center shadow-2xs">
+                <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider mb-2">{mode === 'permanent' ? 'Acute BED' : 'EQD2'}</p>
+                <p className="text-5xl font-extrabold font-mono text-text-primary leading-none tracking-tight">
                   {mode === 'permanent' ? results.bedAcute.toFixed(1) : results.eqd2.toFixed(1)}
                 </p>
-                <p className="text-xs text-slate-500 mt-4 uppercase font-bold tracking-widest">
+                <p className="text-xs text-text-muted mt-3 font-semibold">
                   {mode === 'permanent' ? `Gy_${alphaBeta}` : `Gy (α/β=${alphaBeta})`}
                 </p>
               </div>
@@ -434,33 +472,33 @@ const LDRBrachyPage: React.FC = () => {
           </section>
 
           {mode === 'temporary' ? (
-            <section className="space-y-4">
-              <h2 className="label-micro opacity-40">Dose Rate Comparison</h2>
-              <div className="card-premium overflow-hidden">
+            <section className="space-y-3">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted">Dose Rate Comparison</h2>
+              <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] overflow-hidden shadow-2xs">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-white/5 border-b border-white/10">
-                      <th className="p-4 label-micro">Regime</th>
-                      <th className="p-4 label-micro">Rate (Gy/h)</th>
-                      <th className="p-4 label-micro">BED_{alphaBeta}</th>
-                      <th className="p-4 label-micro">Rel. Effect</th>
+                    <tr className="bg-bg-secondary border-b border-[var(--border-color)] text-slate-600 text-[10px] font-bold uppercase tracking-wider">
+                      <th className="p-3">Regime</th>
+                      <th className="p-3">Rate (Gy/h)</th>
+                      <th className="p-3">BED_{alphaBeta}</th>
+                      <th className="p-3">Rel. Effect</th>
                     </tr>
                   </thead>
                   <tbody>
                     {comparisonData.map((row, i) => (
-                      <tr key={i} className="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
-                        <td className="p-4 text-sm font-bold text-white">{row.label}</td>
-                        <td className="p-4 text-sm font-mono text-slate-400">{row.rate.toFixed(1)}</td>
-                        <td className="p-4 text-sm font-mono font-bold text-yellow-400">{row.bed.toFixed(1)}</td>
-                        <td className="p-4">
+                      <tr key={i} className="border-b border-slate-100 hover:bg-bg-secondary/60 transition-colors text-xs">
+                        <td className="p-3 font-bold text-text-primary">{row.label}</td>
+                        <td className="p-3 font-mono text-slate-600">{row.rate.toFixed(1)}</td>
+                        <td className="p-3 font-mono font-bold text-amber-800">{row.bed.toFixed(1)}</td>
+                        <td className="p-3">
                           <div className="flex items-center gap-2">
-                            <div className="h-1.5 bg-white/10 rounded-full flex-grow overflow-hidden">
+                            <div className="h-1.5 bg-black/5 dark:bg-white/5 rounded-full flex-grow overflow-hidden">
                               <div 
-                                className="h-full bg-yellow-400" 
+                                className="h-full bg-amber-500 rounded-full" 
                                 style={{ width: `${(row.bed / comparisonData[2].bed) * 100}%` }}
                               />
                             </div>
-                            <span className="text-[10px] font-mono text-slate-500">
+                            <span className="text-[10px] font-mono text-text-muted font-bold">
                               {((row.bed / comparisonData[0].bed) * 100).toFixed(0)}%
                             </span>
                           </div>
@@ -469,48 +507,48 @@ const LDRBrachyPage: React.FC = () => {
                     ))}
                   </tbody>
                 </table>
-                <div className="p-4 bg-white/[0.02] border-t border-white/5">
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    <span className="text-yellow-400 font-bold">Interpretation:</span> BED_HDR &gt; BED_LDR because at low dose rates, repair is complete between dose increments → less quadratic (β) cell kill. At very low dose rates, the quadratic term β approaches 0.
+                <div className="p-3.5 bg-bg-secondary border-t border-[var(--border-color)]">
+                  <p className="text-xs text-slate-600 leading-relaxed font-medium">
+                    <span className="text-amber-800 font-bold">Interpretation:</span> BED_HDR &gt; BED_LDR because at low dose rates, repair is complete between dose increments → less quadratic (β) cell kill. At very low dose rates, the quadratic term β approaches 0.
                   </p>
                 </div>
               </div>
             </section>
           ) : (
-            <section className="space-y-4">
-              <h2 className="label-micro opacity-40">Decay Parameters</h2>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="card-premium p-4 bg-white/[0.02]">
-                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Decay Const (λ)</p>
-                  <p className="text-lg font-mono text-white">{results.lambda.toExponential(3)} h⁻¹</p>
+            <section className="space-y-3">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted">Decay Parameters</h2>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-4 shadow-2xs">
+                  <p className="text-[10px] text-text-muted uppercase font-bold mb-1">Decay Const (λ)</p>
+                  <p className="text-base font-mono font-bold text-text-primary">{results.lambda.toExponential(3)} h⁻¹</p>
                 </div>
-                <div className="card-premium p-4 bg-white/[0.02]">
-                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Repair Const (μ)</p>
-                  <p className="text-lg font-mono text-white">{results.mu.toFixed(4)} h⁻¹</p>
+                <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-4 shadow-2xs">
+                  <p className="text-[10px] text-text-muted uppercase font-bold mb-1">Repair Const (μ)</p>
+                  <p className="text-base font-mono font-bold text-text-primary">{results.mu.toFixed(4)} h⁻¹</p>
                 </div>
               </div>
-              <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4 flex gap-3">
-                <Info className="w-5 h-5 text-blue-400 shrink-0" />
-                <p className="text-xs text-blue-200 leading-relaxed">
+              <div className="bg-sky-50 border border-sky-200 rounded-xl p-3.5 flex gap-3">
+                <Info className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
+                <p className="text-xs text-sky-900 leading-relaxed font-medium">
                   For permanent implants, the dose rate decays exponentially. The BED calculation accounts for the competition between continuous sublethal damage production and repair over the entire life of the source.
                 </p>
               </div>
             </section>
           )}
 
-          <section className="space-y-4">
-            <h2 className="label-micro opacity-40">Physics Reference</h2>
-            <div className="card-premium p-6 space-y-4">
+          <section className="space-y-3">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted">Physics Reference</h2>
+            <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-4 shadow-2xs space-y-3">
               <div className="flex items-start gap-3">
-                <BookOpen className="w-5 h-5 text-yellow-400 shrink-0 mt-0.5" />
+                <BookOpen className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <div>
-                  <h4 className="text-sm font-bold text-white mb-2">Dale (1985) Model</h4>
-                  <div className="bg-black/30 p-4 rounded-lg border border-white/5 font-mono text-[10px] text-slate-300 space-y-2 overflow-x-auto">
-                    <p className="text-yellow-400 font-bold">Temporary Implant:</p>
+                  <h4 className="text-xs font-bold text-text-primary mb-1.5">Dale (1985) Model</h4>
+                  <div className="bg-bg-secondary p-3.5 rounded-xl border border-[var(--border-color)] font-mono text-xs text-text-primary space-y-1.5">
+                    <p className="text-amber-800 font-bold">Temporary Implant:</p>
                     <p>BED = D × [1 + (2R / (μ × (α/β))) × g(T)]</p>
                     <p>g(T) = (2/μT) × [1 - (1 - e^-μT)/(μT)]</p>
-                    <div className="h-px bg-white/10 my-2" />
-                    <p className="text-yellow-400 font-bold">Permanent Implant:</p>
+                    <div className="h-px bg-slate-200 my-2" />
+                    <p className="text-amber-800 font-bold">Permanent Implant:</p>
                     <p>BED = D × [1 + (R₀ / ((λ + μ) × (α/β)))]</p>
                   </div>
                 </div>
@@ -521,22 +559,22 @@ const LDRBrachyPage: React.FC = () => {
       </div>
 
       {/* Validation Section */}
-      <section className="mt-12 pt-8 border-t border-white/5">
+      <section className="mt-8 pt-6 border-t border-[var(--border-color)]">
         <details className="group">
-          <summary className="flex items-center gap-2 mb-6 cursor-pointer list-none">
-            <Beaker className="w-5 h-5 text-emerald-400" />
-            <h2 className="label-micro text-emerald-400">Validation Benchmarks (Show Working)</h2>
-            <ChevronRight className="w-4 h-4 text-emerald-400/50 group-open:rotate-90 transition-transform" />
+          <summary className="flex items-center gap-2 mb-4 cursor-pointer list-none">
+            <Beaker className="w-4 h-4 text-emerald-700" />
+            <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-800">Validation Benchmarks (Show Working)</h2>
+            <ChevronRight className="w-4 h-4 text-emerald-700 group-open:rotate-90 transition-transform" />
           </summary>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
-            <div className="card-premium p-6 bg-emerald-500/5 border-emerald-500/10">
-              <h4 className="text-xs font-bold text-emerald-400 uppercase mb-3">LDR Cervix Test</h4>
-              <ul className="text-[11px] text-slate-400 space-y-2 font-mono">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+              <h4 className="text-xs font-bold text-emerald-900 uppercase mb-2">LDR Cervix Test</h4>
+              <ul className="text-[11px] text-emerald-950 space-y-1.5 font-mono">
                 <li>Input: 50 Gy @ 0.6 Gy/h, t½=1.5h, α/β=10</li>
                 <li>Expected: μ=0.462, g(T)≈0.0236, BED≈50.16</li>
-                <li className="text-emerald-300/70">Current: BED={results.bed.toFixed(2)} (Mode: Temporary)</li>
-                <li className="pt-2 border-t border-emerald-500/10">
-                  <span className="text-emerald-400">Working:</span><br/>
+                <li className="text-emerald-800 font-bold">Current: BED={results.bed.toFixed(2)} (Mode: Temporary)</li>
+                <li className="pt-2 border-t border-emerald-200 font-sans text-xs">
+                  <span className="font-bold text-emerald-900">Working:</span><br/>
                   μ = ln(2) / 1.5 = 0.462 h⁻¹<br/>
                   T = 50 / 0.6 = 83.33 h<br/>
                   μT = 0.462 * 83.33 = 38.5<br/>
@@ -545,14 +583,14 @@ const LDRBrachyPage: React.FC = () => {
                 </li>
               </ul>
             </div>
-            <div className="card-premium p-6 bg-emerald-500/5 border-emerald-500/10">
-              <h4 className="text-xs font-bold text-emerald-400 uppercase mb-3">I-125 Prostate Test</h4>
-              <ul className="text-[11px] text-slate-400 space-y-2 font-mono">
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+              <h4 className="text-xs font-bold text-emerald-900 uppercase mb-2">I-125 Prostate Test</h4>
+              <ul className="text-[11px] text-emerald-950 space-y-1.5 font-mono">
                 <li>Input: 145 Gy, R₀=0.07 Gy/h, T½_phys=60d, T½_rep=1.5h, α/β=1.5</li>
                 <li>Expected: BED₁.₅≈166.6, EQD2₁.₅≈71.4</li>
-                <li className="text-emerald-300/70">Current: BED={results.bed.toFixed(1)}, EQD2={results.eqd2.toFixed(1)} (Mode: Permanent)</li>
-                <li className="pt-2 border-t border-emerald-500/10">
-                  <span className="text-emerald-400">Working:</span><br/>
+                <li className="text-emerald-800 font-bold">Current: BED={results.bed.toFixed(1)}, EQD2={results.eqd2.toFixed(1)} (Mode: Permanent)</li>
+                <li className="pt-2 border-t border-emerald-200 font-sans text-xs">
+                  <span className="font-bold text-emerald-900">Working:</span><br/>
                   λ = ln(2) / (60*24) = 0.000481 h⁻¹<br/>
                   μ = ln(2) / 1.5 = 0.462 h⁻¹<br/>
                   BED = 145 * [1 + 0.07 / ((0.000481 + 0.462) * 1.5)]<br/>

@@ -1,14 +1,10 @@
-import { NumberInput } from '../src/components/NumberInput';
 import React, { useState, useMemo } from 'react';
-import { motion } from 'motion/react';
+import { Activity, RotateCcw, TrendingUp } from 'lucide-react';
 import KeyFactsSidebar, { KeyFactSection } from '../components/KeyFactsSidebar';
+import { ExportButton, ClinicalReport } from '../src/components/ClinicalPDFExport';
+import { NumberInput } from '../src/components/NumberInput';
 import { 
-  Calculator, Info, Activity, AlertTriangle, 
-  ChevronRight, BarChart3, BookOpen, TrendingUp
-} from 'lucide-react';
-import { 
-
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, ScatterChart, Scatter, ZAxis, Cell
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine 
 } from 'recharts';
 
 const IsoeffectChartPage: React.FC = () => {
@@ -42,13 +38,29 @@ const IsoeffectChartPage: React.FC = () => {
     { name: 'SBRT (18Gy)', dpf: 18, totalDose: nBED / (1 + 18 / nAB) },
   ], [nBED, nAB]);
 
+  const reportData: ClinicalReport = {
+    title: "Isoeffect & Dose-Fractionation Report",
+    toolName: "IsoeffectChart",
+    parameters: [
+      { label: 'Target BED Goal', value: `${targetBED} Gy` },
+      { label: 'Alpha / Beta Ratio', value: `${alphaBeta} Gy` },
+    ],
+    results: [
+      { label: '2 Gy/fx Total Dose (Conventional)', value: (nBED / (1 + 2 / nAB)).toFixed(1), unit: 'Gy' },
+      { label: '3 Gy/fx Total Dose (Hypofractionated)', value: (nBED / (1 + 3 / nAB)).toFixed(1), unit: 'Gy' },
+      { label: '10 Gy/fx Total Dose (SBRT 5fx)', value: (nBED / (1 + 10 / nAB)).toFixed(1), unit: 'Gy', highlight: true },
+      { label: '18 Gy/fx Total Dose (SBRT 3fx)', value: (nBED / (1 + 18 / nAB)).toFixed(1), unit: 'Gy' },
+    ],
+    interpretation: `At BED = ${nBED} Gy (α/β = ${nAB} Gy), conventional 2 Gy/fx requires ${(nBED / (1 + 2 / nAB)).toFixed(1)} Gy total dose, whereas 10 Gy/fx SBRT requires ${(nBED / (1 + 10 / nAB)).toFixed(1)} Gy.`
+  };
+
   const SIDEBAR_DATA: KeyFactSection[] = [
     {
       title: 'Isoeffect Principles',
       emoji: '📈',
-      accent: '#10b981',
-      bg: 'rgba(16, 185, 129, 0.08)',
-      border: 'rgba(16, 185, 129, 0.4)',
+      accent: '#0284c7',
+      bg: 'rgba(2, 132, 199, 0.08)',
+      border: 'rgba(2, 132, 199, 0.2)',
       rows: [
         { k: 'Iso-BED', v: 'Schedules with same biological effect' },
         { k: 'Dose/Fx Effect', v: 'Higher d/fx = Lower total dose for same BED' },
@@ -57,8 +69,13 @@ const IsoeffectChartPage: React.FC = () => {
     }
   ];
 
+  const handleReset = () => {
+    setTargetBED('100');
+    setAlphaBeta('10');
+  };
+
   return (
-    <div className="space-y-6 fade-in pb-10">
+    <div className="max-w-5xl mx-auto space-y-6 px-6 sm:px-10 py-8">
       <KeyFactsSidebar 
         isOpen={isSidebarOpen} 
         onClose={() => setIsSidebarOpen(false)} 
@@ -66,67 +83,82 @@ const IsoeffectChartPage: React.FC = () => {
         data={SIDEBAR_DATA} 
       />
 
-      <div className="flex items-center justify-between">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Isoeffect Chart</h1>
-          <p className="text-sm text-slate-500">Interactive Fractionation Visualiser</p>
+          <h1 className="text-xl font-bold text-text-primary flex items-center gap-2">
+            <Activity className="w-5 h-5 text-sky-600" />
+            Isoeffect Dose-Fractionation Chart
+          </h1>
+          <p className="text-xs text-text-muted mt-0.5">
+            Interactive iso-BED curve visualizer across conventional and hypofractionated regimens
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <ExportButton report={reportData} />
+          <button
+            onClick={handleReset}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            title="Reset inputs"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset
+          </button>
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+      <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-5 shadow-2xs space-y-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Target BED (Gy{nAB})</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">Target BED (Gy)</label>
             <NumberInput 
-               
               value={targetBED}
               onChange={(e) => setTargetBED(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-2xl font-black text-slate-700 focus:ring-2 focus:ring-emerald-500 outline-none transition"
+              className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-lg px-3 py-2 text-lg font-mono font-bold text-text-primary focus:border-sky-500 outline-none transition"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">α/β Ratio (Gy)</label>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">α/β Ratio (Gy)</label>
             <NumberInput 
-               
               value={alphaBeta}
               onChange={(e) => setAlphaBeta(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-2xl font-black text-slate-700 focus:ring-2 focus:ring-emerald-500 outline-none transition"
+              className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-lg px-3 py-2 text-lg font-mono font-bold text-text-primary focus:border-sky-500 outline-none transition"
             />
           </div>
         </div>
 
-        <div className="h-[400px] w-full">
+        <div className="h-[380px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
               <XAxis 
                 dataKey="dpf" 
-                fontSize={12} 
+                fontSize={11} 
                 tick={{fill: '#64748b'}} 
                 axisLine={false}
                 tickLine={false}
-                label={{ value: 'Dose per Fraction (Gy)', position: 'insideBottom', offset: -10, fontSize: 12, fill: '#64748b', fontWeight: 'bold' }}
+                label={{ value: 'Dose per Fraction (Gy)', position: 'insideBottom', offset: -10, fontSize: 11, fill: '#64748b', fontWeight: 'bold' }}
               />
               <YAxis 
-                fontSize={12} 
+                fontSize={11} 
                 tick={{fill: '#64748b'}} 
                 axisLine={false}
                 tickLine={false}
-                label={{ value: 'Total Dose (Gy)', angle: -90, position: 'insideLeft', offset: 0, fontSize: 12, fill: '#64748b', fontWeight: 'bold' }}
+                label={{ value: 'Total Isoeffect Dose (Gy)', angle: -90, position: 'insideLeft', offset: 0, fontSize: 11, fill: '#64748b', fontWeight: 'bold' }}
               />
               <Tooltip 
-                contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                labelStyle={{ fontWeight: 'bold', color: '#1e293b' }}
+                contentStyle={{ borderRadius: '8px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.05)', fontSize: '12px' }}
+                labelStyle={{ fontWeight: 'bold', color: '#0f172a' }}
                 formatter={(value: number) => [value.toFixed(1) + ' Gy', 'Total Dose']}
                 labelFormatter={(label) => label + ' Gy/fx'}
               />
               <Line 
                 type="monotone" 
                 dataKey="totalDose" 
-                stroke="#10b981" 
-                strokeWidth={4} 
+                stroke="#0284c7" 
+                strokeWidth={3} 
                 dot={false}
-                animationDuration={1500}
               />
               {clinicalPoints.map((point, i) => (
                 <ReferenceLine 
@@ -134,45 +166,39 @@ const IsoeffectChartPage: React.FC = () => {
                   x={point.dpf} 
                   stroke="#94a3b8" 
                   strokeDasharray="3 3" 
-                  label={{ value: point.name, position: 'top', fontSize: 10, fill: '#94a3b8', fontWeight: 'bold' }} 
+                  label={{ value: point.name, position: 'top', fontSize: 10, fill: '#64748b', fontWeight: 'bold' }} 
                 />
               ))}
             </LineChart>
           </ResponsiveContainer>
         </div>
         
-        <div className="mt-6 p-4 bg-emerald-50 rounded-xl border border-emerald-100">
-          <div className="flex items-center gap-3">
-            <TrendingUp className="w-5 h-5 text-emerald-600" />
-            <p className="text-xs text-emerald-800 leading-relaxed">
-              This chart visualises the relationship between dose per fraction and total dose for a constant 
-              biological effect (BED = {nBED} Gy). As the dose per fraction increases, the total dose 
-              required to achieve the same effect decreases. This is the radiobiological basis for 
-              hypofractionation.
-            </p>
-          </div>
+        <div className="p-3 bg-sky-50 rounded-lg border border-sky-100 flex items-start gap-2 text-xs text-sky-900">
+          <TrendingUp className="w-4 h-4 text-sky-600 flex-shrink-0 mt-0.5" />
+          <p className="leading-relaxed">
+            This curve displays total physical dose required for iso-BED of <strong>{nBED} Gy</strong> across fraction sizes. 
+            Higher dose per fraction reduced physical dose required, exploiting LQ quadratic curvature.
+          </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-xl border border-slate-200 p-4">
-          <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Low α/β (1.5 - 3 Gy)</h4>
-          <p className="text-xs text-slate-600">
-            Late-responding tissues and some tumours (prostate). Highly sensitive to dose per fraction. 
-            Curve is steep.
+        <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-4 space-y-1">
+          <h4 className="text-[11px] font-bold uppercase tracking-wider text-text-primary">Low α/β (1.5 – 3 Gy)</h4>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            Late-responding tissues &amp; prostate carcinoma. High fractionation sensitivity; curve drops steeply with increasing d/fx.
           </p>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4">
-          <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Medium α/β (4 - 6 Gy)</h4>
-          <p className="text-xs text-slate-600">
-            Breast cancer, some sarcomas. Moderate sensitivity to fractionation.
+        <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-4 space-y-1">
+          <h4 className="text-[11px] font-bold uppercase tracking-wider text-text-primary">Medium α/β (4 – 6 Gy)</h4>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            Breast adenocarcinoma &amp; soft tissue sarcomas. Moderate fractionation sensitivity.
           </p>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4">
-          <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">High α/β (10+ Gy)</h4>
-          <p className="text-xs text-slate-600">
-            Early-responding tissues and most tumours. Less sensitive to dose per fraction. 
-            Curve is flatter.
+        <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-4 space-y-1">
+          <h4 className="text-[11px] font-bold uppercase tracking-wider text-text-primary">High α/β (10+ Gy)</h4>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            Early-responding mucosa/skin &amp; standard carcinomas (H&amp;N, Lung). Flatter curve; lower sensitivity to d/fx.
           </p>
         </div>
       </div>

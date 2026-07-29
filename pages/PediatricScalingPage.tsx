@@ -11,10 +11,11 @@ import {
   ChevronRight,
   BookOpen,
   Calculator,
-  ArrowRight
+  ArrowRight,
+  RotateCcw
 } from 'lucide-react';
 import KeyFactsSidebar, { KeyFactSection } from '../components/KeyFactsSidebar';
-
+import { ExportButton, ClinicalReport } from '../src/components/ClinicalPDFExport';
 import { NumberInput } from '../src/components/NumberInput';
 
 // ─── TYPES & CONSTANTS ───────────────────────────────────────────────────────
@@ -64,8 +65,8 @@ const GROWTH_REFERENCE = [
 
 const InputField = ({ label, value, onChange, icon: Icon, unit, min = 0, max = 300, step = 0.1 }: any) => (
   <div className="space-y-1.5">
-    <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-      {Icon && <Icon size={12} className="text-slate-400" />}
+    <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+      {Icon && <Icon size={12} className="text-text-secondary" />}
       {label}
     </label>
     <div className="relative">
@@ -76,10 +77,10 @@ const InputField = ({ label, value, onChange, icon: Icon, unit, min = 0, max = 3
         step={step}
         value={value}
         onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
-        className="w-full bg-slate-900/50 border border-slate-800 rounded-xl px-4 py-2.5 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all"
+        className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-xl px-4 py-2.5 text-sm font-mono text-text-primary focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all"
       />
       {unit && (
-        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-500 uppercase">
+        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-bold text-text-muted uppercase">
           {unit}
         </span>
       )}
@@ -88,13 +89,13 @@ const InputField = ({ label, value, onChange, icon: Icon, unit, min = 0, max = 3
 );
 
 const ScalingCard = ({ result, adultDose }: { result: ScalingResult; adultDose: number }) => (
-  <div className="bg-slate-900/40 border border-slate-800 rounded-2xl p-5 hover:border-slate-700 transition-all group">
+  <div className="bg-bg-secondary border border-[var(--border-color)] rounded-2xl p-5 hover:border-[var(--border-color)] transition-all group">
     <div className="flex justify-between items-start mb-4">
       <div>
         <h3 className={`text-xs font-bold uppercase tracking-widest ${result.color} mb-1`}>
           {result.method}
         </h3>
-        <p className="text-[10px] font-mono text-slate-500">
+        <p className="text-[10px] font-mono text-text-muted">
           {result.formula}
         </p>
       </div>
@@ -104,13 +105,13 @@ const ScalingCard = ({ result, adultDose }: { result: ScalingResult; adultDose: 
     </div>
     
     <div className="flex items-baseline gap-2 mb-3">
-      <span className="text-3xl font-black text-white tracking-tight">
+      <span className="text-3xl font-black text-text-primary tracking-tight">
         {result.dose.toFixed(2)}
       </span>
-      <span className="text-sm font-bold text-slate-400">Gy</span>
+      <span className="text-sm font-bold text-text-secondary">Gy</span>
     </div>
 
-    <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mb-4">
+    <div className="w-full h-1.5 bg-black/10 dark:bg-white/10 rounded-full overflow-hidden mb-4">
       <motion.div
         initial={{ width: 0 }}
         animate={{ width: `${Math.min((result.dose / (adultDose || 1)) * 100, 100)}%` }}
@@ -118,7 +119,7 @@ const ScalingCard = ({ result, adultDose }: { result: ScalingResult; adultDose: 
       />
     </div>
 
-    <p className="text-[11px] text-slate-400 leading-relaxed italic">
+    <p className="text-[11px] text-text-secondary leading-relaxed italic">
       "{result.description}"
     </p>
   </div>
@@ -165,28 +166,28 @@ export default function PediatricScalingPage() {
         formula: "Dose × (BSA / 1.73)",
         dose: bsa > 0 ? adultDose * (bsa / ADULT_REF_BSA) : 0,
         description: "Standard clinical method. Accounts for metabolic rate and physiological maturity better than weight alone.",
-        color: "text-cyan-400"
+        color: "text-cyan-600 dark:text-cyan-600 dark:text-cyan-400"
       },
       {
         method: "Weight-Based (Clark)",
         formula: "Dose × (Weight / 70)",
         dose: weight > 0 ? adultDose * (weight / ADULT_REF_WEIGHT) : 0,
         description: "Simple approximation. May underestimate dose in infants and overestimate in obese children.",
-        color: "text-emerald-400"
+        color: "text-emerald-600 dark:text-emerald-600 dark:text-emerald-400"
       },
       {
         method: "Age-Based (Young's Rule)",
         formula: "Dose × [Age / (Age + 12)]",
         dose: age > 0 ? adultDose * (age / (age + 12)) : 0,
         description: "Traditional rule for children aged 1–12. Less accurate for modern radiotherapy but useful for historical context.",
-        color: "text-amber-400"
+        color: "text-amber-600 dark:text-amber-600 dark:text-amber-400"
       },
       {
         method: "Cowling's Rule",
         formula: "Dose × [(Age + 1) / 24]",
         dose: age > 0 ? adultDose * ((age + 1) / 24) : 0,
         description: "Alternative age-based scaling. Often used as a cross-check for pediatric medication.",
-        color: "text-indigo-400"
+        color: "text-indigo-600 dark:text-indigo-600 dark:text-indigo-400"
       }
     ];
 
@@ -240,58 +241,79 @@ export default function PediatricScalingPage() {
     }
   ];
 
+  const bsaResult = scalingResults.find(r => r.method.includes('BSA'))?.dose || 0;
+
+  const reportData: ClinicalReport = {
+    title: "Pediatric Radiotherapy Dose Scaling Report",
+    toolName: "PediatricScaling",
+    parameters: [
+      { label: 'Adult Reference Dose', value: `${adultDose} Gy` },
+      { label: 'Patient Age', value: `${age} years` },
+      { label: 'Patient Weight', value: `${weight} kg` },
+      { label: 'Patient Height', value: `${height} cm` },
+      { label: 'Body Surface Area (BSA)', value: `${bsa.toFixed(2)} m² (Mosteller)` },
+    ],
+    results: [
+      { label: 'BSA-Based Scaled Dose (Recommended)', value: bsaResult.toFixed(2), unit: 'Gy', highlight: true },
+      { label: 'Weight-Based Scaled Dose (Clark)', value: (scalingResults.find(r => r.method.includes('Weight'))?.dose || 0).toFixed(2), unit: 'Gy' },
+      { label: 'Age-Based Scaled Dose (Young)', value: (scalingResults.find(r => r.method.includes("Young"))?.dose || 0).toFixed(2), unit: 'Gy' },
+    ],
+    interpretation: `For an adult reference dose of ${adultDose} Gy, the BSA-scaled pediatric dose is ${bsaResult.toFixed(2)} Gy (${((bsaResult / adultDose)*100).toFixed(1)}% of adult dose).`
+  };
+
+  const handleReset = () => {
+    setAdultDose(50);
+    setAge(8);
+    setWeight(25);
+    setHeight(128);
+  };
+
   return (
-    <div className="min-h-screen bg-[#080c14] text-slate-200 font-sans selection:bg-cyan-500/30">
-      {/* Background Glow */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-[20%] -right-[10%] w-[60%] h-[60%] bg-cyan-900/10 blur-[120px] rounded-full" />
-        <div className="absolute -bottom-[20%] -left-[10%] w-[60%] h-[60%] bg-blue-900/10 blur-[120px] rounded-full" />
+    <div className="max-w-5xl mx-auto space-y-6">
+      <KeyFactsSidebar 
+        isOpen={isSidebarOpen} 
+        onClose={() => setIsSidebarOpen(false)} 
+        onOpen={() => setIsSidebarOpen(true)} 
+        data={SIDEBAR_DATA} 
+      />
+
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4">
+        <div>
+          <h1 className="text-xl font-bold text-text-primary flex items-center gap-2">
+            <Scale className="w-5 h-5 text-sky-600" />
+            Pediatric Dose Scaling Calculator
+          </h1>
+          <p className="text-xs text-text-muted mt-0.5">
+            BSA (Mosteller), Weight (Clark), and Age rules for pediatric dose adjustments
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <ExportButton report={reportData} />
+          <button
+            onClick={handleReset}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            title="Reset inputs"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset
+          </button>
+        </div>
       </div>
 
-      <div className="relative max-w-5xl mx-auto px-6 py-12">
-        {/* Header */}
-        {/* Safety Note */}
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="bg-rose-500/10 border border-rose-500/20 rounded-2xl p-6 mb-12 flex gap-4"
-        >
-          <div className="w-10 h-10 rounded-full bg-rose-500/10 flex items-center justify-center flex-shrink-0">
-            <AlertTriangle className="text-rose-500" size={20} />
-          </div>
-          <p className="text-sm text-rose-200 leading-relaxed">
-            {SAFETY_NOTE}
-          </p>
-        </motion.div>
-
-        <header className="mb-12">
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex items-center gap-4 mb-4"
-          >
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
-              <Scale className="text-white" size={24} />
-            </div>
-            <div>
-              <h1 className="text-3xl font-black text-white tracking-tight flex items-center gap-3">
-                Pediatric Dose Scaling
-                <span className="text-[10px] font-mono bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 px-2 py-0.5 rounded-full uppercase tracking-widest">
-                  Clinical Tool
-                </span>
-              </h1>
-              <p className="text-slate-400 text-sm">
-                Multi-parametric scaling for pediatric radiotherapy dose estimation.
-              </p>
-            </div>
-          </motion.div>
-        </header>
+      {/* Safety Note */}
+      <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
+        <AlertTriangle className="text-amber-600 w-5 h-5 flex-shrink-0 mt-0.5" />
+        <p className="text-xs text-amber-800 leading-relaxed">
+          {SAFETY_NOTE}
+        </p>
+      </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Left Column: Inputs */}
           <div className="lg:col-span-4 space-y-6">
-            <section className="bg-slate-900/50 border border-slate-800 rounded-3xl p-6 backdrop-blur-sm">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-cyan-400 mb-6 flex items-center gap-2">
+            <section className="bg-bg-secondary border border-[var(--border-color)] rounded-3xl p-6 backdrop-blur-sm">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-600 dark:text-cyan-400 mb-6 flex items-center gap-2">
                 <Calculator size={14} /> Patient Parameters
               </h2>
               
@@ -303,7 +325,7 @@ export default function PediatricScalingPage() {
                   icon={Activity} 
                   unit="Gy" 
                 />
-                <div className="h-px bg-slate-800 my-2" />
+                <div className="h-px bg-black/10 dark:bg-white/10 my-2" />
                 <InputField 
                   label="Patient Age" 
                   value={age} 
@@ -327,29 +349,29 @@ export default function PediatricScalingPage() {
                   unit="cm" 
                 />
 
-                <div className="mt-6 pt-6 border-t border-slate-800">
+                <div className="mt-6 pt-6 border-t border-[var(--border-color)]">
                   <div className="flex justify-between items-center mb-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Calculated BSA</span>
-                    <span className="text-lg font-black text-cyan-400 font-mono">{bsa.toFixed(2)} m²</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Calculated BSA</span>
+                    <span className="text-lg font-black text-cyan-600 dark:text-cyan-600 dark:text-cyan-400 font-mono">{bsa.toFixed(2)} m²</span>
                   </div>
-                  <p className="text-[10px] text-slate-500 italic">
+                  <p className="text-[10px] text-text-muted italic">
                     Mosteller Formula: √[(Height × Weight) / 3600]
                   </p>
                 </div>
               </div>
             </section>
 
-            <section className="bg-slate-900/50 border border-slate-800 rounded-3xl p-6 backdrop-blur-sm">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-cyan-400 mb-6 flex items-center gap-2">
+            <section className="bg-bg-secondary border border-[var(--border-color)] rounded-3xl p-6 backdrop-blur-sm">
+              <h2 className="text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-600 dark:text-cyan-400 mb-6 flex items-center gap-2">
                 <BookOpen size={14} /> COG Age Constraints
               </h2>
               <div className="space-y-4">
                 {Object.entries(COG_CONSTRAINTS).map(([organ, constraints]) => (
                   <div key={organ}>
-                    <h3 className="text-[10px] font-bold uppercase text-slate-500 mb-2">{organ}</h3>
+                    <h3 className="text-[10px] font-bold uppercase text-text-muted mb-2">{organ}</h3>
                     <div className="space-y-1">
                       {constraints.map((c, i) => (
-                        <div key={i} className={`text-[11px] p-2 rounded ${age <= c.maxAge ? 'bg-cyan-500/10 text-cyan-300' : 'text-slate-400'}`}>
+                        <div key={i} className={`text-[11px] p-2 rounded ${age <= c.maxAge ? 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-700 dark:text-cyan-300' : 'text-text-secondary'}`}>
                           {c.desc}
                         </div>
                       ))}
@@ -360,12 +382,12 @@ export default function PediatricScalingPage() {
             </section>
 
             {/* Growth Reference Mini-Table */}
-            <section className="bg-slate-900/30 border border-slate-800/50 rounded-3xl p-6">
-              <h3 className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-4">
+            <section className="bg-bg-secondary border border-[var(--border-color)]/50 rounded-3xl p-6">
+              <h3 className="text-[10px] font-bold uppercase tracking-widest text-text-muted mb-4">
                 Typical Growth Reference
               </h3>
               <div className="space-y-2">
-                <div className="grid grid-cols-4 text-[9px] font-bold text-slate-600 uppercase tracking-tighter pb-1 border-b border-slate-800">
+                <div className="grid grid-cols-4 text-[9px] font-bold text-text-secondary uppercase tracking-tighter pb-1 border-b border-[var(--border-color)]">
                   <span>Age</span>
                   <span>Wt (kg)</span>
                   <span>Ht (cm)</span>
@@ -379,12 +401,12 @@ export default function PediatricScalingPage() {
                       setWeight(ref.weight);
                       setHeight(ref.height);
                     }}
-                    className="grid grid-cols-4 w-full text-left text-[10px] py-1.5 hover:bg-slate-800/50 rounded px-1 transition-colors group"
+                    className="grid grid-cols-4 w-full text-left text-[10px] py-1.5 hover:bg-black/10 dark:hover:bg-white/10 rounded px-1 transition-colors group"
                   >
-                    <span className="text-slate-400 group-hover:text-cyan-400">{ref.age}y</span>
-                    <span className="text-slate-500">{ref.weight}</span>
-                    <span className="text-slate-500">{ref.height}</span>
-                    <span className="text-slate-500 font-mono">{ref.bsa.toFixed(2)}</span>
+                    <span className="text-text-secondary group-hover:text-cyan-600 dark:text-cyan-600 dark:text-cyan-400">{ref.age}y</span>
+                    <span className="text-text-muted">{ref.weight}</span>
+                    <span className="text-text-muted">{ref.height}</span>
+                    <span className="text-text-muted font-mono">{ref.bsa.toFixed(2)}</span>
                   </button>
                 ))}
               </div>
@@ -415,34 +437,34 @@ export default function PediatricScalingPage() {
               className="bg-amber-500/5 border border-amber-500/20 rounded-2xl p-6 flex gap-4"
             >
               <div className="w-10 h-10 rounded-full bg-amber-500/10 flex items-center justify-center flex-shrink-0">
-                <AlertTriangle className="text-amber-500" size={20} />
+                <AlertTriangle className="text-amber-600 dark:text-amber-600 dark:text-amber-500" size={20} />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-amber-500 mb-1">Clinical Safety Notice</h4>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <h4 className="text-sm font-bold text-amber-600 dark:text-amber-600 dark:text-amber-500 mb-1">Clinical Safety Notice</h4>
+                <p className="text-xs text-text-secondary leading-relaxed">
                   Dose scaling is an estimation tool. Pediatric radiotherapy requires consideration of organ maturity, growth plate locations, and long-term toxicity risks. **BSA-based scaling is generally preferred** over weight or age alone. Always consult disease-specific protocols (COG, SIOP) for definitive pediatric dosing.
                 </p>
               </div>
             </motion.div>
 
             {/* Comparison Chart Placeholder / Visual */}
-            <div className="bg-slate-900/50 border border-slate-800 rounded-3xl p-8">
+            <div className="bg-bg-secondary border border-[var(--border-color)] rounded-3xl p-8">
               <div className="flex items-center justify-between mb-8">
                 <div>
-                  <h3 className="text-sm font-bold text-white mb-1">Dose Scaling Comparison</h3>
-                  <p className="text-[11px] text-slate-500">Relative dose comparison across different scaling methods.</p>
+                  <h3 className="text-sm font-bold text-text-primary mb-1">Dose Scaling Comparison</h3>
+                  <p className="text-[11px] text-text-muted">Relative dose comparison across different scaling methods.</p>
                 </div>
-                <Activity className="text-slate-700" size={20} />
+                <Activity className="text-text-primary" size={20} />
               </div>
               
               <div className="space-y-6">
                 {scalingResults.map(res => (
                   <div key={res.method} className="space-y-2">
                     <div className="flex justify-between text-[10px] font-bold uppercase tracking-wider">
-                      <span className="text-slate-400">{res.method}</span>
+                      <span className="text-text-secondary">{res.method}</span>
                       <span className={res.color}>{((res.dose / (adultDose || 1)) * 100).toFixed(1)}% of Adult Dose</span>
                     </div>
-                    <div className="h-3 bg-slate-800/50 rounded-full overflow-hidden border border-slate-700/30">
+                    <div className="h-3 bg-black/5 dark:bg-white/10 rounded-full overflow-hidden border border-[var(--border-color)]">
                       <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: `${Math.min((res.dose / (adultDose || 1)) * 100, 100)}%` }}
@@ -455,24 +477,16 @@ export default function PediatricScalingPage() {
             </div>
           </div>
         </div>
-      </div>
-
-      <KeyFactsSidebar 
-        data={SIDEBAR_DATA} 
-        isOpen={isSidebarOpen} 
-        onClose={() => setIsSidebarOpen(false)} 
-        onOpen={() => setIsSidebarOpen(true)} 
-      />
 
       {/* Footer */}
-      <footer className="max-w-5xl mx-auto px-6 pb-12">
-        <div className="pt-8 border-t border-slate-800/50 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-2 text-[10px] font-mono text-slate-500">
+      <footer className="max-w-5xl mx-auto pt-6 border-t border-[var(--border-color)]">
+        <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex items-center gap-2 text-[10px] text-text-muted">
             <BookOpen size={12} />
             References: Mosteller (1987), Clark (1909), Young (1813), SIOP Guidelines.
           </div>
-          <div className="text-[10px] text-slate-600">
-            © 2026 Radiobiology Toolkit · Pediatric Oncology Module
+          <div className="text-[10px] text-text-secondary">
+            Radiobiology Toolkit · Pediatric Dose Scaling
           </div>
         </div>
       </footer>

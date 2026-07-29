@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Search, ChevronRight, BookOpen, Activity, Image as ImageIcon, FileText, XCircle } from "lucide-react";
+import { Search, Activity, Image as ImageIcon, FileText, XCircle, BookOpen } from "lucide-react";
 
 // Data Imports
 import { prostateData } from "../src/data/brachytherapy/prostate";
@@ -19,41 +19,37 @@ import QuickRefPanel from "../src/components/brachytherapy/QuickRefPanel";
 import DiagramPanel from "../src/components/brachytherapy/DiagramPanel";
 
 // ══════════════════════════════════════════════════════════════════════════════
-// COLOUR SYSTEM
+// COLOUR SYSTEM (Legacy Fallbacks)
 // ══════════════════════════════════════════════════════════════════════════════
 const C = {
-  bg:      "#05080F",
-  card:    "#0A1020",
-  card2:   "rgba(255,255,255,0.03)",
-  border:  "rgba(255,255,255,0.07)",
-  text:    "#E2E8F0",
-  sub:     "#94A3B8",
-  dim:     "#475569",
-  muted:   "#334155",
+  bg:      "#f8fafc",
+  card:    "#ffffff",
+  card2:   "#f1f5f9",
+  border:  "#e2e8f0",
+  text:    "#0f172a",
+  sub:     "#475569",
+  dim:     "#64748b",
   // site accents
-  cyan:    "#22D3EE",
-  cyanBg:  "rgba(34,211,238,0.09)",
-  cyanBd:  "rgba(34,211,238,0.28)",
-  pink:    "#F472B6",
-  pinkBg:  "rgba(244,114,182,0.09)",
-  pinkBd:  "rgba(244,114,182,0.28)",
-  amber:   "#FBBF24",
-  amberBg: "rgba(251,191,36,0.09)",
-  amberBd: "rgba(251,191,36,0.28)",
-  emerald: "#10B981",
-  emeraldBg:"rgba(16,185,129,0.09)",
-  emeraldBd:"rgba(16,185,129,0.28)",
-  indigo:  "#6366F1",
-  indigoBg: "rgba(99,102,241,0.09)",
-  indigoBd: "rgba(99,102,241,0.28)",
-  orange:  "#F97316",
-  orangeBg: "rgba(249,115,22,0.09)",
-  orangeBd: "rgba(249,115,22,0.28)",
+  cyan:    "#0891b2",
+  cyanBg:  "#ecfeff",
+  cyanBd:  "#cffafe",
+  pink:    "#db2777",
+  pinkBg:  "#fdf2f8",
+  pinkBd:  "#fce7f3",
+  amber:   "#d97706",
+  amberBg: "#fffbeb",
+  amberBd: "#fef3c7",
+  emerald: "#059669",
+  emeraldBg:"#ecfdf5",
+  emeraldBd:"#d1fae5",
+  indigo:  "#4f46e5",
+  indigoBg: "#eef2ff",
+  indigoBd: "#e0e7ff",
+  orange:  "#ea580c",
+  orangeBg: "#fff7ed",
+  orangeBd: "#ffedd5",
 };
 
-// ══════════════════════════════════════════════════════════════════════════════
-// SITE CONFIGURATIONS
-// ══════════════════════════════════════════════════════════════════════════════
 const SITES: Record<string, any> = {
   prostate: { label: "Prostate", icon: "💎", primary: C.cyan,    bg: C.cyanBg,    border: C.cyanBd },
   vault:    { label: "Vault",    icon: "🎀", primary: C.pink,    bg: C.pinkBg,    border: C.pinkBd },
@@ -98,316 +94,210 @@ export default function BrachytherapyReference() {
   }, [data, search]);
 
   return (
-    <div style={{
-      minHeight: "100vh", backgroundColor: C.bg, color: C.text,
-      fontFamily: "'Inter', sans-serif", padding: "20px 16px 100px",
-    }}>
-      {/* ── HEADER ── */}
-      <div style={{ maxWidth: "600px", margin: "0 auto" }}>
-        <header style={{ marginBottom: "24px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "6px" }}>
-            <Activity size={24} color={site.primary} />
-            <h1 style={{
-              fontSize: "24px", fontWeight: 800, letterSpacing: "-0.02em",
-              fontFamily: "'Outfit', sans-serif",
-            }}>Brachytherapy Reference</h1>
+    <div className="min-h-screen bg-bg-secondary pb-20 px-6 sm:px-10 pt-10 text-text-primary">
+      <div className="max-w-3xl mx-auto space-y-8">
+        
+        {/* Header */}
+        <header className="space-y-2">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-sky-100 rounded-xl">
+              <Activity size={28} className="text-sky-600" />
+            </div>
+            <h1 className="text-3xl font-black tracking-tight text-text-primary">Brachytherapy Reference</h1>
           </div>
-          <p style={{ fontSize: "13px", color: C.sub, fontWeight: 500 }}>
+          <p className="text-sm font-medium text-text-muted pl-1">
             Clinical protocols, dosimetry & anatomy guides
           </p>
         </header>
 
-        {/* ── SITE SELECTOR ── */}
-        <div style={{
-          display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px",
-          marginBottom: "20px",
-        }}>
+        {/* Site Selector */}
+        <div className="grid grid-cols-3 gap-3">
           {Object.entries(SITES).map(([id, cfg]) => (
             <button
               key={id}
               onClick={() => { setActiveSite(id); setOpenSection(null); }}
-              style={{
-                padding: "12px 8px", borderRadius: "14px", border: "1px solid",
-                borderColor: activeSite === id ? cfg.primary : C.border,
-                backgroundColor: activeSite === id ? cfg.bg : C.card,
-                color: activeSite === id ? cfg.primary : C.sub,
-                display: "flex", flexDirection: "column", alignItems: "center", gap: "6px",
-                cursor: "pointer", transition: "all 0.2s",
+              className={`flex flex-col items-center gap-2 p-4 rounded-2xl border transition-all duration-200 ${
+                activeSite === id 
+                  ? "bg-bg-primary shadow-md scale-105 z-10" 
+                  : "bg-bg-primary border-[var(--border-color)] hover:border-slate-300 shadow-2xs hover:shadow-sm"
+              }`}
+              style={{ 
+                borderColor: activeSite === id ? cfg.primary : undefined,
+                borderWidth: activeSite === id ? '2px' : '1px'
               }}
             >
-              <span style={{ fontSize: "20px" }}>{cfg.icon}</span>
-              <span style={{ fontSize: "11px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em" }}>{cfg.label}</span>
+              <span className="text-2xl mb-1">{cfg.icon}</span>
+              <span className={`text-[10px] font-black uppercase tracking-widest ${activeSite === id ? "" : "text-text-secondary"}`} style={{ color: activeSite === id ? cfg.primary : undefined }}>
+                {cfg.label}
+              </span>
             </button>
           ))}
         </div>
 
-        {/* ── SEARCH & TABS ── */}
-        <div style={{ position: "relative", marginBottom: "16px" }}>
-          <Search size={16} color={C.dim} style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)" }} />
-          <input
-            type="text"
-            placeholder={`Search ${site.label} topics...`}
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            style={{
-              width: "100%", padding: "14px 14px 14px 40px", borderRadius: "14px",
-              backgroundColor: C.card, border: `1px solid ${C.border}`,
-              color: "#FFF", fontSize: "14px", outline: "none",
-            }}
-          />
-        </div>
-
-        <div style={{
-          display: "flex", gap: "4px", padding: "4px", borderRadius: "12px",
-          backgroundColor: C.card, border: `1px solid ${C.border}`,
-          marginBottom: "20px",
-        }}>
-          {[
-            { id: "content", label: "Content", icon: FileText },
-            { id: "diagram", label: "Diagrams", icon: ImageIcon },
-          ].map(t => (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id as any)}
-              style={{
-                flex: 1, padding: "10px", borderRadius: "9px", border: "none",
-                display: "flex", alignItems: "center", justifyContent: "center", gap: "8px",
-                backgroundColor: tab === t.id ? site.primary : "transparent",
-                color: tab === t.id ? "#000" : C.sub,
-                cursor: "pointer", transition: "all 0.2s",
-              }}
-            >
-              <t.icon size={16} />
-              <span style={{ fontSize: "12px", fontWeight: 700 }}>{t.label}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* ── CONTENT TAB ── */}
-        {tab === "content" && (
-          <div className="fade-in">
-            {filtered.length === 0 ? (
-              <div style={{ textAlign:"center", padding:"48px 24px", color:C.dim, fontSize:"13px" }}>
-                <div style={{ fontSize:"32px", marginBottom:"12px" }}>🔎</div>
-                No topics found for "{search}"
-              </div>
-            ) : (
-              filtered.map((sec: any, idx: number) => (
-                <SectionCard
-                  key={sec.id}
-                  section={sec}
-                  color={site.primary}
-                  isOpen={openSection === sec.id}
-                  onToggle={() => setOpenSection(p => p===sec.id ? null : sec.id)}
-                  idx={idx}
-                  cardColor={C.card}
-                  card2Color={C.card2}
-                  borderColor={C.border}
-                  textColor={C.text}
-                  subTextColor={C.sub}
-                  dimColor={C.dim}
-                />
-              ))
-            )}
+        {/* Search & Tabs */}
+        <div className="space-y-4">
+          <div className="relative">
+            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary" />
+            <input
+              type="text"
+              placeholder={`Search ${site.label} topics...`}
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-bg-primary border border-[var(--border-color)] shadow-2xs focus:ring-2 focus:ring-sky-500 outline-none transition-all text-sm font-medium"
+            />
           </div>
-        )}
 
-        {/* ── DIAGRAM TAB ── */}
-        {tab === "diagram" && (
-          <div className="fade-in">
-            <div style={{
-              backgroundColor:C.card, borderRadius:"18px",
-              border:`1px solid ${site.border}`, padding:"20px",
-              marginBottom:"14px",
-            }}>
-              <div style={{
-                fontSize:"10px", color:site.primary, fontWeight:700,
-                letterSpacing:"0.12em", fontFamily:"'JetBrains Mono',monospace",
-                marginBottom:"14px",
-              }}>{site.icon} APPLICATOR / GEOMETRY DIAGRAM</div>
-              <DiagramPanel siteId={activeSite} primaryColor={site.primary} dimColor={C.dim} />
-            </div>
-
-            {/* Key anatomy legend */}
-            <div style={{
-              display:"grid", gridTemplateColumns:"1fr 1fr", gap:"8px",
-              marginBottom:"14px",
-            }}>
-              {activeSite==="prostate" && [
-                [C.cyan,    "I-125 Seeds",      "Permanent implant — entire gland"],
-                ["#86EFAC", "Urethra",          "Protected: D10 <150% Rx dose"],
-                ["#A78BFA", "TRUS Probe",       "Real-time guidance during implant"],
-                ["#F87171", "Anterior Rectum",  "Key OAR: V100 <1 cc"],
-                ["#FBBF24", "V100 Isodose",     "Volume receiving 100% Rx dose"],
-                [C.cyan+"99","Template Grid",   "5 mm hole spacing, transperineal"],
-              ].map(([c,l,d],i)=>(
-                <div key={i} style={{ padding:"9px 12px", borderRadius:"10px", backgroundColor:C.card2, borderLeft:`3px solid ${c}` }}>
-                  <div style={{ fontSize:"11px", fontWeight:700, color:c, fontFamily:"'Outfit',sans-serif", marginBottom:"2px" }}>{l}</div>
-                  <div style={{ fontSize:"10px", color:C.dim }}>{d}</div>
-                </div>
-              ))}
-              {activeSite==="vault" && [
-                [C.pink,    "HDR Cylinder",    "Largest fitting (2–4 cm diameter)"],
-                [C.pink+"99","Dwell Positions","Source steps along central channel"],
-                ["#86EFAC", "Rx Depth",        "Vaginal surface (cylinder radius)"],
-                ["#60A5FA", "Bladder",         "D2cc < 90 Gy EQD2₃"],
-                ["#F87171", "Rectum",          "D2cc < 75 Gy EQD2₃"],
-                ["#FBBF24", "Tx Length",       "Upper 3–5 cm of vagina"],
-              ].map(([c,l,d],i)=>(
-                <div key={i} style={{ padding:"9px 12px", borderRadius:"10px", backgroundColor:C.card2, borderLeft:`3px solid ${c}` }}>
-                  <div style={{ fontSize:"11px", fontWeight:700, color:c, fontFamily:"'Outfit',sans-serif", marginBottom:"2px" }}>{l}</div>
-                  <div style={{ fontSize:"10px", color:C.dim }}>{d}</div>
-                </div>
-              ))}
-              {activeSite==="skin" && [
-                [C.amber,   "Applicator Face",  "Held directly on skin (5mm SSD)"],
-                ["#86EFAC", "3mm Rx Line",      "Standard BCC prescription depth"],
-                ["#A78BFA", "5mm Rx Line",      "SCC / thicker lesion depth"],
-                ["#F87171", "Cartilage Layer",  "α/β ≈ 2 Gy: max 3.5 Gy/fraction"],
-                ["#60A5FA", "Bolus",            "Required for concave surfaces"],
-                [C.amber+"99","Dose Fall-off",  "Rapid 1/r² — protects deep structures"],
-              ].map(([c,l,d],i)=>(
-                <div key={i} style={{ padding:"9px 12px", borderRadius:"10px", backgroundColor:C.card2, borderLeft:`3px solid ${c}` }}>
-                  <div style={{ fontSize:"11px", fontWeight:700, color:c, fontFamily:"'Outfit',sans-serif", marginBottom:"2px" }}>{l}</div>
-                  <div style={{ fontSize:"10px", color:C.dim }}>{d}</div>
-                </div>
-              ))}
-              {activeSite==="cervix" && [
-                [C.emerald,  "Central Tandem",  "Intrauterine: 2–6 cm active"],
-                ["#FBBF24", "Ovoids / Ring",    "Forniceal: pear-shaped dose"],
-                ["#A78BFA", "Point A",          "2cm lat, 2cm sup to os"],
-                ["#60A5FA", "Bladder",          "D2cc < 80 Gy EQD2₃"],
-                ["#F87171", "Rectum",           "D2cc < 65 Gy EQD2₃"],
-                [C.emerald+"99","HR-CTV",       "Target: D90 ≥ 85 Gy EQD2"],
-              ].map(([c,l,d],i)=>(
-                <div key={i} style={{ padding:"9px 12px", borderRadius:"10px", backgroundColor:C.card2, borderLeft:`3px solid ${c}` }}>
-                  <div style={{ fontSize:"11px", fontWeight:700, color:c, fontFamily:"'Outfit',sans-serif", marginBottom:"2px" }}>{l}</div>
-                  <div style={{ fontSize:"10px", color:C.dim }}>{d}</div>
-                </div>
-              ))}
-              {activeSite==="breast" && [
-                [C.indigo,   "Lumpectomy Bed",  "Target for APBI boost"],
-                [C.indigo+"99","Catheters",     "Interstitial multi-catheter"],
-                ["#86EFAC", "Skin Surface",     "OAR: D1cc < 32 Gy"],
-                ["#F87171", "Chest Wall",       "OAR: D1cc < 40 Gy"],
-                ["#FBBF24", "Rx Isodose",       "V100 coverage of cavity+margin"],
-                ["#60A5FA", "BID Gap",          "Min 6h between fractions"],
-              ].map(([c,l,d],i)=>(
-                <div key={i} style={{ padding:"9px 12px", borderRadius:"10px", backgroundColor:C.card2, borderLeft:`3px solid ${c}` }}>
-                  <div style={{ fontSize:"11px", fontWeight:700, color:c, fontFamily:"'Outfit',sans-serif", marginBottom:"2px" }}>{l}</div>
-                  <div style={{ fontSize:"10px", color:C.dim }}>{d}</div>
-                </div>
-              ))}
-              {(activeSite==="esophagus" || activeSite==="bronchus" || activeSite==="anal" || activeSite==="rectum") && [
-                [site.primary, "Active Source",  "Ir-192 stepping source"],
-                [site.primary+"99","Dwell Steps", "Typically 5mm spacing"],
-                ["#86EFAC", "1 cm Rx Point",    "Standard prescription distance"],
-                ["#F87171", "Mucosal Wall",     "Risk of fistula / necrosis"],
-                ["#A78BFA", "Aorta / Vessels",  "Critical OAR in central tumors"],
-                ["#60A5FA", "Centering",        "Bougie ensures lumen centering"],
-              ].map(([c,l,d],i)=>(
-                <div key={i} style={{ padding:"9px 12px", borderRadius:"10px", backgroundColor:C.card2, borderLeft:`3px solid ${c}` }}>
-                  <div style={{ fontSize:"11px", fontWeight:700, color:c, fontFamily:"'Outfit',sans-serif", marginBottom:"2px" }}>{l}</div>
-                  <div style={{ fontSize:"10px", color:C.dim }}>{d}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* ── QUICK REF SIDEBAR ── */}
-        <AnimatePresence>
-          {isSidebarOpen && (
-            <>
-              <motion.div
-                initial={{ x: '100%' }}
-                animate={{ x: 0 }}
-                exit={{ x: '100%' }}
-                transition={{ type: 'spring', damping: 28, stiffness: 220 }}
-                style={{
-                  position: "fixed", right: 0, top: 0, height: "100%", width: "320px",
-                  backgroundColor: C.bg, borderLeft: `1px solid ${site.border}`,
-                  boxShadow: "-10px 0 30px rgba(0,0,0,0.5)", zIndex: 110,
-                  overflowY: "auto", display: "flex", flexDirection: "column"
-                }}
+          <div className="flex bg-black/5 dark:bg-white/5 p-1 rounded-2xl border border-[var(--border-color)] shadow-inner">
+            {[
+              { id: "content", label: "Content", icon: FileText },
+              { id: "diagram", label: "Diagrams", icon: ImageIcon },
+            ].map(t => (
+              <button
+                key={t.id}
+                onClick={() => setTab(t.id as any)}
+                className={`flex-1 py-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 ${tab === t.id ? "text-text-primary shadow-sm" : "text-text-muted hover:text-text-primary"}`}
+                style={{ backgroundColor: tab === t.id ? site.primary : "transparent" }}
               >
-                <div style={{
-                  padding: "16px", borderBottom: `1px solid ${site.border}`,
-                  display: "flex", alignItems: "center", justifyContent: "space-between",
-                  position: "sticky", top: 0, backgroundColor: C.bg, zIndex: 10
-                }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <BookOpen size={18} color={site.primary} />
-                    <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#FFF", fontFamily: "'Outfit',sans-serif" }}>
-                      Quick Reference
-                    </h3>
-                  </div>
-                </div>
-
-                <div style={{ padding: "16px", flex: 1 }}>
-                  <div style={{
-                    fontSize: "10px", color: site.primary, fontWeight: 700,
-                    letterSpacing: "0.12em", fontFamily: "'JetBrains Mono',monospace",
-                    marginBottom: "14px",
-                  }}>⚡ {site.label.toUpperCase()}</div>
-                  <QuickRefPanel siteData={data} color={site.primary} card2Color={C.card2} dimColor={C.dim} />
-                </div>
-
-                <motion.button 
-                  initial={{ scale: 0, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  onClick={() => setIsSidebarOpen(false)}
-                  style={{
-                    position: "absolute", right: "24px", bottom: "24px", zIndex: 120,
-                    backgroundColor: site.primary, color: "#FFF", width: "48px", height: "48px",
-                    borderRadius: "50%", border: "none", boxShadow: `0 8px 24px ${site.border}`,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    cursor: "pointer"
-                  }}
-                >
-                  <XCircle size={20} color="#FFF" />
-                </motion.button>
-              </motion.div>
-            </>
-          )}
-        </AnimatePresence>
-
-        {!isSidebarOpen && (
-          <motion.button 
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-            onClick={() => setIsSidebarOpen(true)}
-            style={{
-              position: "fixed", right: "24px", bottom: "24px", zIndex: 90,
-              backgroundColor: site.primary, color: "#FFF", width: "48px", height: "48px",
-              borderRadius: "50%", border: "none", boxShadow: `0 8px 24px ${site.border}`,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              cursor: "pointer", transition: "transform 0.2s"
-            }}
-            onMouseEnter={e => e.currentTarget.style.transform = "scale(1.1)"}
-            onMouseLeave={e => e.currentTarget.style.transform = "scale(1)"}
-            title="Quick Ref"
-          >
-            <BookOpen size={20} color="#FFF" />
-          </motion.button>
-        )}
-
-        {/* ── DISCLAIMER ── */}
-        <div style={{
-          marginTop:"20px", padding:"13px 16px", borderRadius:"13px",
-          backgroundColor:`${site.primary}06`, border:`1px solid ${site.primary}22`,
-        }}>
-          <div style={{
-            fontSize:"10px", color:site.primary, fontWeight:700,
-            letterSpacing:"0.1em", marginBottom:"5px",
-            fontFamily:"'JetBrains Mono',monospace",
-          }}>⚠ CLINICAL DISCLAIMER</div>
-          <div style={{ fontSize:"11px", color:C.dim, lineHeight:1.5 }}>
-            This reference tool is for educational purposes only. Always verify doses, constraints, and protocols with local departmental guidelines and primary literature before clinical application.
+                <t.icon size={16} />
+                {t.label.toUpperCase()}
+              </button>
+            ))}
           </div>
+        </div>
+
+        {/* Content Area */}
+        <div className="min-h-[400px]">
+          <AnimatePresence mode="wait">
+            {tab === "content" ? (
+              <motion.div
+                key="content"
+                initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
+                className="flex flex-col gap-3"
+              >
+                {filtered.length === 0 ? (
+                  <div className="text-center py-24 bg-bg-primary border border-[var(--border-color)] rounded-3xl space-y-4">
+                    <div className="p-4 bg-bg-secondary rounded-full w-fit mx-auto">
+                      <Search size={40} className="text-text-secondary" />
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-base font-bold text-text-primary">No results found</p>
+                      <p className="text-sm text-text-muted font-medium">Try searching for different keywords</p>
+                    </div>
+                  </div>
+                ) : (
+                  filtered.map((sec: any, idx: number) => (
+                    <SectionCard
+                      key={sec.id}
+                      section={sec}
+                      color={site.primary}
+                      isOpen={openSection === sec.id}
+                      onToggle={() => setOpenSection(p => p===sec.id ? null : sec.id)}
+                      idx={idx}
+                      cardColor={C.card}
+                      card2Color={C.card2}
+                      borderColor={C.border}
+                      textColor={C.text}
+                      subTextColor={C.sub}
+                      dimColor={C.dim}
+                    />
+                  ))
+                )}
+              </motion.div>
+            ) : (
+              <motion.div
+                key="diagram"
+                initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }}
+                className="space-y-4"
+              >
+                <div className="bg-bg-primary border border-[var(--border-color)] rounded-3xl p-8 shadow-2xs">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="p-2 rounded-lg" style={{ backgroundColor: site.primary + '15' }}>
+                      <ImageIcon size={20} style={{ color: site.primary }} />
+                    </div>
+                    <div className="text-[10px] font-black uppercase tracking-widest font-mono" style={{ color: site.primary }}>
+                      {activeSite.toUpperCase()} APPLICATOR / GEOMETRY DIAGRAM
+                    </div>
+                  </div>
+                  <DiagramPanel siteId={activeSite} primaryColor={site.primary} dimColor={C.dim} />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <footer className="mt-20 pt-10 border-t border-[var(--border-color)] text-center">
+          <p className="text-[11px] text-text-secondary font-bold tracking-wide uppercase mb-2">Evidence-Based Reference</p>
+          <p className="text-[11px] text-text-muted font-medium leading-relaxed italic">
+            Clinical data synthesized from ABS, GEC-ESTRO, and institutional guidelines.<br />
+            Always verify with current departmental protocols.
+          </p>
+        </footer>
+
+        {/* Disclaimer */}
+        <div className="mt-8 p-6 rounded-3xl border border-[var(--border-color)] bg-bg-primary shadow-2xs">
+          <div className="flex items-center gap-3 mb-3">
+             <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: site.primary }}></div>
+             <div className="text-[10px] font-black uppercase tracking-widest font-mono text-text-secondary">
+               CLINICAL DISCLAIMER
+             </div>
+          </div>
+          <p className="text-[11px] leading-relaxed font-medium text-text-muted">
+            This application is for educational reference only. It does not constitute medical advice. Radiation oncologists and physicists must exercise clinical judgment and verify all data against primary sources before patient treatment.
+          </p>
         </div>
       </div>
+
+      <AnimatePresence>
+        {isSidebarOpen && (
+          <>
+            <motion.div 
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              onClick={() => setIsSidebarOpen(false)}
+              className="fixed inset-0 bg-bg-secondary backdrop-blur-sm z-[100]"
+            />
+            <motion.div
+              initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+              className="fixed right-0 top-0 h-full w-full max-w-sm bg-bg-primary shadow-2xl z-[110] flex flex-col"
+            >
+              <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg" style={{ backgroundColor: site.primary + '15' }}>
+                    <BookOpen size={20} style={{ color: site.primary }} />
+                  </div>
+                  <h3 className="font-bold text-text-primary">Quick Reference</h3>
+                </div>
+                <button onClick={() => setIsSidebarOpen(false)} className="text-text-secondary hover:text-text-muted transition-colors">
+                  <XCircle size={24} />
+                </button>
+              </div>
+              
+              <div className="flex-1 overflow-y-auto p-6">
+                <div className="flex items-center gap-2 mb-6">
+                  <div className="text-[10px] font-black text-sky-600 uppercase tracking-widest bg-sky-50 px-2 py-1 rounded-md">
+                    ⚡ {site.label}
+                  </div>
+                </div>
+                <QuickRefPanel siteData={data} color={site.primary} card2Color={C.card2} dimColor={C.dim} />
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      {!isSidebarOpen && (
+        <motion.button 
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          onClick={() => setIsSidebarOpen(true)}
+          className="fixed right-6 bottom-6 w-14 h-14 rounded-full shadow-lg shadow-sky-200/50 flex items-center justify-center z-50 text-text-primary"
+          style={{ backgroundColor: site.primary }}
+        >
+          <BookOpen size={24} />
+        </motion.button>
+      )}
     </div>
   );
 }

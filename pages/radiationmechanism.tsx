@@ -491,7 +491,7 @@ function EnergyScale({ activeId }: { activeId: string }) {
     { label: "10 MeV", x: 85 }
   ];
   return (
-    <div className="relative w-full h-16 rounded-2xl overflow-hidden bg-slate-900/50 border border-slate-700/50">
+    <div className="relative w-full h-16 rounded-2xl overflow-hidden bg-bg-secondary border border-[var(--border-color)]">
       {bands.map(b => (
         <div key={b.id} className="absolute top-0 h-full transition-all duration-500"
              style={{
@@ -504,7 +504,7 @@ function EnergyScale({ activeId }: { activeId: string }) {
       {marks.map(m => (
         <div key={m.label} className="absolute bottom-3" style={{ left: `${m.x}%` }}>
           <div className="h-2 w-px bg-slate-400 mx-auto mb-1" />
-          <span className="text-[9px] text-slate-400 font-mono whitespace-nowrap -ml-3">{m.label}</span>
+          <span className="text-[9px] text-text-secondary font-mono whitespace-nowrap -ml-3">{m.label}</span>
         </div>
       ))}
     </div>
@@ -524,32 +524,30 @@ export default function RadiationMechanismPage() {
   const SVGComponent = SVG_MAP[active];
 
   return (
-    <div className="min-h-screen pb-16 bg-slate-950 text-slate-100">
+    <div className="min-h-screen pb-16 relative">
       {/* HEADER */}
-      <div className="px-5 pt-7 pb-3 max-w-6xl mx-auto">
+      <div className="px-5 pt-8 pb-4 max-w-6xl mx-auto border-b border-[var(--border-color)] mb-8">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-indigo-600">
-            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-            </svg>
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-sky-50 border border-sky-100">
+            <BookOpen className="w-6 h-6 text-sky-600" />
           </div>
           <div>
-            <h1 className="text-xl font-black text-white tracking-tight">Radiation Mechanisms</h1>
-            <p className="text-[11px] text-slate-400 uppercase tracking-widest">Interactions & Radiobiology</p>
+            <h1 className="text-2xl font-bold text-text-primary tracking-tight">Radiation Physics & Radiobiology</h1>
+            <p className="text-[11px] text-text-muted font-bold uppercase tracking-widest">Interactive Interaction Modeling</p>
           </div>
         </div>
       </div>
 
       {/* SELECTOR */}
-      <div className="px-5 max-w-6xl mx-auto mb-3">
+      <div className="px-5 max-w-6xl mx-auto mb-6">
         <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
           {mechanisms.map(mech => (
             <button key={mech.id} onClick={() => { setActive(mech.id); setTab("physics"); }}
-              className="flex-shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition-all border border-transparent"
+              className="flex-shrink-0 px-4 py-3 rounded-xl text-xs font-bold transition-all border"
               style={{
-                background: active === mech.id ? mech.color : "rgba(30,41,59,0.5)",
-                color: active === mech.id ? "#fff" : "#94a3b8",
-                borderColor: active === mech.id ? mech.glow : "transparent"
+                background: active === mech.id ? mech.color : "#fff",
+                color: active === mech.id ? "#fff" : "#64748b",
+                borderColor: active === mech.id ? mech.color : "#e2e8f0"
               }}
             >
               {mech.name}
@@ -566,52 +564,52 @@ export default function RadiationMechanismPage() {
       {/* MAIN 2-COL */}
       <div className="px-5 max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-5">
         {/* SVG Panel */}
-        <div className="lg:col-span-2 rounded-3xl overflow-hidden relative border border-slate-800" style={{ background: `linear-gradient(145deg, ${m.dark}20, #0f172a)` }}>
+        <div className="lg:col-span-2 rounded-3xl overflow-hidden relative border border-[var(--border-color)] shadow-2xs" style={{ background: `linear-gradient(145deg, ${m.dark}10, #ffffff)` }}>
           <div className="px-5 pt-5 pb-2 relative z-10 flex items-start justify-between">
             <div>
               <div style={{ color: m.color, fontSize: "9px", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: "900" }}>{m.subtitle}</div>
-              <div className="text-white font-bold text-lg">{m.name}</div>
+              <div className="text-text-primary font-bold text-lg">{m.name}</div>
             </div>
-            <button onClick={() => setAnimating(!animating)} className="px-3 py-1.5 rounded-xl bg-slate-800/50 text-xs font-mono text-slate-300 hover:bg-slate-700 transition">
+            <button onClick={() => setAnimating(!animating)} className="px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/5 text-xs font-mono text-slate-600 hover:bg-black/10 dark:hover:bg-white/10 transition">
               {animating ? "Pause" : "Play"}
             </button>
           </div>
           <div className="px-4 pb-2 relative z-10 h-52">
             <SVGComponent active={animating} />
           </div>
-          <div className="px-5 py-3 border-t border-slate-800/50 relative z-10 grid grid-cols-2 gap-3 bg-slate-900/30">
+          <div className="px-5 py-3 border-t border-slate-100 relative z-10 grid grid-cols-2 gap-3 bg-bg-secondary/50">
             <div>
               <div style={{ color: m.color, fontSize: "8px", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: "bold" }}>Energy Range</div>
-              <div className="text-slate-300 text-xs font-mono">{m.energy}</div>
+              <div className="text-slate-600 text-xs font-mono">{m.energy}</div>
             </div>
             <div>
               <div style={{ color: m.color, fontSize: "8px", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: "bold" }}>Probability</div>
-              <div className="text-slate-300 text-xs font-mono">{m.probability}</div>
+              <div className="text-slate-600 text-xs font-mono">{m.probability}</div>
             </div>
             <div className="col-span-2">
               <div style={{ color: m.color, fontSize: "8px", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: "bold" }}>{m.formulaLabel}</div>
-              <div className="text-white text-xs font-mono bg-slate-950/50 p-1.5 rounded border border-slate-800 mt-1">{m.formula}</div>
+              <div className="text-text-primary text-xs font-mono bg-bg-primary p-1.5 rounded border border-slate-100 mt-1">{m.formula}</div>
             </div>
           </div>
         </div>
 
         {/* Info Panel */}
         <div className="lg:col-span-3 flex flex-col gap-3">
-          <div className="flex gap-1 p-1 rounded-2xl bg-slate-900/80 border border-slate-800">
+          <div className="flex gap-1 p-1 rounded-2xl bg-bg-primary border border-[var(--border-color)] shadow-2xs">
             {[
               { id: "physics", label: "Physics Depth" },
               { id: "clinical", label: "Clinical Use" },
               { id: "pitfall", label: "Boards Pitfall" }
             ].map(t => (
               <button key={t.id} onClick={() => setTab(t.id as 'physics' | 'clinical' | 'pitfall')}
-                className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${tab === t.id ? "bg-slate-800 text-white shadow-sm" : "text-slate-500 hover:text-slate-300"}`}
+                className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${tab === t.id ? "bg-bg-secondary text-text-primary shadow-sm" : "text-text-muted hover:text-text-primary"}`}
               >
                 {t.label}
               </button>
             ))}
           </div>
 
-          <div className="rounded-3xl p-5 flex-1 border border-slate-800 bg-slate-900/50">
+          <div className="rounded-3xl p-6 flex-1 border border-[var(--border-color)] bg-bg-primary shadow-2xs">
             <AnimatePresence mode="wait">
               <motion.div
                 key={tab}
@@ -623,12 +621,12 @@ export default function RadiationMechanismPage() {
                 {tab === "physics" && (
                   <div>
                     <div className="text-xs font-black uppercase tracking-widest mb-3" style={{ color: m.color }}>Mechanism Detail</div>
-                    <p className="text-slate-400 text-sm leading-relaxed mb-4">{m.description}</p>
+                    <p className="text-slate-600 text-sm leading-relaxed mb-4 font-medium">{m.description}</p>
                     <div className="space-y-2">
                       {m.physicsDepth.map((pt, i) => (
-                        <div key={i} className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950/50 border border-slate-800/50">
+                        <div key={i} className="flex items-start gap-2.5 p-3 rounded-xl bg-bg-secondary border border-slate-100">
                           <div className="w-1.5 h-1.5 rounded-full mt-2 flex-shrink-0" style={{ background: m.color }} />
-                          <p className="text-slate-300 text-xs leading-relaxed">{pt}</p>
+                          <p className="text-slate-600 text-xs leading-relaxed font-medium">{pt}</p>
                         </div>
                       ))}
                     </div>
@@ -640,9 +638,9 @@ export default function RadiationMechanismPage() {
                     <div className="text-xs font-black uppercase tracking-widest mb-3" style={{ color: m.color }}>Clinical Applications</div>
                     <div className="space-y-3">
                       {m.clinicalApplications.map((app, i) => (
-                        <div key={i} className="rounded-2xl p-4 border border-slate-800/50" style={{ background: `${m.dark}20` }}>
+                        <div key={i} className="rounded-2xl p-4 border border-[var(--border-color)]" style={{ background: `${m.dark}20` }}>
                           <div className="font-bold mb-1.5 text-sm" style={{ color: m.glow }}>{app.label}</div>
-                          <p className="text-slate-400 text-xs leading-relaxed">{app.detail}</p>
+                          <p className="text-text-secondary text-xs leading-relaxed">{app.detail}</p>
                         </div>
                       ))}
                     </div>
@@ -652,13 +650,13 @@ export default function RadiationMechanismPage() {
                 {tab === "pitfall" && (
                   <div>
                     <div className="text-xs font-black uppercase tracking-widest mb-3" style={{ color: m.color }}>Exam High-Yield</div>
-                    <div className="rounded-2xl p-4 mb-4 bg-emerald-900/10 border border-emerald-900/30">
-                      <div className="text-xs font-black uppercase tracking-widest mb-2 text-emerald-500">Key Fact</div>
-                      <p className="text-emerald-100 text-sm leading-relaxed">{m.boardsFact}</p>
+                    <div className="rounded-2xl p-4 mb-4 bg-emerald-50 border border-emerald-100">
+                      <div className="text-xs font-black uppercase tracking-widest mb-2 text-emerald-700">Key Fact</div>
+                      <p className="text-emerald-900 text-sm leading-relaxed font-medium">{m.boardsFact}</p>
                     </div>
-                    <div className="rounded-2xl p-4 bg-rose-900/10 border border-rose-900/30">
-                      <div className="text-xs font-black uppercase tracking-widest mb-2 text-rose-500">Common Pitfall</div>
-                      <p className="text-rose-100 text-sm leading-relaxed">{m.clinicalPitfall}</p>
+                    <div className="rounded-2xl p-4 bg-rose-50 border border-rose-100">
+                      <div className="text-xs font-black uppercase tracking-widest mb-2 text-rose-700">Common Pitfall</div>
+                      <p className="text-rose-900 text-sm leading-relaxed font-medium">{m.clinicalPitfall}</p>
                     </div>
                   </div>
                 )}
@@ -668,74 +666,22 @@ export default function RadiationMechanismPage() {
         </div>
       </div>
 
-      {/* ── ELECTRON INTERACTIONS ───────────────────────────────────────────── */}
-      <div className="px-5 max-w-6xl mx-auto mt-7">
-        <div className="rounded-3xl overflow-hidden bg-slate-900/50 border border-slate-800">
-          <div className="px-6 py-4 border-b border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-orange-500/20 flex items-center justify-center text-orange-400">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
-              </div>
-              <div>
-                <h2 className="font-bold text-white text-sm">Charged Particle Interactions</h2>
-                <p className="text-slate-500 text-[10px] font-mono">Secondary electrons & heavy ions</p>
-              </div>
-            </div>
-            <div className="flex gap-2 flex-wrap">
-              {electronInteractions.map((ei, i) => (
-                <button key={i} onClick={() => setElTab(i)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${elTab === i ? "bg-slate-800 text-white" : "bg-slate-950/50 text-slate-500 hover:text-slate-300"}`}
-                  style={{ color: elTab === i ? ei.color : undefined }}
-                >
-                  {ei.name}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="p-6 grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <div className="lg:col-span-2">
-              <div className="text-xs font-black uppercase tracking-widest mb-2" style={{ color: electronInteractions[elTab].color }}>Mechanism</div>
-              <p className="text-slate-400 text-sm leading-relaxed mb-4">{electronInteractions[elTab].detail}</p>
-              <div className="rounded-2xl p-4 bg-slate-950/50 border border-slate-800">
-                <div className="text-xs font-black uppercase tracking-widest mb-2 text-slate-500">Clinical Relevance</div>
-                <p className="text-slate-300 text-xs leading-relaxed">{electronInteractions[elTab].clinicalNote}</p>
-              </div>
-            </div>
-            <div>
-              <div className="text-xs font-black uppercase tracking-widest mb-3" style={{ color: electronInteractions[elTab].color }}>Key Values</div>
-              <div className="space-y-2.5">
-                {electronInteractions[elTab].keyNums.map((n, i) => (
-                  <div key={i} className="flex items-start gap-2 p-3 rounded-xl bg-slate-950 border border-slate-800">
-                    <div className="w-1.5 h-1.5 rounded-full mt-2 flex-shrink-0" style={{ background: electronInteractions[elTab].color }} />
-                    <p className="text-slate-300 text-xs font-mono">{n}</p>
-                  </div>
-                ))}
-                <div className="p-3 rounded-xl bg-slate-800/50 border border-slate-700/50 mt-2">
-                  <div className="text-[9px] uppercase font-bold text-slate-500">Formula</div>
-                  <div className="font-mono font-bold mt-1 text-xs text-white">{electronInteractions[elTab].formula}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* ── CELL CYCLE ──────────────────────────────────────────────────────── */}
-      <div className="px-5 max-w-6xl mx-auto mt-5">
-        <div className="rounded-3xl overflow-hidden bg-slate-900/50 border border-slate-800">
-          <div className="px-6 py-4 border-b border-slate-800">
-            <h2 className="font-bold text-white text-sm">Cell Cycle Radiosensitivity</h2>
-            <p className="text-slate-500 text-[10px] font-mono">Phase-specific response (Law of Bergonie & Tribondeau)</p>
+      <div className="px-5 max-w-6xl mx-auto mt-6">
+        <div className="rounded-3xl overflow-hidden bg-bg-primary border border-[var(--border-color)] shadow-2xs">
+          <div className="px-6 py-4 border-b border-slate-100 bg-bg-secondary/50">
+            <h2 className="font-bold text-text-primary text-sm">Cell Cycle Radiosensitivity</h2>
+            <p className="text-text-muted text-[10px] font-mono font-medium tracking-tight">Phase-specific response (Law of Bergonie & Tribondeau)</p>
           </div>
           <div className="p-6">
-            <div className="space-y-3">
+            <div className="space-y-4">
               {cellCycleData.map((phase, i) => (
-                <div key={i} className="grid gap-3 items-center" style={{ gridTemplateColumns: "80px 1fr 150px" }}>
-                  <span className="font-bold text-xs text-right text-rose-500 font-mono">{phase.phase}</span>
-                  <div className="h-4 rounded-full overflow-hidden bg-slate-800 relative">
-                    <div className="h-full rounded-full bg-gradient-to-r from-rose-900 to-rose-500" style={{ width: `${phase.sensitivity}%` }} />
+                <div key={i} className="grid gap-4 items-center" style={{ gridTemplateColumns: "80px 1fr 180px" }}>
+                  <span className="font-bold text-xs text-right text-rose-600 font-mono tracking-tight">{phase.phase}</span>
+                  <div className="h-4 rounded-full overflow-hidden bg-black/5 dark:bg-white/5 relative border border-[var(--border-color)]/50 shadow-inner">
+                    <div className="h-full rounded-full bg-gradient-to-r from-rose-400 to-rose-600 shadow-sm" style={{ width: `${phase.sensitivity}%` }} />
                   </div>
-                  <p className="text-slate-500 text-[10px] leading-tight">{phase.reason}</p>
+                  <p className="text-text-muted text-[10px] leading-tight font-medium">{phase.reason}</p>
                 </div>
               ))}
             </div>
@@ -744,17 +690,17 @@ export default function RadiationMechanismPage() {
       </div>
 
       {/* ── DNA REPAIR ──────────────────────────────────────────────────────── */}
-      <div className="px-5 max-w-6xl mx-auto mt-5">
-        <div className="rounded-3xl overflow-hidden bg-slate-900/50 border border-slate-800">
-          <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+      <div className="px-5 max-w-6xl mx-auto mt-6">
+        <div className="rounded-3xl overflow-hidden bg-bg-primary border border-[var(--border-color)] shadow-2xs">
+          <div className="px-6 py-4 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-bg-secondary/50">
             <div>
-              <h2 className="font-bold text-white text-sm">DNA Repair Pathways</h2>
-              <p className="text-slate-500 text-[10px] font-mono">Molecular mechanisms of survival</p>
+              <h2 className="font-bold text-text-primary text-sm">DNA Repair Pathways</h2>
+              <p className="text-text-muted text-[10px] font-mono font-medium tracking-tight">Molecular mechanisms of survival</p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 overflow-x-auto no-scrollbar">
               {repairPathways.map((rp, i) => (
                 <button key={i} onClick={() => setRepairTab(i)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${repairTab === i ? "bg-slate-800 text-white" : "bg-slate-950 text-slate-500"}`}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${repairTab === i ? "bg-bg-secondary text-text-primary border-slate-900 shadow-sm" : "bg-bg-primary text-text-muted border-[var(--border-color)] hover:bg-bg-secondary"}`}
                 >
                   {rp.name}
                 </button>
@@ -763,30 +709,30 @@ export default function RadiationMechanismPage() {
           </div>
           <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div>
-              <div className="flex gap-2 mb-4">
+              <div className="flex gap-3 mb-4">
                 {[
-                  { label: "Speed", val: repairPathways[repairTab].speed },
-                  { label: "Accuracy", val: repairPathways[repairTab].accuracy }
+                  { label: "Repair Speed", val: repairPathways[repairTab].speed, accent: "text-amber-600" },
+                  { label: "Accuracy", val: repairPathways[repairTab].accuracy, accent: "text-emerald-600" }
                 ].map((k, idx) => (
-                  <div key={idx} className="flex-1 rounded-xl p-2.5 text-center bg-slate-950 border border-slate-800">
-                    <div className="text-[8px] uppercase font-bold text-slate-500">{k.label}</div>
-                    <div className="font-bold mt-0.5 text-sm text-white">{k.val}</div>
+                  <div key={idx} className="flex-1 rounded-2xl p-3 text-center bg-bg-primary border border-slate-100 shadow-3xs">
+                    <div className="text-[8px] uppercase font-black text-text-secondary tracking-widest">{k.label}</div>
+                    <div className={`font-black mt-0.5 text-sm ${k.accent}`}>{k.val}</div>
                   </div>
                 ))}
               </div>
-              <div className="text-xs font-black uppercase tracking-widest mb-2 text-slate-500">Steps</div>
-              <div className="p-4 rounded-2xl bg-slate-950/50 border border-slate-800">
-                <p className="text-slate-400 text-xs font-mono leading-relaxed">{repairPathways[repairTab].steps}</p>
+              <div className="text-xs font-black uppercase tracking-widest mb-2 text-text-secondary">Biological Steps</div>
+              <div className="p-4 rounded-2xl bg-bg-secondary border border-slate-100 shadow-inner">
+                <p className="text-slate-600 text-xs font-mono font-bold leading-relaxed">{repairPathways[repairTab].steps}</p>
               </div>
             </div>
             <div>
-              <div className="text-xs font-black uppercase tracking-widest mb-3 text-slate-500">Clinical Impact</div>
-              <div className="rounded-2xl p-4 mb-3 bg-slate-800/30 border border-slate-700/30">
-                <p className="text-slate-200 text-xs leading-relaxed">{repairPathways[repairTab].clinical}</p>
+              <div className="text-xs font-black uppercase tracking-widest mb-3 text-text-secondary">Clinical Impact</div>
+              <div className="rounded-2xl p-4 mb-3 bg-bg-primary border border-slate-100 shadow-sm">
+                <p className="text-text-primary text-xs leading-relaxed font-medium">{repairPathways[repairTab].clinical}</p>
               </div>
-              <div className="rounded-2xl p-4 bg-rose-900/10 border border-rose-900/20">
-                <div className="text-[10px] font-black uppercase tracking-widest mb-1 text-rose-500">Targeted Therapy</div>
-                <p className="text-rose-200 text-xs leading-relaxed">{repairPathways[repairTab].drugs}</p>
+              <div className="rounded-2xl p-4 bg-rose-50 border border-rose-100">
+                <div className="text-[10px] font-black uppercase tracking-widest mb-1 text-rose-600">Targeted Therapy</div>
+                <p className="text-rose-900 text-xs leading-relaxed font-bold italic">{repairPathways[repairTab].drugs}</p>
               </div>
             </div>
           </div>
@@ -800,8 +746,8 @@ export default function RadiationMechanismPage() {
         onOpen={() => setIsSidebarOpen(true)}
         data={SIDEBAR_DATA}
       >
-        <div className="mt-6 p-4 bg-slate-800/50 rounded-lg border border-slate-700/50">
-          <p className="text-xs text-slate-500 leading-relaxed italic">
+        <div className="mt-6 p-4 bg-black/5 dark:bg-white/10 rounded-lg border border-[var(--border-color)]">
+          <p className="text-xs text-text-muted leading-relaxed italic">
             *Physics constants based on standard water phantom interactions.
           </p>
         </div>

@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { BookOpen, ChevronRight } from "lucide-react";
+import { BookOpen, ChevronRight, Activity, RotateCcw } from "lucide-react";
 import KeyFactsSidebar, { KeyFactSection } from "../components/KeyFactsSidebar";
+import { ExportButton, ClinicalReport } from '../src/components/ClinicalPDFExport';
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
 
@@ -491,75 +492,62 @@ export default function PediatricConstraints() {
     { key: "references", label: "References", icon: "📚" },
   ];
 
-  return (
-    <div style={{
-      minHeight: "100vh", backgroundColor: "#080C14",
-      fontFamily: "'DM Sans', sans-serif",
-      background: "linear-gradient(160deg, #080C14 0%, #0D1526 50%, #080C14 100%)"
-    }}>
-      {/* Import fonts */}
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;0,9..40,900;1,9..40,400&family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@700&display=swap'); ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: #0D1526; } ::-webkit-scrollbar-thumb { background: #1E3A5F; border-radius: 4px; } @keyframes pulse-dot { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.5; transform:scale(0.85); } } @keyframes fadeInUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } } .fade-in { animation: fadeInUp 0.35s ease forwards; }`}</style>
+  const reportData: ClinicalReport = useMemo(() => {
+    return {
+      title: "Pediatric OAR Dose Constraints Reference Report",
+      toolName: "PediatricConstraints",
+      parameters: [
+        { label: 'Active System', value: activeSystem || 'All Systems' },
+        { label: 'Search Query', value: searchTerm || 'None' },
+        { label: 'Selected Tab', value: activeTab },
+      ],
+      results: [
+        { label: 'Primary Reference', value: 'PENTEC (2021) / QUANTEC Pediatric' },
+        { label: 'Key Principle', value: 'Age-dependent organ radiosensitivity & developmental growth plate sparing' },
+      ],
+      interpretation: `Pediatric normal tissue constraints stratified by age group and organ system per PENTEC guidelines.`
+    };
+  }, [activeSystem, searchTerm, activeTab]);
 
-      {/* ── Header ── */}
-      <div style={{
-        position: "sticky", top: "44px", zIndex: 40,
-        backgroundColor: "rgba(8,12,20,0.92)",
-        backdropFilter: "blur(16px)",
-        borderBottom: "1px solid rgba(255,255,255,0.06)",
-        padding: "0 16px"
-      }}>
-        <div style={{ maxWidth: "680px", margin: "0 auto", padding: "14px 0" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <div style={{
-              width: "38px", height: "38px", borderRadius: "10px", flexShrink: 0,
-              background: "linear-gradient(135deg, #7C3AED, #0891B2)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: "18px", boxShadow: "0 0 20px rgba(124,58,237,0.4)"
-            }}>🧒</div>
-            <div style={{ flex: 1 }}>
-              <h1 style={{
-                fontSize: "16px", fontWeight: 900, color: "#F1F5F9",
-                letterSpacing: "-0.02em", lineHeight: 1.1,
-                fontFamily: "'Space Grotesk', sans-serif"
-              }}>Pediatric Dose Constraints</h1>
-              <div style={{ fontSize: "10px", color: "#475569", fontFamily: "'JetBrains Mono', monospace" }}>
-                Age-stratified OAR limits · Evidence-based · v2025
-              </div>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-              <div style={{
-                width: "6px", height: "6px", borderRadius: "50%",
-                backgroundColor: "#22C55E",
-                animation: "pulse-dot 2s ease infinite"
-              }} />
-              <span style={{ fontSize: "9px", color: "#22C55E", fontFamily: "'JetBrains Mono', monospace" }}>LIVE</span>
-            </div>
-          </div>
+  return (
+    <div className="max-w-6xl mx-auto space-y-6 pb-12">
+      <KeyFactsSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} onOpen={() => setIsSidebarOpen(true)} data={SIDEBAR_DATA} />
+
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4">
+        <div>
+          <h1 className="text-xl font-bold text-text-primary flex items-center gap-2">
+            <Activity className="w-5 h-5 text-sky-600" />
+            Pediatric OAR Dose Constraints
+          </h1>
+          <p className="text-xs text-text-muted mt-0.5">
+            PENTEC &amp; COG evidence-based age-stratified normal tissue constraints
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <ExportButton report={reportData} />
+          <button
+            onClick={() => { setSearchTerm(''); setActiveSystem('CNS'); setActiveTab('constraints'); }}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-bg-primary/5 hover:bg-black/10 dark:hover:bg-bg-primary/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            title="Reset filters"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset
+          </button>
         </div>
       </div>
 
-      {/* ── Search ── */}
-      <div style={{ maxWidth: "680px", margin: "0 auto", padding: "16px 16px 0" }}>
-        <div style={{ position: "relative" }}>
-          <span style={{
-            position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)",
-            fontSize: "14px", color: "#475569", pointerEvents: "none"
-          }}>🔍</span>
-          <input
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            placeholder="Search organ, risk, age group…"
-            style={{
-              width: "100%", padding: "12px 14px 12px 40px",
-              backgroundColor: "rgba(255,255,255,0.05)",
-              border: "1px solid rgba(255,255,255,0.1)",
-              borderRadius: "12px", color: "#E2E8F0",
-              fontSize: "13px", outline: "none", fontFamily: "'DM Sans', sans-serif"
-            }}
-            onFocus={e => e.target.style.borderColor = "#7C3AED"}
-            onBlur={e => e.target.style.borderColor = "rgba(255,255,255,0.1)"}
-          />
-        </div>
+      {/* Search */}
+      <div className="relative">
+        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted text-sm">🔍</span>
+        <input
+          value={searchTerm}
+          onChange={e => setSearchTerm(e.target.value)}
+          placeholder="Search organ, risk, age group..."
+          className="w-full pl-9 pr-4 py-2 bg-bg-primary border border-[var(--border-color)] rounded-xl text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-sky-500"
+        />
+      </div>
 
         {searchResults.length > 0 && (
           <div className="fade-in" style={{ marginTop: "10px" }}>
@@ -589,7 +577,6 @@ export default function PediatricConstraints() {
             backgroundColor: "rgba(255,255,255,0.02)"
           }}>No constraints found for "{searchTerm}"</div>
         )}
-      </div>
 
       {/* ── Tabs ── */}
       <div style={{ maxWidth: "680px", margin: "0 auto", padding: "16px 16px 0" }}>

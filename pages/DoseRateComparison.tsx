@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { BookOpen, ChevronRight } from "lucide-react";
+import { Activity, ShieldAlert, RotateCcw } from "lucide-react";
 import KeyFactsSidebar, { KeyFactSection } from "../components/KeyFactsSidebar";
-
+import { ExportButton, ClinicalReport } from "../src/components/ClinicalPDFExport";
 import { NumberInput } from '../src/components/NumberInput';
 
 // ─── COLOUR TOKENS ────────────────────────────────────────────────────────────
@@ -818,119 +817,98 @@ export default function DoseRateComparison() {
 
   const mod = MODALITIES[activeModality];
 
-  return (
-    <div style={{
-      minHeight: "100vh",
-      background: "radial-gradient(ellipse at 20% 20%, #0D1B2A 0%, #060B12 60%)",
-      fontFamily: "'DM Sans', sans-serif", color: "#F1F5F9"
-    }}>
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;700&display=swap'); ::-webkit-scrollbar { width: 3px; height: 3px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: #1E3A5F; border-radius: 4px; } @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(.9)} } @keyframes slideIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} } @keyframes scanline { 0% { background-position: 0 0; } 100% { background-position: 0 100%; } }`}</style>
+  const reportData: ClinicalReport = {
+    title: "Brachytherapy Dose Rate Radiobiology Report",
+    toolName: "BrachyDoseRate",
+    parameters: [
+      { label: 'Active Modality', value: `${mod.name} (${mod.full})` },
+      { label: 'Dose Rate Category', value: mod.doseRate },
+      { label: 'Delivery Time', value: mod.totalTime },
+    ],
+    results: [
+      { label: 'Isotopes Used', value: mod.sources.join(', ') },
+      { label: 'Bed Formula', value: mod.bedFormula, highlight: true },
+    ],
+    interpretation: `${mod.full} (${mod.name}): ${mod.mechanism}`
+  };
 
-      {/* ── HEADER ── */}
-      <div style={{
-        position: "sticky", top: "44px", zIndex: 40,
-        background: "rgba(6,11,18,0.95)", backdropFilter: "blur(24px)",
-        borderBottom: "1px solid rgba(255,255,255,0.06)"
-      }}>
-        <div style={{ maxWidth: "720px", margin: "0 auto", padding: "12px 16px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <div style={{
-              width: "40px", height: "40px", borderRadius: "10px",
-              background: "linear-gradient(135deg, #22D3EE, #FF6B35, #A3E635)",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: "18px", boxShadow: "0 0 20px rgba(34,211,238,0.3)"
-            }}>☢</div>
-            <div style={{ flex: 1 }}>
-              <h1 style={{
-                fontSize: "17px", fontWeight: 900, color: "#F8FAFC",
-                fontFamily: "'Bebas Neue', sans-serif",
-                letterSpacing: "0.1em", lineHeight: 1
-              }}>LDR · HDR · PDR BRACHYTHERAPY</h1>
-              <div style={{
-                fontSize: "10px", color: "#475569", marginTop: "2px",
-                fontFamily: "'Space Mono', monospace"
-              }}>Dose Rate Comparison · Radiobiology · BED Calculator · Radiation Protection</div>
-            </div>
-          </div>
+  return (
+    <div className="max-w-5xl mx-auto space-y-6">
+      <KeyFactsSidebar data={SIDEBAR_DATA} isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} onOpen={() => setIsSidebarOpen(true)} />
+
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4">
+        <div>
+          <h1 className="text-xl font-bold text-text-primary flex items-center gap-2">
+            <Activity className="w-5 h-5 text-sky-600" />
+            LDR · HDR · PDR Brachytherapy Comparison
+          </h1>
+          <p className="text-xs text-text-muted mt-0.5">
+            Dose rate radiobiology, Lea-Catcheside BED calculations &amp; radiation protection
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <ExportButton report={reportData} />
+          <button
+            onClick={() => { setActiveModality('hdr'); setMainTab('detail'); }}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            title="Reset to defaults"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset
+          </button>
         </div>
       </div>
 
-      <div style={{ maxWidth: "720px", margin: "0 auto", padding: "16px" }}>
+      {/* ── MODALITY SELECTOR ── */}
+      <div className="grid grid-cols-3 gap-3">
+        {Object.values(MODALITIES).map(m => (
+          <ModalityCard
+            key={m.id} m={m}
+            isActive={activeModality === m.id}
+            onClick={() => setActiveModality(m.id)}
+          />
+        ))}
+      </div>
 
-        {/* ── MODALITY SELECTOR ── */}
-        <div style={{ display: "flex", gap: "10px", marginBottom: "18px" }}>
-          {Object.values(MODALITIES).map(m => (
-            <ModalityCard
-              key={m.id} m={m}
-              isActive={activeModality === m.id}
-              onClick={() => setActiveModality(m.id)}
-            />
-          ))}
+      {/* ── MAIN TABS ── */}
+      <div className="flex border-b border-[var(--border-color)] gap-6 text-xs font-bold">
+        {[
+          { id: "detail", label: "Modality Detail" },
+          { id: "compare", label: "Side-by-Side" },
+          { id: "calc", label: "BED Calc" },
+        ].map(t => (
+          <button
+            key={t.id}
+            onClick={() => setMainTab(t.id)}
+            className={`pb-2 transition border-b-2 ${
+              mainTab === t.id ? "border-sky-600 text-sky-700 font-bold" : "border-transparent text-text-muted hover:text-text-primary"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* ── CONTENT ── */}
+      {mainTab === "detail" && <DetailPanel key={activeModality} m={mod} />}
+      {mainTab === "compare" && (
+        <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-5 shadow-2xs">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">Full Parameter Comparison</h3>
+          <ComparisonTable />
         </div>
+      )}
+      {mainTab === "calc" && <BEDCalculator />}
 
-        {/* ── MAIN TABS ── */}
-        <div style={{
-          display: "flex", gap: "4px", marginBottom: "16px",
-          backgroundColor: "rgba(255,255,255,0.03)",
-          padding: "4px", borderRadius: "14px",
-          border: "1px solid rgba(255,255,255,0.06)"
-        }}>
-          {[
-            { id: "detail", label: "Modality Detail" },
-            { id: "compare", label: "Side-by-Side" },
-            { id: "calc", label: "BED Calc" },
-          ].map(t => (
-            <button key={t.id} onClick={() => setMainTab(t.id)} style={{
-              flex: 1, padding: "10px 8px",
-              backgroundColor: mainTab === t.id ? C[activeModality as keyof typeof C].primary : "transparent",
-              border: "none", borderRadius: "10px",
-              color: mainTab === t.id ? "#0A0F1A" : "#64748B",
-              fontSize: "11px", fontWeight: 800, cursor: "pointer",
-              fontFamily: "'Space Mono', monospace",
-              transition: "all 0.25s ease",
-              boxShadow: mainTab === t.id ? `0 0 16px ${C[activeModality as keyof typeof C].glow}` : "none"
-            }}>{t.label}</button>
-          ))}
-        </div>
-
-        {/* ── CONTENT ── */}
-        {mainTab === "detail" && <DetailPanel key={activeModality} m={mod} />}
-        {mainTab === "compare" && (
-          <div style={{
-            backgroundColor: "rgba(255,255,255,0.02)",
-            borderRadius: "20px",
-            border: "1px solid rgba(255,255,255,0.08)",
-            padding: "20px",
-            animation: "slideIn 0.3s ease"
-          }}>
-            <div style={{
-              fontSize: "11px", color: "#94A3B8", fontWeight: 700,
-              letterSpacing: "0.12em", marginBottom: "16px",
-              fontFamily: "'Space Mono', monospace"
-            }}>FULL PARAMETER COMPARISON</div>
-            <ComparisonTable />
-          </div>
-        )}
-        {mainTab === "calc" && <BEDCalculator />}
-
-        <KeyFactsSidebar data={SIDEBAR_DATA} isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} onOpen={() => setIsSidebarOpen(true)} />
-
-        {/* ── DISCLAIMER ── */}
-        <div style={{
-          marginTop: "20px", padding: "14px 16px", borderRadius: "14px",
-          backgroundColor: "rgba(255,255,255,0.02)",
-          border: "1px solid rgba(255,255,255,0.07)"
-        }}>
-          <div style={{
-            fontSize: "10px", color: "#475569", fontWeight: 700,
-            letterSpacing: "0.1em", marginBottom: "6px",
-            fontFamily: "'Space Mono', monospace"
-          }}>⚠ DISCLAIMER</div>
-          <div style={{ fontSize: "11px", color: "#374151", lineHeight: 1.7 }}>
-            BED calculations are approximate reference values. Clinical dose prescriptions must follow institutional protocols, GEC-ESTRO/ABS guidelines, and full treatment planning system verification. Radiation protection protocols must comply with national regulatory requirements and local physics department rules.
-          </div>
-        </div>
-        <div style={{ height: "32px" }} />
+      {/* ── DISCLAIMER ── */}
+      <div className="p-4 rounded-xl bg-bg-secondary border border-[var(--border-color)] text-xs text-text-muted space-y-1">
+        <strong className="text-text-primary font-bold flex items-center gap-1">
+          <ShieldAlert className="w-3.5 h-3.5 text-amber-600" /> Clinical Disclaimer
+        </strong>
+        <p className="leading-relaxed">
+          BED calculations are approximate reference values. Clinical dose prescriptions must follow institutional protocols, GEC-ESTRO/ABS guidelines, and full treatment planning system verification.
+        </p>
       </div>
     </div>
   );

@@ -116,7 +116,7 @@ const About: React.FC = () => {
             >
               <Card className="hover:border-zinc-900 hover:shadow-md active:scale-[0.98] active:bg-zinc-50 active:shadow-inner transition-all duration-200 cursor-pointer overflow-hidden relative">
                 <div className="flex items-start gap-5">
-                  <div className={`w-14 h-14 rounded-2xl ${app.color} flex items-center justify-center text-white shrink-0 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
+                  <div className={`w-14 h-14 rounded-2xl ${app.color} flex items-center justify-center text-text-primary shrink-0 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                     <Icon className="w-7 h-7" />
                   </div>
                   <div className="space-y-1 flex-1 min-w-0">
@@ -158,7 +158,7 @@ const About: React.FC = () => {
             >
               <Card className="hover:border-zinc-900 hover:shadow-md active:scale-[0.98] active:bg-zinc-50 active:shadow-inner transition-all duration-200 cursor-pointer overflow-hidden relative">
                 <div className="flex items-start gap-5">
-                  <div className={`w-14 h-14 rounded-2xl ${app.color} flex items-center justify-center text-white shrink-0 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
+                  <div className={`w-14 h-14 rounded-2xl ${app.color} flex items-center justify-center text-text-primary shrink-0 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                     <Icon className="w-7 h-7" />
                   </div>
                   <div className="space-y-1 flex-1 min-w-0">
@@ -194,20 +194,20 @@ const About: React.FC = () => {
             href="https://x.com/drn_dr" 
             target="_blank" 
             rel="noopener noreferrer"
-            className="px-4 py-2 bg-white border border-zinc-200 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-50 active:scale-95 active:bg-zinc-100 transition-all outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="px-4 py-2 bg-bg-primary border border-zinc-200 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-50 active:scale-95 active:bg-zinc-100 transition-all outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
             Twitter Profile
           </a>
           <a 
             href="mailto:drnarendra_rathore@icloud.com"
-            className="px-4 py-2 bg-white border border-zinc-200 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-50 active:scale-95 active:bg-zinc-100 transition-all outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            className="px-4 py-2 bg-bg-primary border border-zinc-200 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-50 active:scale-95 active:bg-zinc-100 transition-all outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
           >
             Contact via Email
           </a>
           {canInstall ? (
             <button 
               onClick={installPWA}
-              className="px-4 py-2 bg-blue-600 border border-blue-700 rounded-xl text-xs font-bold text-white hover:bg-blue-700 active:scale-95 active:bg-blue-800 transition-all flex items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+              className="px-4 py-2 bg-blue-600 border border-blue-700 rounded-xl text-xs font-bold text-text-primary hover:bg-blue-700 active:scale-95 active:bg-blue-800 transition-all flex items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
             >
               <Download className="w-3.5 h-3.5" />
               Install App
@@ -235,7 +235,7 @@ const About: React.FC = () => {
                 window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareData.text + ' ' + shareData.url)}`, '_blank');
               }
             }}
-            className="px-4 py-2 bg-green-600 border border-green-700 rounded-xl text-xs font-bold text-white hover:bg-green-700 active:scale-95 active:bg-green-800 transition-all flex items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2"
+            className="px-4 py-2 bg-green-600 border border-green-700 rounded-xl text-xs font-bold text-text-primary hover:bg-green-700 active:scale-95 active:bg-green-800 transition-all flex items-center gap-2 outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2"
           >
             <Share2 className="w-3.5 h-3.5" />
             Share via WhatsApp

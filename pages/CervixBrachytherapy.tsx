@@ -94,7 +94,7 @@ The ovoid contains a single afterloading channel running through its centre, wit
       {
         id: "why-largest-ovoid",
         title: "Why Choose the LARGEST Fitting Ovoid?",
-        content: `This is one of the most important principles in cervix brachytherapy and a classic examination topic.
+        content: `This is one of the most important principles in cervix brachytherapy.
 
 THE INVERSE SQUARE LAW PRINCIPLE:
 Radiation dose falls off as 1/r². This means the dose at any given point depends critically on the distance from the source. The farther a sensitive structure (rectum, bladder) is from the ovoid source, the dramatically lower the dose received.
@@ -332,24 +332,6 @@ Key optimization strategies:
       }
     ]
   },
-  // ─── 12. VIVA & EXAM QUESTIONS ──────────────────────────────────────────
-  {
-    id: "viva",
-    icon: "🗣️",
-    title: "Viva & Exam Rapid-Fire Questions",
-    color: COL.gold,
-    subsections: [
-      {
-        id: "questions",
-        title: "Common Exam Questions",
-        content: `• Why fit the largest ovoid? (Inverse square law, OAR displacement)
-• How do you manage uterine perforation? (Withdraw, observe, delay)
-• What is Point A? (Fixed point, surrogate for dose)
-• What is HR-CTV? (GTV + cervix + parametria, IGABT target)
-• What is EQD2? (Equivalent dose in 2 Gy fractions)`
-      }
-    ]
-  }
 ];
 
 // ══════════════════════════════════════════════════════════════════════════════

@@ -2,17 +2,17 @@ import { NumberInput } from '../src/components/NumberInput';
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import KeyFactsSidebar, { KeyFactSection } from '../components/KeyFactsSidebar';
+import { ExportButton, ClinicalReport } from '../src/components/ClinicalPDFExport';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, 
   Tooltip as RechartsTooltip, ResponsiveContainer, Cell, 
   ReferenceLine, Label, PieChart, Pie
 } from 'recharts';
 import { 
-
   Shield, Calculator, Info, BookOpen, Baby, 
   Briefcase, Search, ChevronRight, CheckCircle2, 
   XCircle, AlertTriangle, ArrowRight, Activity,
-  Stethoscope, Zap, GraduationCap, ChevronLeft
+  Stethoscope, Zap, GraduationCap, ChevronLeft, RotateCcw
 } from 'lucide-react';
 
 
@@ -218,14 +218,14 @@ const RTvsDiagWidget = () => {
   };
 
   return (
-    <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm overflow-hidden">
+    <div className="bg-bg-primary rounded-3xl p-6 border border-slate-100 shadow-sm overflow-hidden">
       <div className="flex items-center gap-2 mb-6">
-        <Zap className="w-4 h-4 text-amber-500" />
-        <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">RT vs Diagnostic Dose Magnitude</h3>
+        <Zap className="w-4 h-4 text-amber-600 dark:text-amber-500" />
+        <h3 className="text-xs font-black text-text-secondary uppercase tracking-widest">RT vs Diagnostic Dose Magnitude</h3>
       </div>
       <div className="relative h-24 mt-12 mb-8 mx-4">
         {/* Log Scale Bar */}
-        <div className="absolute top-1/2 left-0 right-0 h-1.5 bg-slate-100 rounded-full -translate-y-1/2" />
+        <div className="absolute top-1/2 left-0 right-0 h-1.5 bg-black/5 dark:bg-white/5 rounded-full -translate-y-1/2" />
         
         {/* Ticks */}
         {[-3, -2, -1, 0, 1, 2, 3, 4, 5].map(tick => (
@@ -234,7 +234,7 @@ const RTvsDiagWidget = () => {
             className="absolute top-1/2 h-4 w-px bg-slate-200 -translate-y-1/2"
             style={{ left: `${((tick - minLog) / (maxLog - minLog)) * 100}%` }}
           >
-            <span className="absolute top-full mt-2 left-1/2 -translate-x-1/2 text-[8px] font-mono text-slate-400">
+            <span className="absolute top-full mt-2 left-1/2 -translate-x-1/2 text-[8px] font-mono text-text-secondary">
               10<sup>{tick}</sup>
             </span>
           </div>
@@ -249,22 +249,22 @@ const RTvsDiagWidget = () => {
           >
             <div className="w-3 h-3 bg-rose-600 rounded-full border-2 border-white shadow-sm cursor-help" />
             <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-10">
-              <div className="bg-slate-900 text-white text-[9px] px-2 py-1 rounded-lg shadow-xl">
+              <div className="bg-bg-secondary text-text-primary text-[9px] px-2 py-1 rounded-lg shadow-xl">
                 <p className="font-bold">{m.label}</p>
-                <p className="text-slate-400">{m.dose.toLocaleString()} mSv</p>
+                <p className="text-text-secondary">{m.dose.toLocaleString()} mSv</p>
                 <p className="text-rose-400 italic">{m.context}</p>
               </div>
             </div>
             {/* Static Labels for key ones */}
             {(m.label === 'Dental X-ray' || m.label === 'Chest RT (50 Gy)' || m.label === 'Annual Background') && (
-              <div className={`absolute ${m.label === 'Chest RT (50 Gy)' ? 'top-full mt-6' : 'bottom-full mb-6'} left-1/2 -translate-x-1/2 whitespace-nowrap text-[8px] font-bold text-slate-500 text-center`}>
+              <div className={`absolute ${m.label === 'Chest RT (50 Gy)' ? 'top-full mt-6' : 'bottom-full mb-6'} left-1/2 -translate-x-1/2 whitespace-nowrap text-[8px] font-bold text-text-muted text-center`}>
                 {m.label}<br/>{m.dose} mSv
               </div>
             )}
           </div>
         ))}
       </div>
-      <p className="text-[9px] text-slate-400 text-center italic">Logarithmic scale highlighting the 6-log-order difference between diagnostic and therapeutic radiation.</p>
+      <p className="text-[9px] text-text-secondary text-center italic">Logarithmic scale highlighting the 6-log-order difference between diagnostic and therapeutic radiation.</p>
     </div>
   );
 };
@@ -385,6 +385,41 @@ const DoseExposuresPage: React.FC = () => {
     ]
   };
 
+  const reportData: ClinicalReport = useMemo(() => {
+    return {
+      title: "Radiation Protection & Dose Cumulative Report",
+      toolName: "Radiation Dose & Protection",
+      parameters: [
+        { label: 'Patient Age', value: `${patientAge} years` },
+        { label: 'Patient Sex', value: patientSex === 'M' ? 'Male' : 'Female' },
+        { label: 'Selected Procedures Count', value: `${selectedProcedures.length}` },
+      ],
+      results: [
+        { label: 'Cumulative Effective Dose', value: cumulativeDose.toFixed(2), unit: 'mSv', highlight: true },
+        { label: 'BEIR VII Excess Cancer Risk', value: beirRisk.riskIncrease, unit: 'lifetime risk' },
+        { label: 'ICRP 103 Standard Risk', value: lntRisk.riskIncrease, unit: 'lifetime risk' },
+      ],
+      interpretation: selectedProcedures.length > 0 
+        ? `Cumulative exposure from ${selectedProcedures.length} procedure(s) totals ${cumulativeDose.toFixed(2)} mSv. Estimated BEIR VII excess lifetime cancer risk: ${beirRisk.riskIncrease}.`
+        : "No procedures selected yet for cumulative dose assessment.",
+    };
+  }, [selectedProcedures, cumulativeDose, patientAge, patientSex, beirRisk, lntRisk]);
+
+  const handleReset = () => {
+    setSearchTerm('');
+    setCategoryFilter('All');
+    setSelectedProcedures([]);
+    setPatientAge(40);
+    setPatientSex('M');
+    setOccRole('Radiation Oncologist');
+    setOccDose(2.5);
+    setCurrentQuestionIdx(0);
+    setQuizScore(0);
+    setShowExplanation(false);
+    setSelectedOption(null);
+    setQuizFinished(false);
+  };
+
   const SIDEBAR_DATA: KeyFactSection[] = Object.entries(QUICK_REF_DATA).map(([key, items]) => ({
     title: key.charAt(0).toUpperCase() + key.slice(1),
     emoji: "📌",
@@ -405,49 +440,59 @@ const DoseExposuresPage: React.FC = () => {
         data={SIDEBAR_DATA} 
       />
 
-      
-
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 py-6">
-        <div className="flex items-center gap-4">
-          <div className="bg-rose-600 text-white p-3 rounded-2xl shadow-lg shadow-rose-200">
-            <Shield className="w-6 h-6" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-4 border-b border-[var(--border-color)]">
+        <div className="flex items-center gap-3">
+          <div className="bg-rose-600 text-text-primary p-2.5 rounded-xl shadow-xs">
+            <Shield className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-slate-900 tracking-tight">Radiation Protection & Dose</h1>
-            <p className="text-sm text-slate-500 font-medium">Clinical Residency Training Module · ICRP 103 / BEIR VII</p>
+            <h1 className="text-xl font-bold text-text-primary tracking-tight">Radiation Protection & Dose</h1>
+            <p className="text-xs text-text-muted font-medium">Clinical Residency Training Module · ICRP 103 / BEIR VII</p>
           </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {reportData && <ExportButton report={reportData} />}
+          <button
+            onClick={handleReset}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            title="Reset all inputs"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset
+          </button>
         </div>
       </div>
 
       {/* Case of the Day */}
-      <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-3xl p-6 text-white shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 p-4 opacity-10">
+      <div className="bg-bg-primary border border-[var(--border-color)] rounded-3xl p-6 text-text-primary shadow-2xs relative overflow-hidden">
+        <div className="absolute top-0 right-0 p-4 opacity-5">
           <Stethoscope className="w-32 h-32" />
         </div>
         <div className="relative z-10">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <GraduationCap className="w-4 h-4 text-rose-400" />
-              <span className="text-[10px] font-black uppercase tracking-widest text-rose-400">Case of the Day</span>
+              <GraduationCap className="w-4 h-4 text-sky-600" />
+              <span className="text-[10px] font-black uppercase tracking-widest text-sky-600">Clinical Case Analysis</span>
             </div>
             <div className="flex gap-1">
-              <button onClick={() => setCaseIdx(i => (i - 1 + CLINICAL_CASES.length) % CLINICAL_CASES.length)} className="p-1 hover:bg-white/10 rounded-lg transition"><ChevronLeft className="w-4 h-4" /></button>
-              <button onClick={() => setCaseIdx(i => (i + 1) % CLINICAL_CASES.length)} className="p-1 hover:bg-white/10 rounded-lg transition"><ChevronRight className="w-4 h-4" /></button>
+              <button onClick={() => setCaseIdx(i => (i - 1 + CLINICAL_CASES.length) % CLINICAL_CASES.length)} className="p-1 hover:bg-black/5 dark:bg-white/5 rounded-lg transition text-text-secondary hover:text-slate-600"><ChevronLeft className="w-4 h-4" /></button>
+              <button onClick={() => setCaseIdx(i => (i + 1) % CLINICAL_CASES.length)} className="p-1 hover:bg-black/5 dark:bg-white/5 rounded-lg transition text-text-secondary hover:text-slate-600"><ChevronRight className="w-4 h-4" /></button>
             </div>
           </div>
           <div className="space-y-4">
-            <p className="text-sm font-bold leading-relaxed">{CLINICAL_CASES[caseIdx].scenario}</p>
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-4">
-              <p className="text-xs font-black text-rose-300 uppercase mb-2">Question:</p>
-              <p className="text-xs text-slate-200">{CLINICAL_CASES[caseIdx].question}</p>
+            <p className="text-sm font-bold leading-relaxed text-text-primary">{CLINICAL_CASES[caseIdx].scenario}</p>
+            <div className="bg-bg-secondary border border-slate-100 rounded-2xl p-4">
+              <p className="text-xs font-black text-sky-700 uppercase mb-2">Question:</p>
+              <p className="text-xs text-slate-600 font-medium">{CLINICAL_CASES[caseIdx].question}</p>
               <details className="mt-4 group">
-                <summary className="text-[10px] font-black uppercase tracking-widest text-rose-400 cursor-pointer hover:text-rose-300 transition list-none flex items-center gap-1">
+                <summary className="text-[10px] font-black uppercase tracking-widest text-sky-600 cursor-pointer hover:text-sky-700 transition list-none flex items-center gap-1">
                   View Teaching Answer <ChevronRight className="w-3 h-3 group-open:rotate-90 transition" />
                 </summary>
-                <div className="mt-3 text-xs text-slate-300 leading-relaxed border-t border-white/10 pt-3">
+                <div className="mt-3 text-xs text-slate-600 leading-relaxed border-t border-[var(--border-color)] pt-3 font-medium">
                   {CLINICAL_CASES[caseIdx].teachingAnswer}
-                  <p className="mt-2 text-[10px] text-rose-300 italic">Ref: {CLINICAL_CASES[caseIdx].reference}</p>
+                  <p className="mt-2 text-[10px] text-sky-600 italic font-bold">Ref: {CLINICAL_CASES[caseIdx].reference}</p>
                 </div>
               </details>
             </div>
@@ -457,7 +502,7 @@ const DoseExposuresPage: React.FC = () => {
 
       {/* Clinical Pearls Carousel */}
       <div className="bg-rose-50 border border-rose-100 rounded-2xl p-4 flex items-center gap-4">
-        <div className="bg-rose-600 text-white p-2 rounded-xl shrink-0">
+        <div className="bg-rose-600 text-text-primary p-2 rounded-xl shrink-0">
           <Zap className="w-4 h-4" />
         </div>
         <div className="flex-1 overflow-hidden">
@@ -473,7 +518,7 @@ const DoseExposuresPage: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex bg-slate-100 p-1.5 rounded-3xl overflow-x-auto no-scrollbar gap-1">
+      <div className="flex bg-black/5 dark:bg-white/5 p-1.5 rounded-3xl overflow-x-auto no-scrollbar gap-1">
         {[
           { id: 'table', label: 'Procedures', icon: Search },
           { id: 'calculator', label: 'Calculator', icon: Calculator },
@@ -488,7 +533,7 @@ const DoseExposuresPage: React.FC = () => {
             key={tab.id}
             onClick={() => setActiveTab(tab.id as 'calculator' | 'pediatric' | 'occupational' | 'quiz' | 'risk')}
             className={`flex items-center gap-2 px-5 py-2.5 text-xs font-bold rounded-2xl transition-all whitespace-nowrap ${
-              activeTab === tab.id ? 'bg-white shadow-sm text-rose-700' : 'text-slate-500 hover:text-slate-700'
+              activeTab === tab.id ? 'bg-bg-primary shadow-sm text-rose-700' : 'text-text-muted hover:text-text-primary'
             }`}
           >
             <Icon className="w-3.5 h-3.5" />
@@ -506,7 +551,7 @@ const DoseExposuresPage: React.FC = () => {
           {activeTab === 'table' && (
             <div className="space-y-6">
               <RTvsDiagWidget />
-              <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+              <div className="bg-bg-primary rounded-3xl p-6 shadow-sm border border-slate-100">
                 <div className="flex flex-col gap-6">
                   <div className="flex flex-wrap gap-2">
                     {['All', 'X-ray', 'CT', 'Nuclear Medicine', 'Fluoroscopy', 'Radiation Therapy', 'Environmental'].map(cat => (
@@ -515,8 +560,8 @@ const DoseExposuresPage: React.FC = () => {
                         onClick={() => setCategoryFilter(cat)}
                         className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border transition-all ${
                           categoryFilter === cat 
-                          ? 'bg-rose-600 text-white border-rose-600' 
-                          : 'bg-white text-slate-500 border-slate-200 hover:border-rose-300'
+                          ? 'bg-rose-600 text-text-primary border-rose-600' 
+                          : 'bg-bg-primary text-text-muted border-[var(--border-color)] hover:border-rose-300'
                         }`}
                       >
                         {cat}
@@ -524,11 +569,11 @@ const DoseExposuresPage: React.FC = () => {
                     ))}
                   </div>
                   <div className="relative">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-text-secondary" />
                     <input 
                       type="text" 
                       placeholder="Search procedures..." 
-                      className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-sm focus:ring-2 focus:ring-rose-500 outline-none transition-all"
+                      className="w-full pl-11 pr-4 py-3 bg-bg-secondary border border-slate-100 rounded-2xl text-sm focus:ring-2 focus:ring-rose-500 outline-none transition-all"
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                     />
@@ -537,7 +582,7 @@ const DoseExposuresPage: React.FC = () => {
 
                 <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-50">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                    <thead className="bg-bg-secondary text-[10px] font-black text-text-secondary uppercase tracking-widest">
                       <tr>
                         <th className="px-6 py-4">Procedure</th>
                         <th className="px-6 py-4">Effective Dose</th>
@@ -549,16 +594,16 @@ const DoseExposuresPage: React.FC = () => {
                       {filteredProcedures.map(p => (
                         <tr key={p.id} className="group hover:bg-rose-50/30 transition-colors relative">
                           <td className="px-6 py-4">
-                            <div className="font-bold text-slate-800 flex items-center gap-2">
+                            <div className="font-bold text-text-primary flex items-center gap-2">
                               {p.name}
                               {(p.organDoses || p.clinicalContext) && (
                                 <div className="relative group/popover">
-                                  <Info className="w-3 h-3 text-slate-300 cursor-help" />
-                                  <div className="absolute bottom-full left-0 mb-2 w-64 p-4 bg-slate-900 text-white text-[10px] rounded-2xl shadow-2xl opacity-0 invisible group-hover/popover:opacity-100 group-hover/popover:visible transition-all z-50">
+                                  <Info className="w-3 h-3 text-text-secondary cursor-help" />
+                                  <div className="absolute bottom-full left-0 mb-2 w-64 p-4 bg-bg-secondary text-text-primary text-[10px] rounded-2xl shadow-2xl opacity-0 invisible group-hover/popover:opacity-100 group-hover/popover:visible transition-all z-50">
                                     {p.clinicalContext && <p className="mb-2 font-bold text-rose-400 uppercase tracking-widest">Context: {p.clinicalContext}</p>}
                                     {p.organDoses && (
                                       <div className="space-y-1">
-                                        <p className="font-bold border-b border-white/10 pb-1 mb-1">Organ Dose Breakdown:</p>
+                                        <p className="font-bold border-b border-[var(--border-color)] pb-1 mb-1">Organ Dose Breakdown:</p>
                                         {p.organDoses.map((od, i) => (
                                           <div key={i} className="flex justify-between">
                                             <span>{od.organ}</span>
@@ -571,15 +616,15 @@ const DoseExposuresPage: React.FC = () => {
                                 </div>
                               )}
                             </div>
-                            <div className="text-[10px] text-slate-400 font-medium">{p.category}</div>
+                            <div className="text-[10px] text-text-secondary font-medium">{p.category}</div>
                           </td>
                           <td className={`px-6 py-4 font-mono font-black ${getDoseColor(p.effectiveDose)}`}>
                             {p.effectiveDose > 0 ? `${p.effectiveDose.toFixed(2)} mSv` : 'Special Case'}
                           </td>
-                          <td className="px-6 py-4 text-[10px] text-slate-500 italic">
+                          <td className="px-6 py-4 text-[10px] text-text-muted italic">
                             {p.alternativeNoRadiation || '—'}
                           </td>
-                          <td className="px-6 py-4 text-right text-[10px] font-bold text-slate-300">
+                          <td className="px-6 py-4 text-right text-[10px] font-bold text-text-secondary">
                             {p.icrpRef || '—'}
                           </td>
                         </tr>
@@ -589,8 +634,8 @@ const DoseExposuresPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
-                <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-6">Dose Comparison: Top 15 Procedures</h3>
+              <div className="bg-bg-primary rounded-3xl p-6 shadow-sm border border-slate-100">
+                <h3 className="text-xs font-black text-text-secondary uppercase tracking-widest mb-6">Dose Comparison: Top 15 Procedures</h3>
                 <div className="h-80 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={topProcedures} layout="vertical" margin={{ left: 20, right: 30 }}>
@@ -614,29 +659,29 @@ const DoseExposuresPage: React.FC = () => {
           {activeTab === 'calculator' && (
             <div className="grid gap-6 lg:grid-cols-3">
               <div className="lg:col-span-1 space-y-6">
-                <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-6">
-                  <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Patient Profile</h3>
+                <div className="bg-bg-primary rounded-3xl p-6 shadow-sm border border-slate-100 space-y-6">
+                  <h3 className="text-xs font-black text-text-secondary uppercase tracking-widest">Patient Profile</h3>
                   <div className="space-y-4">
                     <div>
-                      <div className="flex justify-between text-[10px] font-bold text-slate-500 uppercase mb-2">
+                      <div className="flex justify-between text-[10px] font-bold text-text-muted uppercase mb-2">
                         <span>Age: {patientAge} years</span>
                       </div>
                       <input 
                         type="range" min="0" max="80" value={patientAge} 
                         onChange={(e) => setPatientAge(parseInt(e.target.value))}
-                        className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-rose-600"
+                        className="w-full h-1.5 bg-black/5 dark:bg-white/5 rounded-lg appearance-none cursor-pointer accent-rose-600"
                       />
                     </div>
                     <div className="flex gap-2">
                       <button 
                         onClick={() => setPatientSex('M')}
-                        className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${patientSex === 'M' ? 'bg-rose-600 text-white' : 'bg-slate-50 text-slate-500'}`}
+                        className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${patientSex === 'M' ? 'bg-rose-600 text-text-primary' : 'bg-bg-secondary text-text-muted'}`}
                       >
                         Male
                       </button>
                       <button 
                         onClick={() => setPatientSex('F')}
-                        className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${patientSex === 'F' ? 'bg-rose-600 text-white' : 'bg-slate-50 text-slate-500'}`}
+                        className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${patientSex === 'F' ? 'bg-rose-600 text-text-primary' : 'bg-bg-secondary text-text-muted'}`}
                       >
                         Female
                       </button>
@@ -644,19 +689,19 @@ const DoseExposuresPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
-                  <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Select Procedures</h3>
+                <div className="bg-bg-primary rounded-3xl p-6 shadow-sm border border-slate-100">
+                  <h3 className="text-xs font-black text-text-secondary uppercase tracking-widest mb-4">Select Procedures</h3>
                   <div className="space-y-2 max-h-64 overflow-y-auto no-scrollbar pr-2">
                     {PROCEDURES.map(p => (
                       <button 
                         key={p.id}
                         onClick={() => setSelectedProcedures(prev => prev.includes(p.id) ? prev.filter(id => id !== p.id) : [...prev, p.id])}
                         className={`w-full flex items-center justify-between p-3 rounded-xl border transition-all text-left ${
-                          selectedProcedures.includes(p.id) ? 'bg-rose-50 border-rose-200' : 'bg-white border-slate-100'
+                          selectedProcedures.includes(p.id) ? 'bg-rose-50 border-rose-200' : 'bg-bg-primary border-slate-100'
                         }`}
                       >
-                        <span className="text-[10px] font-bold text-slate-700">{p.name}</span>
-                        <span className="text-[10px] font-mono font-bold text-slate-400">{p.effectiveDose} mSv</span>
+                        <span className="text-[10px] font-bold text-text-primary">{p.name}</span>
+                        <span className="text-[10px] font-mono font-bold text-text-secondary">{p.effectiveDose} mSv</span>
                       </button>
                     ))}
                   </div>
@@ -664,7 +709,7 @@ const DoseExposuresPage: React.FC = () => {
               </div>
 
               <div className="lg:col-span-2 space-y-6">
-                <div className="bg-rose-600 rounded-3xl p-8 text-white shadow-xl relative overflow-hidden">
+                <div className="bg-rose-600 rounded-3xl p-8 text-text-primary shadow-xl relative overflow-hidden">
                   <div className="relative z-10">
                     <p className="text-[10px] font-black uppercase tracking-widest opacity-70 mb-2">Total Effective Dose</p>
                     <div className="flex items-baseline gap-2">
@@ -680,7 +725,7 @@ const DoseExposuresPage: React.FC = () => {
                       <div className="w-full h-2 bg-white/20 rounded-full overflow-hidden">
                         <div
                           style={{ width: `${Math.min((cumulativeDose / 3) * 100, 100)}%` }}
-                          className="h-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.5)]"
+                          className="h-full bg-bg-primary shadow-[0_0_10px_rgba(255,255,255,0.5)]"
                         />
                       </div>
                     </div>
@@ -688,20 +733,20 @@ const DoseExposuresPage: React.FC = () => {
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-4">
-                  <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">LNT Model Risk (ICRP 103)</p>
+                  <div className="bg-bg-primary rounded-3xl p-6 border border-slate-100 shadow-sm">
+                    <p className="text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">LNT Model Risk (ICRP 103)</p>
                     <p className="text-2xl font-black text-rose-600">{lntRisk.riskIncrease}</p>
-                    <p className="text-[10px] text-slate-500 mt-1">Nominal cancer detriment (5.5% per Sv)</p>
+                    <p className="text-[10px] text-text-muted mt-1">Nominal cancer detriment (5.5% per Sv)</p>
                   </div>
-                  <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">BEIR VII Adjusted</p>
+                  <div className="bg-bg-primary rounded-3xl p-6 border border-slate-100 shadow-sm">
+                    <p className="text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">BEIR VII Adjusted</p>
                     <p className="text-2xl font-black text-indigo-600">{beirRisk.riskIncrease}</p>
-                    <p className="text-[10px] text-slate-500 mt-1">Age/Sex adjusted (Low-LET only)</p>
+                    <p className="text-[10px] text-text-muted mt-1">Age/Sex adjusted (Low-LET only)</p>
                   </div>
                 </div>
 
-                <div className="bg-slate-900 rounded-3xl p-6 text-white">
-                  <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Risk in Context</h3>
+                <div className="bg-bg-secondary rounded-3xl p-6 text-text-primary">
+                  <h3 className="text-xs font-black text-text-secondary uppercase tracking-widest mb-4">Risk in Context</h3>
                   <div className="space-y-4">
                     {[
                       { label: 'Lifetime Baseline Cancer Risk', val: '42%', color: 'bg-slate-700' },
@@ -709,8 +754,8 @@ const DoseExposuresPage: React.FC = () => {
                       { label: 'Driving 1000 Miles (Fatal)', val: '1 in 10,000', color: 'bg-slate-700' },
                       { label: 'Smoking 1 Cigarette (Risk)', val: '1 in 1,000,000', color: 'bg-slate-700' },
                     ].map((item, i) => (
-                      <div key={i} className="flex items-center justify-between p-3 rounded-2xl bg-white/5 border border-white/10">
-                        <span className="text-xs font-medium text-slate-300">{item.label}</span>
+                      <div key={i} className="flex items-center justify-between p-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)]">
+                        <span className="text-xs font-medium text-text-secondary">{item.label}</span>
                         <span className={`px-3 py-1 rounded-lg text-[10px] font-black ${item.color}`}>{item.val}</span>
                       </div>
                     ))}
@@ -732,16 +777,16 @@ const DoseExposuresPage: React.FC = () => {
                   Children are <strong>2-3x more radiosensitive</strong> than adults due to higher cell proliferation rates and a longer life expectancy to manifest stochastic effects. ACR guidance (Image Gently) emphasizes weight-based dose reduction and the use of non-ionizing alternatives (MRI/US) where possible.
                 </p>
               </div>
-              <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-sm">
-                <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest mb-6">Pediatric Dose Scaling Example</h3>
+              <div className="bg-bg-primary rounded-3xl p-6 border border-slate-100 shadow-sm">
+                <h3 className="text-xs font-black text-text-secondary uppercase tracking-widest mb-6">Pediatric Dose Scaling Example</h3>
                 <div className="grid gap-4 md:grid-cols-3">
                   {PROCEDURES.filter(p => p.category === 'CT').slice(0, 6).map(p => (
-                    <div key={p.id} className="p-4 rounded-2xl border border-slate-50 bg-slate-50/50">
-                      <p className="text-[10px] font-bold text-slate-800 mb-2">{p.name}</p>
+                    <div key={p.id} className="p-4 rounded-2xl border border-slate-50 bg-bg-secondary/50">
+                      <p className="text-[10px] font-bold text-text-primary mb-2">{p.name}</p>
                       <div className="flex justify-between items-end">
                         <div>
-                          <p className="text-[8px] text-slate-400 uppercase">Adult</p>
-                          <p className="text-sm font-bold text-slate-400">{p.effectiveDose} mSv</p>
+                          <p className="text-[8px] text-text-secondary uppercase">Adult</p>
+                          <p className="text-sm font-bold text-text-secondary">{p.effectiveDose} mSv</p>
                         </div>
                         <ArrowRight className="w-4 h-4 text-rose-300 mb-1" />
                         <div className="text-right">
@@ -760,15 +805,15 @@ const DoseExposuresPage: React.FC = () => {
           {activeTab === 'occupational' && (
             <div className="space-y-6">
               <div className="grid gap-6 md:grid-cols-3">
-                <div className="md:col-span-1 bg-white rounded-3xl p-6 border border-slate-100 shadow-sm space-y-6">
-                  <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Staff Profile</h3>
+                <div className="md:col-span-1 bg-bg-primary rounded-3xl p-6 border border-slate-100 shadow-sm space-y-6">
+                  <h3 className="text-xs font-black text-text-secondary uppercase tracking-widest">Staff Profile</h3>
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-[10px] font-bold text-slate-500 uppercase mb-2">Role</label>
+                      <label className="block text-[10px] font-bold text-text-muted uppercase mb-2">Role</label>
                       <select 
                         value={occRole} 
                         onChange={(e) => setOccRole(e.target.value)}
-                        className="w-full px-4 py-2 bg-slate-50 border border-slate-100 rounded-xl text-sm outline-none"
+                        className="w-full px-4 py-2 bg-bg-secondary border border-slate-100 rounded-xl text-sm outline-none"
                       >
                         {['Radiation Oncologist', 'RT Therapist', 'Physicist', 'Nurse', 'Public', 'Pregnant Worker'].map(r => (
                           <option key={r} value={r}>{r}</option>
@@ -776,17 +821,17 @@ const DoseExposuresPage: React.FC = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-slate-500 uppercase mb-2">Annual Dose (mSv)</label>
+                      <label className="block text-[10px] font-bold text-text-muted uppercase mb-2">Annual Dose (mSv)</label>
                       <NumberInput 
                          value={occDose} 
                         onChange={(e) => setOccDose(parseFloat(e.target.value))}
-                        className="w-full px-4 py-2 bg-slate-50 border border-slate-100 rounded-xl text-sm outline-none"
+                        className="w-full px-4 py-2 bg-bg-secondary border border-slate-100 rounded-xl text-sm outline-none"
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="md:col-span-2 bg-white rounded-3xl p-8 border border-slate-100 shadow-sm flex flex-col md:flex-row items-center gap-8">
+                <div className="md:col-span-2 bg-bg-primary rounded-3xl p-8 border border-slate-100 shadow-sm flex flex-col md:flex-row items-center gap-8">
                   <div className="w-48 h-48 relative">
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
@@ -807,20 +852,20 @@ const DoseExposuresPage: React.FC = () => {
                       </PieChart>
                     </ResponsiveContainer>
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
-                      <span className="text-2xl font-black text-slate-800">{((occDose / (occRole === 'Public' || occRole === 'Pregnant Worker' ? 1 : 20)) * 100).toFixed(0)}%</span>
-                      <span className="text-[8px] font-bold text-slate-400 uppercase">of limit</span>
+                      <span className="text-2xl font-black text-text-primary">{((occDose / (occRole === 'Public' || occRole === 'Pregnant Worker' ? 1 : 20)) * 100).toFixed(0)}%</span>
+                      <span className="text-[8px] font-bold text-text-secondary uppercase">of limit</span>
                     </div>
                   </div>
                   <div className="flex-1 space-y-4">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-black text-slate-800">Dose Status</h3>
+                      <h3 className="text-lg font-black text-text-primary">Dose Status</h3>
                       <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${
                         occDose <= (occRole === 'Public' || occRole === 'Pregnant Worker' ? 1 : 20) ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
                       }`}>
                         {occDose <= (occRole === 'Public' || occRole === 'Pregnant Worker' ? 1 : 20) ? 'Safe' : 'Exceeded'}
                       </span>
                     </div>
-                    <p className="text-[10px] text-slate-500 italic leading-relaxed pt-2 border-t border-slate-50">
+                    <p className="text-[10px] text-text-muted italic leading-relaxed pt-2 border-t border-slate-50">
                       <strong>ICRP 103 Table B.12:</strong> Occupational limit is 20 mSv/yr averaged over 5 years, with no single year exceeding 50 mSv. Public and fetal limits are 1 mSv/year.
                     </p>
                   </div>
@@ -833,18 +878,18 @@ const DoseExposuresPage: React.FC = () => {
           {activeTab === 'quiz' && (
             <div className="max-w-3xl mx-auto space-y-6">
               {!quizFinished ? (
-                <div className="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm space-y-8">
+                <div className="bg-bg-primary rounded-3xl p-8 border border-slate-100 shadow-sm space-y-8">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="bg-indigo-600 text-white p-2 rounded-xl">
+                      <div className="bg-indigo-600 text-text-primary p-2 rounded-xl">
                         <BookOpen className="w-4 h-4" />
                       </div>
-                      <h3 className="text-sm font-black text-slate-800 uppercase tracking-widest">Resident Assessment</h3>
+                      <h3 className="text-sm font-black text-text-primary uppercase tracking-widest">Resident Assessment</h3>
                     </div>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase">Question {currentQuestionIdx + 1} of {QUIZ_QUESTIONS.length}</span>
+                    <span className="text-[10px] font-bold text-text-secondary uppercase">Question {currentQuestionIdx + 1} of {QUIZ_QUESTIONS.length}</span>
                   </div>
 
-                  <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
                     <div 
                       className="h-full bg-indigo-600 transition-all duration-500"
                       style={{ width: `${((currentQuestionIdx + 1) / QUIZ_QUESTIONS.length) * 100}%` }}
@@ -852,7 +897,7 @@ const DoseExposuresPage: React.FC = () => {
                   </div>
 
                   <div className="space-y-6">
-                    <h4 className="text-lg font-bold text-slate-900 leading-tight">{QUIZ_QUESTIONS[currentQuestionIdx].question}</h4>
+                    <h4 className="text-lg font-bold text-text-primary leading-tight">{QUIZ_QUESTIONS[currentQuestionIdx].question}</h4>
                     <div className="grid gap-3">
                       {QUIZ_QUESTIONS[currentQuestionIdx].options.map((opt, i) => (
                         <button
@@ -868,7 +913,7 @@ const DoseExposuresPage: React.FC = () => {
                           className={`w-full p-4 rounded-2xl border text-left text-sm font-medium transition-all flex items-center justify-between ${
                             selectedOption === i 
                               ? (i === QUIZ_QUESTIONS[currentQuestionIdx].correctIndex ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800')
-                              : (showExplanation && i === QUIZ_QUESTIONS[currentQuestionIdx].correctIndex ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-white border-slate-100 hover:border-indigo-200')
+                              : (showExplanation && i === QUIZ_QUESTIONS[currentQuestionIdx].correctIndex ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-bg-primary border-slate-100 hover:border-indigo-200')
                           }`}
                         >
                           {opt}
@@ -882,10 +927,10 @@ const DoseExposuresPage: React.FC = () => {
                   <>
                     {showExplanation && (
                       <div
-                        className="p-6 bg-slate-50 rounded-2xl border border-slate-100 space-y-3"
+                        className="p-6 bg-bg-secondary rounded-2xl border border-slate-100 space-y-3"
                       >
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Teaching Point</p>
-                        <p className="text-xs text-slate-700 leading-relaxed">{QUIZ_QUESTIONS[currentQuestionIdx].explanation}</p>
+                        <p className="text-[10px] font-black text-text-secondary uppercase tracking-widest">Teaching Point</p>
+                        <p className="text-xs text-text-primary leading-relaxed">{QUIZ_QUESTIONS[currentQuestionIdx].explanation}</p>
                         <p className="text-[10px] text-indigo-600 font-bold italic">Ref: {QUIZ_QUESTIONS[currentQuestionIdx].reference}</p>
                         <button 
                           onClick={() => {
@@ -897,7 +942,7 @@ const DoseExposuresPage: React.FC = () => {
                               setQuizFinished(true);
                             }
                           }}
-                          className="w-full mt-4 py-3 bg-slate-900 text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-slate-800 transition-colors"
+                          className="w-full mt-4 py-3 bg-bg-secondary text-text-primary rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-black/10 dark:bg-white/10 transition-colors"
                         >
                           {currentQuestionIdx < QUIZ_QUESTIONS.length - 1 ? 'Next Question' : 'Finish Quiz'}
                         </button>
@@ -906,13 +951,13 @@ const DoseExposuresPage: React.FC = () => {
                   </>
                 </div>
               ) : (
-                <div className="bg-white rounded-3xl p-12 border border-slate-100 shadow-sm text-center space-y-6">
+                <div className="bg-bg-primary rounded-3xl p-12 border border-slate-100 shadow-sm text-center space-y-6">
                   <div className="w-24 h-24 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-6">
                     <CheckCircle2 className="w-12 h-12" />
                   </div>
-                  <h3 className="text-2xl font-black text-slate-900">Quiz Completed!</h3>
+                  <h3 className="text-2xl font-black text-text-primary">Quiz Completed!</h3>
                   <div className="space-y-2">
-                    <p className="text-slate-500 text-sm">Your Score:</p>
+                    <p className="text-text-muted text-sm">Your Score:</p>
                     <p className="text-5xl font-black text-indigo-600">{quizScore} / {QUIZ_QUESTIONS.length}</p>
                   </div>
                   <button 
@@ -923,7 +968,7 @@ const DoseExposuresPage: React.FC = () => {
                       setSelectedOption(null);
                       setQuizFinished(false);
                     }}
-                    className="px-8 py-3 bg-slate-900 text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-slate-800 transition-colors"
+                    className="px-8 py-3 bg-bg-secondary text-text-primary rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-black/10 dark:bg-white/10 transition-colors"
                   >
                     Restart Quiz
                   </button>
@@ -935,10 +980,10 @@ const DoseExposuresPage: React.FC = () => {
           {/* ── RISK FACTS TAB ── */}
           {activeTab === 'risk' && (
             <div className="grid gap-6 md:grid-cols-2">
-              <div className="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm space-y-6">
+              <div className="bg-bg-primary rounded-3xl p-8 border border-slate-100 shadow-sm space-y-6">
                 <div className="flex items-center gap-3 mb-4">
                   <Info className="w-5 h-5 text-rose-600" />
-                  <h3 className="text-lg font-black text-slate-900">Radiation Protection Principles</h3>
+                  <h3 className="text-lg font-black text-text-primary">Radiation Protection Principles</h3>
                 </div>
                 <div className="space-y-4">
                   {[
@@ -947,15 +992,15 @@ const DoseExposuresPage: React.FC = () => {
                     { title: 'Stochastic Effects', desc: 'Random effects (cancer, genetic) where probability increases with dose, but severity is independent.' },
                     { title: 'Deterministic Effects', desc: 'Threshold effects (cataracts, skin erythema) where severity increases with dose above a threshold.' },
                   ].map((item, i) => (
-                    <div key={i} className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                      <p className="text-xs font-bold text-slate-800 mb-1">{item.title}</p>
-                      <p className="text-[10px] text-slate-500 leading-relaxed">{item.desc}</p>
+                    <div key={i} className="p-4 rounded-2xl bg-bg-secondary border border-slate-100">
+                      <p className="text-xs font-bold text-text-primary mb-1">{item.title}</p>
+                      <p className="text-[10px] text-text-muted leading-relaxed">{item.desc}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="bg-slate-900 rounded-3xl p-8 text-white space-y-6">
+              <div className="bg-bg-secondary rounded-3xl p-8 text-text-primary space-y-6">
                 <h3 className="text-lg font-black flex items-center gap-3">
                   <Activity className="w-5 h-5 text-rose-400" />
                   Global Standards
@@ -971,7 +1016,7 @@ const DoseExposuresPage: React.FC = () => {
                         'UNSCEAR 2020/2021: Medical Exposure Evaluation',
                         'ACOG Practice Bulletin #723: Guidelines for Imaging During Pregnancy'
                       ].map((ref, i) => (
-                        <li key={i} className="flex items-start gap-3 text-xs text-slate-400">
+                        <li key={i} className="flex items-start gap-3 text-xs text-text-secondary">
                           <div className="w-1.5 h-1.5 rounded-full bg-rose-500 mt-1.5 shrink-0" />
                           {ref}
                         </li>

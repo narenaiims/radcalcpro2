@@ -298,10 +298,10 @@ const QUIZ: QuizQuestion[] = [
 ];
 
 const CAT_STYLE: Record<string, { border: string; text: string; bg: string; dot: string }> = {
-  Therapeutic: { border: 'border-blue-800/40', text: 'text-blue-400', bg: 'bg-blue-950/30', dot: 'bg-blue-500' },
-  Diagnostic:  { border: 'border-amber-800/40', text: 'text-amber-400', bg: 'bg-amber-950/30', dot: 'bg-amber-500' },
-  Brachy:      { border: 'border-emerald-800/40', text: 'text-emerald-400', bg: 'bg-emerald-950/30', dot: 'bg-emerald-500' },
-  Physics:     { border: 'border-purple-800/40', text: 'text-purple-400', bg: 'bg-purple-950/30', dot: 'bg-purple-500' },
+  Therapeutic: { border: 'border-blue-800/40', text: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-950/30', dot: 'bg-blue-500' },
+  Diagnostic:  { border: 'border-amber-800/40', text: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-950/30', dot: 'bg-amber-500' },
+  Brachy:      { border: 'border-emerald-800/40', text: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-950/30', dot: 'bg-emerald-500' },
+  Physics:     { border: 'border-purple-800/40', text: 'text-purple-600 dark:text-purple-400', bg: 'bg-purple-950/30', dot: 'bg-purple-500' },
   Biology:     { border: 'border-rose-800/40', text: 'text-rose-400', bg: 'bg-rose-950/30', dot: 'bg-rose-500' }
 };
 
@@ -407,23 +407,23 @@ const RadiationHistoryPage: React.FC = () => {
 
       
       {/* ── STICKY HEADER ── */}
-      <div className="sticky top-0 z-20 bg-gray-950/95 backdrop-blur border-b border-gray-800 px-3 py-2">
+      <div className="sticky top-0 z-20 bg-gray-950/95 backdrop-blur border-b border-[var(--border-color)] px-3 py-2">
         <div className="flex items-center gap-2 mb-2">
           <div className="w-7 h-7 rounded-lg bg-blue-900/60 flex items-center justify-center flex-shrink-0">
-            <svg className="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
           </div>
           <div>
-            <h1 className="text-[15px] font-black text-white leading-tight">History of Radiation Oncology</h1>
-            <p className="text-xs text-gray-500 uppercase tracking-widest">1895→2024 · {EVENTS.length} milestones · {QUIZ.length} MCQs · Guideline-referenced</p>
+            <h1 className="text-[15px] font-black text-text-primary leading-tight">History of Radiation Oncology</h1>
+            <p className="text-xs text-text-muted uppercase tracking-widest">1895→2024 · {EVENTS.length} milestones · {QUIZ.length} MCQs · Guideline-referenced</p>
           </div>
         </div>
         <div className="flex gap-1">
           {(['timeline','eras','quiz'] as const).map(t => (
             <button key={t} onClick={() => setTab(t)}
               className={`flex-1 py-1.5 text-xs font-black uppercase tracking-wider rounded transition-all ${
-                tab === t ? 'bg-blue-700 text-white' : 'bg-gray-800 text-gray-500 hover:text-gray-300'}`}>
+                tab === t ? 'bg-blue-700 text-text-primary' : 'bg-black/10 dark:bg-white/10 text-text-muted hover:text-text-secondary'}`}>
               {t === 'timeline' ? 'Timeline' : t === 'eras' ? 'Eras' : `Quiz·${QUIZ.length}`}
             </button>
           ))}
@@ -436,11 +436,11 @@ const RadiationHistoryPage: React.FC = () => {
         {tab === 'timeline' && (
           <>
             <div className="relative">
-              <svg className="w-3 h-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-3 h-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
               </svg>
               <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search year, discoverer, modality…"
-                className="w-full pl-7 pr-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white placeholder-gray-600 outline-none focus:border-blue-700"/>
+                className="w-full pl-7 pr-3 py-2 bg-black/10 dark:bg-white/10 border border-[var(--border-color)] rounded-lg text-sm text-text-primary placeholder-gray-600 outline-none focus:border-blue-700"/>
             </div>
 
             {/* Category filter */}
@@ -448,7 +448,7 @@ const RadiationHistoryPage: React.FC = () => {
               {['All','Therapeutic','Physics','Biology','Brachy','Diagnostic'].map(c => (
                 <button key={c} onClick={() => setCatFilter(c)}
                   className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border transition-all ${
-                    catFilter === c ? 'bg-blue-700 border-blue-600 text-white' : 'bg-gray-800 border-gray-700 text-gray-500'}`}>
+                    catFilter === c ? 'bg-blue-700 border-blue-600 text-text-primary' : 'bg-black/10 dark:bg-white/10 border-[var(--border-color)] text-text-muted'}`}>
                   {c}
                 </button>
               ))}
@@ -469,7 +469,7 @@ const RadiationHistoryPage: React.FC = () => {
 
             {/* Timeline list */}
             <div className="relative pl-4">
-              <div className="absolute left-1.5 top-0 bottom-0 w-px bg-gray-800"></div>
+              <div className="absolute left-1.5 top-0 bottom-0 w-px bg-black/10 dark:bg-white/10"></div>
               {filtered.length === 0 && <p className="text-center text-gray-600 text-sm py-8">No results</p>}
               {filtered.map((ev, idx) => {
                 const st = CAT_STYLE[ev.category];
@@ -478,16 +478,16 @@ const RadiationHistoryPage: React.FC = () => {
                   <div key={idx} className="relative mb-2">
                     <div className={`absolute -left-[10px] top-3.5 w-2 h-2 rounded-full ${st.dot} border border-gray-950`}></div>
                     <button onClick={() => setExpandedIdx(open ? null : idx)}
-                      className={`w-full text-left bg-gray-800/60 border ${open ? st.border : 'border-gray-700/40'} rounded-xl overflow-hidden transition-all`}>
+                      className={`w-full text-left bg-black/5 dark:bg-white/10 border ${open ? st.border : 'border-[var(--border-color)]'} rounded-xl overflow-hidden transition-all`}>
                       <div className="flex items-start gap-2 p-2.5">
-                        <span className="text-xs font-black text-gray-500 w-9 flex-shrink-0 pt-0.5">{ev.year}</span>
+                        <span className="text-xs font-black text-text-muted w-9 flex-shrink-0 pt-0.5">{ev.year}</span>
                         <div className="flex-grow min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
                             <span className={`text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded ${st.bg} ${st.text}`}>{ev.category}</span>
                             {ev.nobelPrize && <span className="text-xs">🏆</span>}
                           </div>
-                          <h3 className="text-sm font-bold text-white leading-snug">{ev.title}</h3>
-                          <p className="text-xs text-gray-500">{ev.discoverer}</p>
+                          <h3 className="text-sm font-bold text-text-primary leading-snug">{ev.title}</h3>
+                          <p className="text-xs text-text-muted">{ev.discoverer}</p>
                         </div>
                         <svg className={`w-3 h-3 text-gray-600 flex-shrink-0 mt-1 transition-transform ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7"/>
@@ -495,10 +495,10 @@ const RadiationHistoryPage: React.FC = () => {
                       </div>
 
                       {open && (
-                        <div className="border-t border-gray-700/40 px-2.5 pb-3 pt-2 space-y-2">
+                        <div className="border-t border-[var(--border-color)] px-2.5 pb-3 pt-2 space-y-2">
                           <div>
                             <p className="text-[10px] font-black text-gray-600 uppercase tracking-widest mb-0.5">Description</p>
-                            <p className="text-sm text-gray-300 leading-relaxed">{ev.description}</p>
+                            <p className="text-sm text-text-secondary leading-relaxed">{ev.description}</p>
                           </div>
                           <div className={`${CAT_STYLE.Therapeutic.bg} border border-blue-900/30 rounded-lg p-2`}>
                             <p className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-0.5">⚡ Clinical Impact</p>
@@ -515,7 +515,7 @@ const RadiationHistoryPage: React.FC = () => {
                             </div>
                           )}
                           {ev.keyRef && (
-                            <p className="text-xs text-gray-600 italic leading-relaxed border-t border-gray-700/30 pt-2">{ev.keyRef}</p>
+                            <p className="text-xs text-gray-600 italic leading-relaxed border-t border-[var(--border-color)] pt-2">{ev.keyRef}</p>
                           )}
                         </div>
                       )}
@@ -530,8 +530,8 @@ const RadiationHistoryPage: React.FC = () => {
         {/* ══════ ERAS ══════ */}
         {tab === 'eras' && (
           <div className="space-y-2">
-            <div className="bg-gray-800/60 border border-gray-700/40 rounded-xl p-3">
-              <p className="text-[10px] font-black text-gray-500 uppercase tracking-widest mb-2">Era-Based Capability Index (%)</p>
+            <div className="bg-black/5 dark:bg-white/10 border border-[var(--border-color)] rounded-xl p-3">
+              <p className="text-[10px] font-black text-text-muted uppercase tracking-widest mb-2">Era-Based Capability Index (%)</p>
               <div className="h-44">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={ERA_CAPABILITIES} margin={{ top:4, right:8, left:-25, bottom:0 }}>
@@ -583,21 +583,21 @@ const RadiationHistoryPage: React.FC = () => {
             ].map((era, i) => (
               <div key={i} className={`border ${era.col} rounded-xl overflow-hidden`}>
                 <button onClick={() => setExpandedEras(p => p.includes(era.era) ? p.filter(x=>x!==era.era) : [...p, era.era])}
-                  className="w-full flex items-center justify-between p-3 hover:bg-white/5 transition-all">
+                  className="w-full flex items-center justify-between p-3 hover:bg-black/5 dark:bg-white/5 transition-all">
                   <div>
                     <p className="text-[10px] text-gray-600 uppercase tracking-widest">{era.era}</p>
-                    <h4 className="text-sm font-bold text-white">{era.title}</h4>
+                    <h4 className="text-sm font-bold text-text-primary">{era.title}</h4>
                   </div>
                   <svg className={`w-3 h-3 text-gray-600 transition-transform ${expandedEras.includes(era.era) ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7"/>
                   </svg>
                 </button>
                 {expandedEras.includes(era.era) && (
-                  <div className="border-t border-gray-700/20 p-3 space-y-2">
+                  <div className="border-t border-[var(--border-color)] p-3 space-y-2">
                     {[['⚛️ Physics', era.physics],['🔬 Biology/Dosimetry', era.biology],['🛠️ Technology', era.tech],['📋 Key Trials/Guidelines', era.trials],['⚠️ Limitations', era.limits]].map(([label, val]) => (
                       <div key={label as string}>
                         <p className="text-[10px] font-black text-gray-600 uppercase tracking-widest">{label}</p>
-                        <p className="text-xs text-gray-300 leading-relaxed">{val}</p>
+                        <p className="text-xs text-text-secondary leading-relaxed">{val}</p>
                       </div>
                     ))}
                   </div>
@@ -616,11 +616,11 @@ const RadiationHistoryPage: React.FC = () => {
                   <button key={d} onClick={() => { setDiffFilter(d); resetQuiz(); }}
                     className={`flex-1 py-1.5 text-xs font-black uppercase tracking-wider rounded-lg border transition-all ${
                       diffFilter === d
-                        ? d==='Advanced' ? 'bg-red-900 border-red-700 text-white'
-                          : d==='Intermediate' ? 'bg-yellow-900 border-yellow-700 text-white'
-                          : d==='Basic' ? 'bg-green-900 border-green-700 text-white'
-                          : 'bg-blue-900 border-blue-700 text-white'
-                        : 'bg-gray-800 border-gray-700 text-gray-500'}`}>
+                        ? d==='Advanced' ? 'bg-red-900 border-red-700 text-text-primary'
+                          : d==='Intermediate' ? 'bg-yellow-900 border-yellow-700 text-text-primary'
+                          : d==='Basic' ? 'bg-green-900 border-green-700 text-text-primary'
+                          : 'bg-blue-900 border-blue-700 text-text-primary'
+                        : 'bg-black/10 dark:bg-white/10 border-[var(--border-color)] text-text-muted'}`}>
                     {d}
                   </button>
                 ))}
@@ -628,7 +628,7 @@ const RadiationHistoryPage: React.FC = () => {
             )}
 
             {!finished ? (
-              <div className="bg-gray-800/70 border border-gray-700/40 rounded-xl p-3">
+              <div className="bg-black/5 dark:bg-white/10 border border-[var(--border-color)] rounded-xl p-3">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-1.5">
                     <span className={`text-[10px] font-black px-2 py-0.5 rounded uppercase ${
@@ -642,7 +642,7 @@ const RadiationHistoryPage: React.FC = () => {
                 <div className="w-full h-0.5 bg-gray-700 rounded-full mb-3">
                   <div className="h-0.5 bg-blue-600 rounded-full" style={{ width: `${(qIdx/filteredQuiz.length)*100}%` }}></div>
                 </div>
-                <h3 className="text-sm font-bold text-white leading-snug mb-3">{currentQ.question}</h3>
+                <h3 className="text-sm font-bold text-text-primary leading-snug mb-3">{currentQ.question}</h3>
                 <div className="space-y-1.5">
                   {currentQ.options.map((opt, i) => (
                     <button key={i} disabled={showFB} onClick={() => handleAnswer(i)}
@@ -650,7 +650,7 @@ const RadiationHistoryPage: React.FC = () => {
                         showFB
                           ? i===currentQ.correctIndex ? 'bg-green-900/40 border-green-700 text-green-300'
                             : i===selected ? 'bg-red-900/40 border-red-700 text-red-300'
-                            : 'bg-gray-700/30 border-gray-700 text-gray-600'
+                            : 'bg-gray-700/30 border-[var(--border-color)] text-gray-600'
                           : 'bg-gray-700/40 border-gray-600/60 text-gray-200 hover:border-blue-700 hover:bg-gray-700 active:scale-[0.99]'}`}>
                       <span className="font-black text-gray-600 mr-2">{String.fromCharCode(65+i)}.</span>{opt}
                     </button>
@@ -658,29 +658,29 @@ const RadiationHistoryPage: React.FC = () => {
                 </div>
                 {showFB && (
                   <div className="mt-3 space-y-2">
-                    <div className="bg-gray-900 border border-gray-700 rounded-lg p-2.5">
+                    <div className="bg-bg-secondary border border-[var(--border-color)] rounded-lg p-2.5">
                       <p className="text-[10px] font-black text-gray-600 uppercase tracking-widest mb-1">
                         {selected===currentQ.correctIndex ? '✅ Correct' : '❌ Incorrect'} — Expert Explanation
                       </p>
-                      <p className="text-xs text-gray-300 leading-relaxed">{currentQ.explanation}</p>
+                      <p className="text-xs text-text-secondary leading-relaxed">{currentQ.explanation}</p>
                     </div>
-                    <button onClick={nextQ} className="w-full py-2.5 bg-blue-700 hover:bg-blue-600 text-white text-sm font-bold rounded-lg transition-all">
+                    <button onClick={nextQ} className="w-full py-2.5 bg-blue-700 hover:bg-blue-600 text-text-primary text-sm font-bold rounded-lg transition-all">
                       {qIdx===filteredQuiz.length-1 ? 'Finish Quiz →' : 'Next →'}
                     </button>
                   </div>
                 )}
               </div>
             ) : (
-              <div className="bg-gray-800/70 border border-gray-700/40 rounded-xl p-5 text-center">
+              <div className="bg-black/5 dark:bg-white/10 border border-[var(--border-color)] rounded-xl p-5 text-center">
                 <div className="text-3xl mb-2">{pct>=80?'🎓':pct>=60?'📚':'🔄'}</div>
-                <h2 className="text-base font-black text-white">{score}/{filteredQuiz.length} · {pct}%</h2>
+                <h2 className="text-base font-black text-text-primary">{score}/{filteredQuiz.length} · {pct}%</h2>
                 <div className="w-full h-2 bg-gray-700 rounded-full my-2 overflow-hidden">
                   <div className={`h-2 rounded-full ${pct>=80?'bg-green-500':pct>=60?'bg-yellow-500':'bg-red-500'}`} style={{ width:`${pct}%` }}></div>
                 </div>
-                <p className="text-xs text-gray-500 mb-4">{pct>=80?'Excellent — Senior Resident / Fellow Level':pct>=60?'Good — Junior Resident Level':'Review: ICRU/QUANTEC/GEC-ESTRO guidelines recommended'}</p>
+                <p className="text-xs text-text-muted mb-4">{pct>=80?'Excellent — Senior Resident / Fellow Level':pct>=60?'Good — Junior Resident Level':'Review: ICRU/QUANTEC/GEC-ESTRO guidelines recommended'}</p>
                 <div className="flex gap-2">
-                  <button onClick={resetQuiz} className="flex-1 py-2 bg-blue-700 text-white text-sm font-bold rounded-lg hover:bg-blue-600 transition">Retry</button>
-                  <button onClick={() => { resetQuiz(); setTab('timeline'); }} className="flex-1 py-2 bg-gray-700 text-gray-300 text-sm font-bold rounded-lg hover:bg-gray-600 transition">Timeline</button>
+                  <button onClick={resetQuiz} className="flex-1 py-2 bg-blue-700 text-text-primary text-sm font-bold rounded-lg hover:bg-blue-600 transition">Retry</button>
+                  <button onClick={() => { resetQuiz(); setTab('timeline'); }} className="flex-1 py-2 bg-gray-700 text-text-secondary text-sm font-bold rounded-lg hover:bg-gray-600 transition">Timeline</button>
                 </div>
               </div>
             )}
@@ -688,7 +688,7 @@ const RadiationHistoryPage: React.FC = () => {
         )}
 
         {/* FOOTER */}
-        <div className="pt-3 pb-2 border-t border-gray-800 text-center">
+        <div className="pt-3 pb-2 border-t border-[var(--border-color)] text-center">
           <p className="text-[10px] text-gray-700 uppercase tracking-widest font-bold">Rad-Calc Pro · RNT Medical College · Dr. Narendra Rathore</p>
           <p className="text-[10px] text-gray-700 mt-0.5">ICRU 50/62/83 · QUANTEC 2010 · GEC-ESTRO · ASTRO · NCCN</p>
         </div>

@@ -96,7 +96,7 @@ export const ROUTES = [
   { path:'/radiation-mechanism', label:'Radiation Mechanisms', group:'Education',    icon: Dna,           keywords:['mechanisms', 'direct', 'indirect'] },
   { path:'/cell-survival',     label:'Cell Survival Curves', group:'Education',     icon: Activity,      keywords:['survival', 'curves', 'lq'] },
   { path:'/proton-therapy',    label:'Proton Therapy Ref',  group:'Education',     icon: Zap,           keywords:['protons', 'bragg', 'peak'] },
-  { path:'/viva-definitions',  label:'Viva Definitions',    group:'Education',     icon: FileText,      keywords:['viva', 'definitions', 'exam'] },
+  { path:'/',  label:'Viva Definitions',    group:'Education',     icon: FileText,      keywords:['viva', 'definitions', 'exam'] },
   { path:'/radiation-history', label:'History of Oncology', group:'Education',     icon: HistoryIcon,   keywords:['history', 'discovery', 'roentgen'] },
   { path:'/about',             label:'About',               group:'Education',     icon: User,          keywords:['developer', 'contact', 'about'] },
 ];
@@ -124,42 +124,26 @@ const fuzzyMatch = (query: string, item: typeof ROUTES[0]) => {
 
 // ── ATOMS ───────────────────────────────────────────────────────────────
 const RadIcon = () => (
-  <motion.svg 
-    className="w-6 h-6" 
+  <svg 
+    className="w-5 h-5 text-sky-400" 
     viewBox="0 0 24 24" 
     fill="none" 
     stroke="currentColor" 
     strokeWidth="2"
-    animate={{ rotate: 360 }}
-    transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
   >
-    <circle cx="12" cy="12" r="2" fill="currentColor" />
-    <path d="M12 10 L8 4" strokeLinecap="round" />
-    <path d="M12 10 L16 4" strokeLinecap="round" />
-    <path d="M10 13 L4 16" strokeLinecap="round" />
-    <path d="M14 13 L20 16" strokeLinecap="round" />
-    <path d="M10 11 L4 8" strokeLinecap="round" />
-    <path d="M14 11 L20 8" strokeLinecap="round" />
-    <circle cx="12" cy="12" r="10" />
-  </motion.svg>
+    <circle cx="12" cy="12" r="3" fill="currentColor" />
+    <circle cx="12" cy="12" r="9" strokeLinecap="round" strokeDasharray="3 3" />
+    <path d="M12 3v3M12 18v3M3 12h3M18 12h3" strokeLinecap="round" />
+  </svg>
 );
 
 const MorphMenuIcon: React.FC<{ open: boolean }> = ({ open }) => (
-  <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <motion.path
-      animate={open ? { d: "M 18 6 L 6 18", stroke: "#f43f5e" } : { d: "M 4 7 L 20 7", stroke: "currentColor" }}
-      transition={{ type: "spring", stiffness: 400, damping: 30 }}
+  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path
+      d={open ? "M 18 6 L 6 18 M 6 6 L 18 18" : "M 4 7 L 20 7 M 4 12 L 20 12 M 4 17 L 20 17"}
       strokeLinecap="round"
-    />
-    <motion.path
-      animate={open ? { d: "M 6 6 L 18 18", stroke: "#f43f5e" } : { d: "M 4 12 L 20 12", stroke: "currentColor" }}
-      transition={{ type: "spring", stiffness: 400, damping: 30 }}
-      strokeLinecap="round"
-    />
-    <motion.path
-      animate={open ? { opacity: 0, x: 10 } : { opacity: 1, x: 0, d: "M 4 17 L 20 17", stroke: "currentColor" }}
-      transition={{ type: "spring", stiffness: 400, damping: 30 }}
-      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="transition-all duration-300"
     />
   </svg>
 );
@@ -175,11 +159,31 @@ const Header: React.FC = () => {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeGroup, setActiveGroup] = useState<GroupName>('Calculators');
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
 
   const isHome = location.pathname === '/';
   const currentRoute = ROUTES.find(r => r.path === location.pathname);
   const currentGroup = currentRoute?.group as GroupName || 'Calculators';
   const groupConfig = GROUPS[currentGroup];
+
+  const handleShare = async () => {
+    const shareData = {
+      title: 'Rad Onco Pro 2',
+      text: 'Check out Rad Onco Pro 2 - Clinical Suite & Calculators',
+      url: 'https://radcalcpro2.vercel.app/'
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(shareData.url);
+        alert('Link copied to clipboard!');
+      }
+    } catch (err) {
+      console.error('Error sharing:', err);
+    }
+  };
 
   // Sync active group on route change
   useEffect(() => {
@@ -187,6 +191,18 @@ const Header: React.FC = () => {
     setDrawerOpen(false);
     setSearchOpen(false);
   }, [location.pathname, currentRoute]);
+
+  // Network status listener
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   // Cmd+K Shortcut
   useEffect(() => {
@@ -222,79 +238,80 @@ const Header: React.FC = () => {
   return (
     <>
       {/* ── HEADER BAR ────────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-50 min-h-[52px] pt-[env(safe-area-inset-top)] bg-[#0a0a0a]/80 backdrop-blur-md border-b border-white/10 flex items-center justify-between px-4 text-white overflow-hidden">
-        {/* Animated Accent Line */}
-        <motion.div 
-          className="absolute top-0 left-0 h-[2px] z-10"
-          initial={false}
-          animate={{ 
-            backgroundColor: GROUPS[currentGroup].color,
-            boxShadow: `0 0 10px ${GROUPS[currentGroup].glow}`,
-            width: '100%'
-          }}
-          transition={{ duration: 0.5 }}
-        />
-
-        {/* Left Section */}
-        <div className="flex items-center gap-3 min-w-0">
-          {isHome ? (
-            <Link to="/" className="flex items-center gap-2 group">
-              <div className="text-blue-400 group-hover:scale-110 transition-transform">
-                <RadIcon />
-              </div>
-              <div className="flex flex-col leading-tight">
-                <span className="text-sm font-bold tracking-tight">RadCalcPro</span>
-                <span className="text-[9px] text-white/40 uppercase tracking-widest font-medium">RNT Medical College</span>
-              </div>
-            </Link>
-          ) : (
-            <div className="flex items-center gap-2 min-w-0">
-              <button 
-                onClick={() => navigate(-1)}
-                className="p-1.5 hover:bg-white/10 rounded-lg transition-colors"
-                aria-label="Back"
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </button>
-              <div className="flex flex-col leading-tight min-w-0">
-                <span className="text-[9px] uppercase tracking-widest font-bold" style={{ color: groupConfig.color }}>
-                  {currentGroup}
-                </span>
-                <span className="text-sm font-bold truncate max-w-[150px] sm:max-w-[300px]">
-                  {currentRoute?.label || 'Tool'}
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Right Section */}
-        <div className="flex items-center gap-2 sm:gap-4">
-          {!isHome && (
-            <motion.div
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-            >
-              <Link 
-                to="/" 
-                className="p-2.5 hover:bg-white/10 rounded-xl transition-all group relative block"
-                aria-label="Home"
-              >
-                <div className="absolute inset-0 bg-blue-500/20 blur-lg opacity-0 group-hover:opacity-100 transition-opacity rounded-full" />
-                <Home className="w-6 h-6 text-white/80 group-hover:text-white relative z-10" />
-              </Link>
-            </motion.div>
-          )}
-          <motion.button 
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
+      <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md px-4 md:px-8 py-3.5 border-b border-zinc-200 flex items-center justify-between shadow-sm">
+        {/* Left Section - Navigation & Actions */}
+        <div className="flex items-center gap-3">
+          <button 
             onClick={() => setDrawerOpen(!drawerOpen)}
-            className="p-2.5 hover:bg-white/10 rounded-xl transition-all relative z-[100] group"
+            className="p-2 bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900 rounded-md transition-colors lg:hidden"
             aria-label="Menu"
           >
-            <div className="absolute inset-0 bg-white/5 blur-md opacity-0 group-hover:opacity-100 transition-opacity rounded-full" />
-            <MorphMenuIcon open={drawerOpen} />
-          </motion.button>
+            <Menu className="w-5 h-5" />
+          </button>
+
+          {!isHome && (
+            <button 
+              onClick={() => navigate(-1)}
+              className="hidden lg:flex p-2 bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900 rounded-md transition-colors"
+              aria-label="Back"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+          )}
+
+          <h1 className="font-black text-zinc-900 tracking-tight text-lg md:text-xl truncate max-w-[200px] sm:max-w-[300px] md:max-w-none">
+            {isHome ? 'System Dashboard' : currentRoute?.label}
+          </h1>
+        </div>
+
+        {/* Right Section - Branding & Profile */}
+        <div className="flex items-center gap-3">
+          {/* Desktop Shortcuts */}
+          <div className="hidden sm:flex items-center gap-2 mr-2">
+            <button
+              onClick={() => setSearchOpen(true)}
+              className="p-2 bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900 rounded-md transition-colors"
+              title="Search"
+            >
+              <Search className="w-5 h-5" />
+            </button>
+            <button
+              onClick={() => setHistoryOpen(true)}
+              className="p-2 bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900 rounded-md transition-colors"
+              title="History"
+            >
+              <HistoryIcon className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className={`hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border ${isOnline ? 'bg-emerald-50/80 border-emerald-100' : 'bg-amber-50/80 border-amber-200'}`}>
+             <div className={`w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+             <span className={`text-xs font-bold ${isOnline ? 'text-emerald-700' : 'text-amber-700'}`}>
+                {isOnline ? 'Online' : 'Offline Mode'}
+             </span>
+          </div>
+
+          <Link 
+            to="/about" 
+            className="w-10 h-10 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center transition-colors border border-zinc-200"
+            title="About/Developer"
+          >
+            <User className="w-5 h-5 text-zinc-600" />
+          </Link>
+          <button 
+            onClick={handleShare}
+            className="w-10 h-10 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center transition-colors border border-zinc-200"
+            title="Share"
+          >
+            <Share2 className="w-5 h-5 text-zinc-600" />
+          </button>
+          <Link 
+            to="/" 
+            className="w-10 h-10 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center transition-colors border border-zinc-200"
+            title="Home"
+          >
+            <Home className="w-5 h-5 text-zinc-600" />
+          </Link>
         </div>
       </header>
 
@@ -305,40 +322,40 @@ const Header: React.FC = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[90] bg-[#0a0a0a]/95 backdrop-blur-xl p-4 sm:p-8 flex flex-col pt-[calc(1rem+env(safe-area-inset-top))]"
+            className="fixed inset-0 z-[100] bg-zinc-900/40 backdrop-blur-sm p-4 sm:p-8 flex flex-col pt-[calc(1rem+env(safe-area-inset-top))] text-zinc-900"
           >
-            <div className="max-w-2xl mx-auto w-full flex flex-col h-full">
-              <div className="flex items-center gap-4 mb-8">
+            <div className="max-w-2xl mx-auto w-full flex flex-col h-full bg-white rounded-2xl shadow-2xl overflow-hidden border border-zinc-200 max-h-[80vh]">
+              <div className="flex items-center gap-4 p-4 border-b border-zinc-200 bg-zinc-50">
                 <div className="relative flex-1">
-                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-white/30" />
+                  <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400" />
                   <input 
                     autoFocus
                     type="text"
                     placeholder="Search clinical tools, references..."
-                    className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-lg text-white outline-none focus:border-blue-500/50 transition-colors"
+                    className="w-full bg-white border border-zinc-200 rounded-xl py-3 pl-12 pr-4 text-base text-zinc-900 outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
                 </div>
                 <button 
                   onClick={() => setSearchOpen(false)}
-                  className="p-3 hover:bg-white/10 rounded-2xl transition-colors"
+                  className="p-3 hover:bg-zinc-200 rounded-xl transition-colors text-zinc-600"
                 >
-                  <X className="w-6 h-6" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto custom-scrollbar pr-2">
+              <div className="flex-1 overflow-y-auto custom-scrollbar p-4 text-zinc-900 bg-white">
                 {searchQuery.trim() === '' ? (
-                  <div className="space-y-8">
+                  <div className="space-y-6">
                     <div>
-                      <h3 className="text-xs font-bold text-white/30 uppercase tracking-widest mb-4">Suggested Categories</h3>
+                      <h3 className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-3">Suggested Categories</h3>
                       <div className="flex flex-wrap gap-2">
                         {(Object.keys(GROUPS) as GroupName[]).map(g => (
                           <button 
                             key={g}
                             onClick={() => setSearchQuery(g)}
-                            className="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm hover:bg-white/10 transition-colors"
+                            className="px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-700 text-xs font-bold hover:bg-zinc-200 transition-colors"
                           >
                             {g}
                           </button>
@@ -346,17 +363,19 @@ const Header: React.FC = () => {
                       </div>
                     </div>
                     <div>
-                      <h3 className="text-xs font-bold text-white/30 uppercase tracking-widest mb-4">Popular Tools</h3>
+                      <h3 className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-3">Popular Tools</h3>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {ROUTES.slice(0, 6).map(r => (
                           <Link 
                             key={r.path}
                             to={r.path}
                             onClick={() => setSearchOpen(false)}
-                            className="flex items-center gap-3 p-3 rounded-xl bg-white/5 hover:bg-white/10 transition-colors"
+                            className="flex items-center gap-3 p-3 rounded-xl bg-zinc-50 border border-zinc-200 hover:border-emerald-500 hover:shadow-sm transition-all"
                           >
-                            <r.icon className="w-5 h-5 text-blue-400" />
-                            <span className="text-sm font-medium">{r.label}</span>
+                            <div className="w-8 h-8 rounded-lg bg-white border border-zinc-200 flex items-center justify-center">
+                              <r.icon className="w-4 h-4 text-emerald-600" />
+                            </div>
+                            <span className="text-sm font-bold text-zinc-800">{r.label}</span>
                           </Link>
                         ))}
                       </div>
@@ -370,24 +389,24 @@ const Header: React.FC = () => {
                           key={r.path}
                           to={r.path}
                           onClick={() => setSearchOpen(false)}
-                          className="flex items-center justify-between p-4 rounded-2xl bg-white/5 hover:bg-white/10 transition-all group"
+                          className="flex items-center justify-between p-3 rounded-xl hover:bg-zinc-50 border border-transparent hover:border-zinc-200 transition-all group"
                         >
                           <div className="flex items-center gap-4">
-                            <div className="p-2 rounded-lg bg-white/5 group-hover:bg-blue-500/20 transition-colors">
-                              <r.icon className="w-5 h-5 text-blue-400" />
+                            <div className="p-2 rounded-lg bg-emerald-50 border border-emerald-100 group-hover:bg-emerald-100 transition-colors">
+                              <r.icon className="w-4 h-4 text-emerald-600" />
                             </div>
                             <div className="flex flex-col">
-                              <span className="text-base font-bold">{r.label}</span>
-                              <span className="text-xs text-white/40">{r.group}</span>
+                              <span className="text-sm font-bold text-zinc-900">{r.label}</span>
+                              <span className="text-xs text-zinc-500 font-medium">{r.group}</span>
                             </div>
                           </div>
-                          <ChevronRight className="w-5 h-5 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" />
+                          <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all text-emerald-600" />
                         </Link>
                       ))
                     ) : (
-                      <div className="text-center py-20">
-                        <Search className="w-12 h-12 text-white/10 mx-auto mb-4" />
-                        <p className="text-white/40">No tools found matching "{searchQuery}"</p>
+                      <div className="text-center py-12">
+                        <Search className="w-10 h-10 text-zinc-300 mx-auto mb-3" />
+                        <p className="text-sm font-bold text-zinc-500">No tools found matching "{searchQuery}"</p>
                       </div>
                     )}
                   </div>
@@ -400,115 +419,104 @@ const Header: React.FC = () => {
 
       {/* ── SIDE DRAWER ───────────────────────────────────────────────────── */}
       <AnimatePresence>
+        {/* Mobile Backdrop */}
         {drawerOpen && (
-          <>
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setDrawerOpen(false)}
-              className="fixed inset-0 z-[70] bg-black/60 backdrop-blur-sm"
-            />
-            <motion.div 
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed top-0 right-0 z-[80] h-full w-[300px] max-w-[90vw] bg-[#0f0f0f] border-l border-white/10 flex flex-col shadow-2xl"
-            >
-              {/* Route List */}
-              <div className="flex-1 overflow-y-auto custom-scrollbar py-4 px-4 space-y-6 pt-[calc(1rem+env(safe-area-inset-top))]">
-                {(Object.keys(GROUPS) as GroupName[]).map(g => {
-                  const Icon = GROUPS[g].icon;
-                  const groupRoutes = ROUTES.filter(r => r.group === g);
-                  if (groupRoutes.length === 0) return null;
-                  
-                  return (
-                    <div key={g} className="space-y-2">
-                      <div className="flex items-center gap-2 px-2 text-white/40 mb-2">
-                        <Icon className="w-4 h-4" />
-                        <h3 className="text-xs font-bold uppercase tracking-wider">{g}</h3>
-                      </div>
-                      <div className="space-y-1">
-                        {groupRoutes.map(r => (
-                          <Link 
-                            key={r.path}
-                            to={r.path}
-                            onClick={() => setDrawerOpen(false)}
-                            className={`
-                              flex items-center gap-3 p-3 rounded-xl transition-all group
-                              ${location.pathname === r.path 
-                                ? 'bg-blue-500/10 text-blue-400' 
-                                : 'hover:bg-white/5 text-white/60 hover:text-white'}
-                            `}
-                          >
-                            <r.icon className={`w-4 h-4 ${location.pathname === r.path ? 'text-blue-400' : 'opacity-40 group-hover:opacity-100'}`} />
-                            <span className="text-sm font-medium">{r.label}</span>
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Footer */}
-              <div className="p-6 bg-white/5 border-t border-white/5 flex items-center justify-between">
-                <Link to="/" className="p-2 hover:bg-white/10 rounded-full transition-colors text-white/60 hover:text-white">
-                  <Home className="w-5 h-5" />
-                </Link>
-                <div className="flex items-center gap-1">
-                  <ShareButton className="p-2 hover:bg-white/10 rounded-full transition-colors text-white/60 hover:text-white" />
-                  <button
-                    onClick={() => {
-                      localStorage.clear();
-                      window.location.reload();
-                    }}
-                    className="p-2 hover:bg-white/10 rounded-full transition-colors text-red-400/60 hover:text-red-400"
-                    title="Reset App"
-                  >
-                    <RotateCcw className="w-5 h-5 opacity-60" />
-                  </button>
-                  <button 
-                    onClick={() => { setSearchOpen(true); setDrawerOpen(false); }}
-                    className="p-2 hover:bg-white/10 rounded-full transition-colors text-white/60 hover:text-white"
-                    title="Search"
-                  >
-                    <Search className="w-5 h-5 opacity-60" />
-                  </button>
-                  <button 
-                    onClick={() => { setHistoryOpen(true); setDrawerOpen(false); }}
-                    className="p-2 hover:bg-white/10 rounded-full transition-colors text-white/60 hover:text-white"
-                    title="History"
-                  >
-                    <HistoryIcon className="w-5 h-5 opacity-60" />
-                  </button>
-                  <button 
-                    onClick={cycleTheme}
-                    className="p-2 hover:bg-white/10 rounded-full transition-colors text-white/60 hover:text-white"
-                    title="Toggle Theme"
-                  >
-                    {rx.theme === 'light' && <Sun className="w-5 h-5 opacity-60" />}
-                    {rx.theme === 'dark' && <Moon className="w-5 h-5 opacity-60" />}
-                    {rx.theme === 'dim' && <EyeOff className="w-5 h-5 opacity-60" />}
-                  </button>
-                  <Link
-                    to="/about"
-                    className="w-8 h-8 rounded-full overflow-hidden border border-white/20 hover:border-blue-500 transition-colors"
-                  >
-                    <img
-                      src="https://unavatar.io/twitter/drn_dr"
-                      alt="Profile"
-                      className="w-full h-full object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                  </Link>
-                </div>
-              </div>
-            </motion.div>
-          </>
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setDrawerOpen(false)}
+            className="fixed inset-0 z-[70] bg-zinc-900/40 backdrop-blur-sm lg:hidden"
+          />
         )}
       </AnimatePresence>
+
+      <div 
+        className={`fixed top-0 left-0 z-[80] h-full w-[310px] max-w-[90vw] bg-white border-r border-zinc-200 shadow-2xl lg:shadow-none transition-transform duration-300 lg:translate-x-0 overflow-y-auto no-scrollbar ${
+          drawerOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="flex flex-col min-h-full">
+          {/* Brand Header */}
+          <div className="bg-zinc-900 p-4 flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center hover:scale-105 transition-transform flex-shrink-0">
+              <Activity className="w-5 h-5 text-white" />
+            </div>
+            <div className="flex flex-col min-w-0">
+              <span className="text-white font-black tracking-tight leading-tight text-base truncate">RAD ONCO PRO 2</span>
+              <span className="text-[9px] text-emerald-400 font-bold tracking-widest truncate">CALCULATORS</span>
+            </div>
+          </div>
+          
+          {/* Search Filter */}
+          <div className="p-3 bg-zinc-50/80 border-b border-zinc-100">
+             <div className="relative">
+                <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input 
+                   type="text"
+                   placeholder="Filter tools..."
+                   className="w-full bg-white border border-zinc-200 rounded-lg py-2 pl-9 pr-3 text-sm text-zinc-900 outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-shadow"
+                   value={searchQuery}
+                   onChange={(e) => {
+                     setSearchQuery(e.target.value);
+                   }}
+                />
+             </div>
+          </div>
+
+          {/* Route List */}
+          <div className="py-4 px-3 space-y-6">
+            {(Object.keys(GROUPS) as GroupName[]).map(g => {
+                const Icon = GROUPS[g].icon;
+                const groupRoutes = ROUTES.filter(r => r.group === g && (searchQuery.trim() === '' || fuzzyMatch(searchQuery, r)));
+                if (groupRoutes.length === 0) return null;
+
+                return (
+                   <div key={g} className="space-y-1.5">
+                     <div className="flex items-center gap-2 px-3 py-2 bg-zinc-100/80 rounded-xl mb-1">
+                        <Icon className="w-4 h-4 text-zinc-600" />
+                        <h3 className="text-xs font-black uppercase tracking-widest text-zinc-800">{g}</h3>
+                     </div>
+                     <div className="space-y-0.5 ml-1 border-l-2 border-emerald-500/20 pl-2">
+                        {groupRoutes.map(r => {
+                           const isActive = location.pathname === r.path;
+                           return (
+                              <Link
+                                 key={r.path}
+                                 to={r.path}
+                                 onClick={() => setDrawerOpen(false)}
+                                 className={`
+                                   flex items-center justify-between px-3 py-2 rounded-lg transition-all group
+                                   ${isActive ? 'bg-emerald-600 text-white shadow-sm' : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900'}
+                                 `}
+                              >
+                                 <div className="flex items-center gap-3">
+                                   <r.icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-zinc-400 group-hover:text-zinc-600'}`} />
+                                   <span className="text-sm font-medium">{r.label}</span>
+                                 </div>
+                                 {isActive && <ChevronRight className="w-4 h-4 text-white/80" />}
+                              </Link>
+                           );
+                        })}
+                     </div>
+                   </div>
+                )
+            })}
+          </div>
+          
+          {/* Footer Area */}
+          <div className="p-3 bg-zinc-50/80 border-t border-zinc-100 flex items-center justify-between mt-auto">
+            <button 
+              onClick={() => { localStorage.clear(); window.location.reload(); }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-zinc-400 hover:bg-red-50 hover:text-red-500 transition-colors text-xs font-semibold"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Clear Data</span>
+            </button>
+            <span className="text-[9px] font-bold tracking-widest text-zinc-400">V2.4 CLINICAL</span>
+          </div>
+        </div>
+      </div>
 
       {/* ── HISTORY PANEL ─────────────────────────────────────────────────── */}
       <CalcHistoryPanel open={historyOpen} onClose={() => setHistoryOpen(false)} />

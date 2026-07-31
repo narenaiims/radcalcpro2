@@ -220,7 +220,7 @@ const SBRTConstraintsPage: React.FC = () => {
 
         <button
           onClick={handleReset}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+          className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-black/10 text-text-primary text-xs font-semibold rounded-lg transition"
           title="Reset selections"
         >
           <RotateCcw className="w-3.5 h-3.5" />
@@ -273,7 +273,7 @@ const SBRTConstraintsPage: React.FC = () => {
                     className={`px-3 py-1 text-xs font-mono font-bold rounded-md transition ${
                       activeFx === fx
                         ? 'bg-sky-600 text-text-primary'
-                        : 'bg-black/5 dark:bg-white/5 text-text-primary hover:bg-black/10 dark:hover:bg-white/10'
+                        : 'bg-white text-text-primary hover:bg-black/10'
                     }`}
                   >
                     {fx} Fx
@@ -292,40 +292,60 @@ const SBRTConstraintsPage: React.FC = () => {
 
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="block text-[10px] text-text-muted font-semibold mb-1">Dose (Gy)</label>
+                <label className="block label-micro mb-2">Dose (Gy)</label>
                 <NumberInput
                   value={calcDose}
                   onChange={e => setCalcDose(e.target.value)}
-                  className="w-full px-2 py-1 text-xs font-mono border border-[var(--border-color)] rounded"
+                  className="input-premium w-full !text-base !px-4 !py-3"
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-text-muted font-semibold mb-1">Fx (#)</label>
+                <label className="block label-micro mb-2">Fx (#)</label>
                 <NumberInput
                   value={calcFx}
                   onChange={e => setCalcFx(e.target.value)}
-                  className="w-full px-2 py-1 text-xs font-mono border border-[var(--border-color)] rounded"
+                  className="input-premium w-full !text-base !px-4 !py-3"
                 />
               </div>
               <div>
-                <label className="block text-[10px] text-text-muted font-semibold mb-1">α/β (Gy)</label>
+                <label className="block label-micro mb-2">α/β (Gy)</label>
                 <NumberInput
                   value={calcAB}
                   onChange={e => setCalcAB(e.target.value)}
-                  className="w-full px-2 py-1 text-xs font-mono border border-[var(--border-color)] rounded"
+                  className="input-premium w-full !text-base !px-4 !py-3"
                 />
               </div>
             </div>
 
+            <div className="flex flex-wrap gap-2 mt-3">
+              {[
+                { label: '50/5fx', d: 50, fx: 5 },
+                { label: '54/3fx', d: 54, fx: 3 },
+                { label: '60/8fx', d: 60, fx: 8 },
+                { label: '34/1fx', d: 34, fx: 1 },
+              ].map(p => (
+                <button
+                  key={p.label}
+                  className="px-2.5 py-1 bg-bg-secondary border border-[var(--border-color)] text-text-muted hover:text-sky-600 hover:border-sky-300 hover:bg-sky-50/50 text-[10px] font-bold rounded-md transition-all shadow-sm"
+                  onClick={() => {
+                    setCalcDose(p.d.toString());
+                    setCalcFx(p.fx.toString());
+                  }}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+
             {nDose > 0 && (
-              <div className="p-2.5 bg-sky-50 rounded-lg border border-sky-100 text-xs font-mono space-y-1">
+              <div className="p-4 bg-sky-50/60 rounded-xl border border-sky-100 font-mono space-y-2">
                 <div className="flex justify-between">
                   <span className="text-sky-800 font-sans">BED (α/β={nAB}):</span>
-                  <strong className="text-sky-950">{quickBED.toFixed(1)} Gy</strong>
+                  <strong className="text-sky-950 text-base">{quickBED.toFixed(1)} Gy</strong>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-sky-800 font-sans">EQD2:</span>
-                  <strong className="text-sky-950">{quickEQD2.toFixed(1)} Gy</strong>
+                  <strong className="text-sky-950 text-base">{quickEQD2.toFixed(1)} Gy</strong>
                 </div>
               </div>
             )}
@@ -377,11 +397,11 @@ const SBRTConstraintsPage: React.FC = () => {
                       <tr key={i} className="hover:bg-bg-secondary/50">
                         <td className="px-3.5 py-2.5 font-sans">
                           <div className="font-bold text-text-primary">{c.organ}</div>
-                          <div className="text-[10px] text-text-muted">{c.endpoint}</div>
+                          <div className="text-xs text-text-muted">{c.endpoint}</div>
                         </td>
                         <td className="px-3.5 py-2.5 font-sans text-text-primary">
                           <div>{c.metric}</div>
-                          <div className="text-[10px] text-text-secondary font-mono">{c.source}</div>
+                          <div className="text-xs text-text-secondary font-mono">{c.source}</div>
                         </td>
                         <td className="px-3.5 py-2.5 text-right font-bold text-text-primary">
                           {limit} {c.unit}
@@ -391,8 +411,8 @@ const SBRTConstraintsPage: React.FC = () => {
                           <div>EQD2: <span className="text-slate-600">{eqd2Val.toFixed(1)}</span></div>
                         </td>
                         <td className="px-3.5 py-2.5 text-center font-sans">
-                          <span className={`text-[9px] font-bold px-2 py-0.5 rounded ${
-                            c.priority === 'Absolute' ? 'bg-rose-100 text-rose-800' : 'bg-black/5 dark:bg-white/5 text-text-primary'
+                          <span className={`text-[11px] font-bold px-2 py-0.5 rounded ${
+                            c.priority === 'Absolute' ? 'bg-rose-100 text-rose-800' : 'bg-white text-text-primary'
                           }`}>
                             {c.priority}
                           </span>

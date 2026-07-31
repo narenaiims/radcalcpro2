@@ -21,7 +21,7 @@ const Footer: React.FC = () => {
             href="https://twitter.com/drn_dr"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block text-blue-700 dark:text-blue-300 hover:text-text-primary transition font-medium mt-1"
+            className="inline-block text-blue-700 hover:text-text-primary transition font-medium mt-1"
           >
             @drn_dr
           </a>
@@ -29,7 +29,7 @@ const Footer: React.FC = () => {
 
         {/* Quick links */}
         <nav aria-label="Footer navigation">
-          <p className="text-[10px] font-black uppercase tracking-widest text-blue-700 dark:text-blue-300 mb-1">Tools</p>
+          <p className="text-xs font-black uppercase tracking-widest text-blue-700 mb-1">Tools</p>
           <ul className="space-y-0.5">
             {[
               { to: '/eqd2',       label: 'BED / EQD2' },
@@ -52,7 +52,7 @@ const Footer: React.FC = () => {
 
         {/* References */}
         <div>
-          <p className="text-[10px] font-black uppercase tracking-widest text-blue-700 dark:text-blue-300 mb-1">Evidence Base</p>
+          <p className="text-xs font-black uppercase tracking-widest text-blue-700 mb-1">Evidence Base</p>
           <ul className="space-y-0.5 text-blue-200/70">
             <li>QUANTEC 2010 (IJROBP)</li>
             <li>GEC-ESTRO EMBRACE</li>
@@ -66,14 +66,14 @@ const Footer: React.FC = () => {
 
       {/* ── Disclaimer ───────────────────────────────────────────────────── */}
       <div className="max-w-2xl mx-auto px-4 pt-2 border-t border-blue-900/60">
-        <p className="text-[10px] text-blue-200/60 leading-relaxed">
+        <p className="text-xs text-blue-200/60 leading-relaxed">
           <span className="font-bold text-red-400">⚕ DISCLAIMER:</span>{' '}
           All calculations are for <span className="font-semibold">educational and training purposes only</span>.
           Clinical decisions require independent verification against institutional protocols,
           current guidelines, and qualified medical judgement. Doses must be confirmed by a
           qualified Radiation Oncologist and Medical Physicist before patient application.
         </p>
-        <p className="mt-2 text-[10px] text-blue-200/40 uppercase tracking-widest">
+        <p className="mt-2 text-xs text-blue-200/40 uppercase tracking-widest">
           © {year} RadOnc Pro · Built for Postgraduate Education
         </p>
       </div>

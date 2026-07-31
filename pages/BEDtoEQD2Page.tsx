@@ -67,6 +67,7 @@ const BEDtoEQD2Page: React.FC = () => {
   const [mode, setMode] = useState<'BED_TO_EQD2'|'EQD2_TO_BED'>('BED_TO_EQD2');
   const [selectedTumour, setSelectedTumour] = useState<RadiobiologyData | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [targetDpf, setTargetDpf] = useState('2.0');
 
   const SIDEBAR_DATA: KeyFactSection[] = Object.entries(QUICK_REF_DATA).map(([key, items]) => ({
     title: key.charAt(0).toUpperCase() + key.slice(1),
@@ -115,6 +116,11 @@ const BEDtoEQD2Page: React.FC = () => {
 
   const isBtoE = mode === 'BED_TO_EQD2';
   const valid = nAb > 0 && nInput > 0;
+
+  const nTargetDpf = parseFloat(targetDpf) || 2;
+  const targetBed = isBtoE ? nInput : result;
+  const targetFx = (targetBed && nTargetDpf && nAb) ? targetBed / (nTargetDpf * (1 + nTargetDpf / nAb)) : 0;
+  const targetTotal = targetFx * nTargetDpf;
 
   const reportData: ClinicalReport | null = useMemo(() => {
     if (!valid) return null;
@@ -166,7 +172,7 @@ const BEDtoEQD2Page: React.FC = () => {
           {reportData && <ExportButton report={reportData} />}
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-black/10 text-text-primary text-xs font-semibold rounded-lg transition"
             title="Reset inputs"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -182,7 +188,7 @@ const BEDtoEQD2Page: React.FC = () => {
           className={`flex-1 py-2 text-xs font-bold rounded-md transition ${
             mode === 'BED_TO_EQD2'
               ? 'bg-bg-secondary text-text-primary shadow-xs'
-              : 'text-slate-600 hover:bg-black/5 dark:bg-white/5'
+              : 'text-slate-600 hover:bg-white'
           }`}
         >
           BED → EQD2
@@ -192,7 +198,7 @@ const BEDtoEQD2Page: React.FC = () => {
           className={`flex-1 py-2 text-xs font-bold rounded-md transition ${
             mode === 'EQD2_TO_BED'
               ? 'bg-bg-secondary text-text-primary shadow-xs'
-              : 'text-slate-600 hover:bg-black/5 dark:bg-white/5'
+              : 'text-slate-600 hover:bg-white'
           }`}
         >
           EQD2 → BED
@@ -203,25 +209,25 @@ const BEDtoEQD2Page: React.FC = () => {
         {/* Left Input Column (5 cols) */}
         <div className="lg:col-span-5 space-y-5">
           <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-4 shadow-2xs space-y-4">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+            <h2 className="label-micro text-text-secondary flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-sky-500" />
               Input Parameters
             </h2>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+              <label className="block label-micro mb-2">
                 {isBtoE ? 'Input BED (Gy)' : 'Input EQD2 (Gy)'}
               </label>
               <NumberInput
                 step="0.5"
                 value={input}
                 onChange={e => setInput(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                className="input-premium w-full !text-base !px-4 !py-3"
               />
             </div>
 
             <div className="pt-2 border-t border-slate-100 space-y-3">
-              <label className="block text-[11px] font-semibold text-slate-600">Tumour Site Preset &amp; α/β Ratio</label>
+              <label className="block label-micro mb-2">Tumour Site Preset &amp; α/β Ratio</label>
               <TumourSelector
                 selectedEntry={selectedTumour}
                 onSelect={(entry) => {
@@ -233,7 +239,7 @@ const BEDtoEQD2Page: React.FC = () => {
 
               {!selectedTumour && (
                 <div>
-                  <label className="block text-[10px] font-semibold text-text-muted uppercase mb-1">Manual α/β Ratio (Gy)</label>
+                  <label className="block label-micro mb-2">Manual α/β Ratio (Gy)</label>
                   <NumberInput
                     step="0.5"
                     value={ab}
@@ -241,7 +247,7 @@ const BEDtoEQD2Page: React.FC = () => {
                       setAb(e.target.value);
                       setSelectedTumour(null);
                     }}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                    className="input-premium w-full !text-base !px-4 !py-3"
                   />
                 </div>
               )}
@@ -269,18 +275,18 @@ const BEDtoEQD2Page: React.FC = () => {
             <>
               {/* Main Result Card */}
               <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-5 shadow-2xs space-y-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
+                <span className="label-micro text-text-secondary">
                   {isBtoE ? 'Resulting EQD2' : 'Resulting BED'} Value
                 </span>
                 
-                <div className="p-5 bg-sky-50/60 border border-sky-100 rounded-xl text-center">
-                  <span className="text-xs font-bold text-sky-800 uppercase tracking-wider">
+                <div className="p-6 bg-sky-50/60 border border-sky-100 rounded-2xl text-center">
+                  <span className="label-micro text-sky-800">
                     {isBtoE ? 'EQD₂ (Gy₂)' : `BED (Gy${nAb})`}
                   </span>
-                  <p className="text-4xl font-black font-mono text-sky-950 mt-1">
-                    {result.toFixed(2)} <span className="text-sm font-sans text-sky-700 font-normal">Gy</span>
+                  <p className="text-5xl font-black font-mono text-sky-950 mt-3 mb-2">
+                    {result.toFixed(2)} <span className="text-lg font-sans text-sky-700 font-bold">Gy</span>
                   </p>
-                  <p className="text-[11px] text-sky-700 font-mono mt-1">
+                  <p className="text-xs text-sky-700 font-mono">
                     {isBtoE
                       ? `${nInput.toFixed(1)} / (1 + 2 / ${nAb}) = ${result.toFixed(2)} Gy`
                       : `${nInput.toFixed(1)} × (1 + 2 / ${nAb}) = ${result.toFixed(2)} Gy`
@@ -326,6 +332,38 @@ const BEDtoEQD2Page: React.FC = () => {
                     </tbody>
                   </table>
                 </div>
+              </div>
+
+              {/* Fraction Finder UI */}
+              <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-4 shadow-2xs space-y-4">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-text-primary flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  Target Fractionation Finder
+                </h3>
+                <div className="flex flex-col sm:flex-row gap-4 items-center">
+                  <div className="w-full sm:w-1/3">
+                    <label className="block label-micro mb-2">TARGET DOSE / FR (GY)</label>
+                    <NumberInput
+                      step="0.1"
+                      value={targetDpf}
+                      onChange={e => setTargetDpf(e.target.value)}
+                      className="input-premium w-full !text-base !px-4 !py-3 !focus:border-emerald-500"
+                    />
+                  </div>
+                  <div className="w-full sm:w-2/3 grid grid-cols-2 gap-4">
+                    <div className="bg-emerald-50 p-3 rounded-lg border border-emerald-100/50">
+                      <p className="text-[11px] font-semibold text-emerald-800 uppercase">Required Fractions</p>
+                      <p className="text-xl font-black text-emerald-900">{targetFx.toFixed(1)}</p>
+                    </div>
+                    <div className="bg-emerald-50 p-3 rounded-lg border border-emerald-100/50">
+                      <p className="text-[11px] font-semibold text-emerald-800 uppercase">Total Physical Dose</p>
+                      <p className="text-xl font-black text-emerald-900">{targetTotal.toFixed(1)} Gy</p>
+                    </div>
+                  </div>
+                </div>
+                <p className="text-[11px] text-slate-500 leading-snug">
+                  To achieve the exact target BED of {targetBed.toFixed(1)} Gy using {nTargetDpf} Gy/fx, you would need {targetFx.toFixed(1)} fractions (totaling {targetTotal.toFixed(1)} Gy).
+                </p>
               </div>
 
               {/* Clinical Schedule Presets Table */}

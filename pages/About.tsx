@@ -121,7 +121,7 @@ const About: React.FC = () => {
                   </div>
                   <div className="space-y-1 flex-1 min-w-0">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">{app.tag}</span>
+                      <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">{app.tag}</span>
                       <ExternalLink className="w-4 h-4 text-zinc-300 group-hover:text-zinc-900 transition-colors" />
                     </div>
                     <h3 className="text-lg font-bold text-zinc-900 font-display truncate">{app.title}</h3>
@@ -163,7 +163,7 @@ const About: React.FC = () => {
                   </div>
                   <div className="space-y-1 flex-1 min-w-0">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">{app.tag}</span>
+                      <span className="text-xs font-black text-zinc-400 uppercase tracking-widest">{app.tag}</span>
                       <ExternalLink className="w-4 h-4 text-zinc-300 group-hover:text-zinc-900 transition-colors" />
                     </div>
                     <h3 className="text-lg font-bold text-zinc-900 font-display truncate">{app.title}</h3>

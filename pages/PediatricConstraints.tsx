@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { BookOpen, ChevronRight, Activity, RotateCcw } from "lucide-react";
+import { BookOpen, ChevronRight, Activity, RotateCcw, Search, ChevronDown, Zap } from "lucide-react";
 import KeyFactsSidebar, { KeyFactSection } from "../components/KeyFactsSidebar";
 import { ExportButton, ClinicalReport } from '../src/components/ClinicalPDFExport';
 
@@ -10,8 +10,9 @@ const PEDIATRIC_DATA = {
   CNS: {
     label: "CNS / Brain",
     icon: "🧠",
-    color: "#7C3AED",
-    accent: "#A78BFA",
+    color: "bg-purple-100 dark:bg-purple-900/20",
+    accent: "text-purple-600 dark:text-purple-400",
+    border: "border-purple-200 dark:border-purple-800",
     organs: [
       {
         name: "Whole Brain",
@@ -67,8 +68,9 @@ const PEDIATRIC_DATA = {
   Thorax: {
     label: "Thorax",
     icon: "🫁",
-    color: "#0891B2",
-    accent: "#67E8F9",
+    color: "bg-sky-100 dark:bg-sky-900/20",
+    accent: "text-sky-600 dark:text-sky-400",
+    border: "border-sky-200 dark:border-sky-800",
     organs: [
       {
         name: "Lung (both)",
@@ -116,8 +118,9 @@ const PEDIATRIC_DATA = {
   Abdomen: {
     label: "Abdomen & Pelvis",
     icon: "🫘",
-    color: "#059669",
-    accent: "#6EE7B7",
+    color: "bg-emerald-100 dark:bg-emerald-900/20",
+    accent: "text-emerald-600 dark:text-emerald-400",
+    border: "border-emerald-200 dark:border-emerald-800",
     organs: [
       {
         name: "Kidney (each)",
@@ -180,8 +183,9 @@ const PEDIATRIC_DATA = {
   HeadNeck: {
     label: "Head & Neck",
     icon: "🦷",
-    color: "#DC2626",
-    accent: "#FCA5A5",
+    color: "bg-rose-100 dark:bg-rose-900/20",
+    accent: "text-rose-600 dark:text-rose-400",
+    border: "border-rose-200 dark:border-rose-800",
     organs: [
       {
         name: "Thyroid Gland",
@@ -220,179 +224,10 @@ const PEDIATRIC_DATA = {
 };
 
 const SEVERITY_CONFIG = {
-  high: { bg: "rgba(239,68,68,0.1)", border: "#EF4444", text: "#FCA5A5", badge: "STRICT" },
-  medium: { bg: "rgba(245,158,11,0.1)", border: "#F59E0B", text: "#FCD34D", badge: "CAUTION" },
-  low: { bg: "rgba(34,197,94,0.1)", border: "#22C55E", text: "#86EFAC", badge: "WATCH" },
+  high: { bg: "bg-rose-50 dark:bg-rose-900/20", border: "border-rose-200 dark:border-rose-800", text: "text-rose-700 dark:text-rose-300", dot: "bg-rose-500", badge: "STRICT" },
+  medium: { bg: "bg-amber-50 dark:bg-amber-900/20", border: "border-amber-200 dark:border-amber-800", text: "text-amber-700 dark:text-amber-300", dot: "bg-amber-500", badge: "CAUTION" },
+  low: { bg: "bg-emerald-50 dark:bg-emerald-900/20", border: "border-emerald-200 dark:border-emerald-800", text: "text-emerald-700 dark:text-emerald-300", dot: "bg-emerald-500", badge: "WATCH" },
 };
-
-// ─── COMPONENTS ──────────────────────────────────────────────────────────────
-
-function SeverityBadge({ severity }: { severity: string }) {
-  const cfg = SEVERITY_CONFIG[severity as keyof typeof SEVERITY_CONFIG] || SEVERITY_CONFIG.medium;
-  return (
-    <span style={{
-      fontSize: "9px", fontWeight: 700, letterSpacing: "0.1em",
-      padding: "2px 7px", borderRadius: "20px",
-      backgroundColor: cfg.bg, border: `1px solid ${cfg.border}`,
-      color: cfg.text, fontFamily: "'JetBrains Mono', monospace"
-    }}>
-      {cfg.badge}
-    </span>
-  );
-}
-
-function ConstraintRow({ row }: { row: any }) {
-  return (
-    <div style={{
-      display: "grid", gridTemplateColumns: "110px 1fr auto",
-      gap: "8px", alignItems: "start",
-      padding: "10px 12px", borderRadius: "8px",
-      backgroundColor: "rgba(255,255,255,0.03)",
-      borderLeft: `3px solid ${SEVERITY_CONFIG[row.severity as keyof typeof SEVERITY_CONFIG]?.border || "#6B7280"}`,
-      marginBottom: "6px"
-    }}>
-      <div style={{ fontSize: "11px", color: "#94A3B8", fontFamily: "'JetBrains Mono', monospace", paddingTop: "2px" }}>
-        {row.age}
-      </div>
-      <div>
-        <div style={{ fontSize: "13px", color: "#F1F5F9", fontWeight: 600, marginBottom: "2px" }}>
-          {row.constraint}
-        </div>
-        <div style={{ fontSize: "10px", color: "#64748B" }}>
-          {row.metric} · {row.risk}
-        </div>
-      </div>
-      <SeverityBadge severity={row.severity} />
-    </div>
-  );
-}
-
-function OrganCard({ organ, accent }: { organ: any, accent: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div style={{
-      backgroundColor: "rgba(255,255,255,0.04)",
-      borderRadius: "12px", border: "1px solid rgba(255,255,255,0.08)",
-      marginBottom: "10px", overflow: "hidden",
-      transition: "border-color 0.2s ease"
-    }}
-      onMouseEnter={e => e.currentTarget.style.borderColor = `${accent}55`}
-      onMouseLeave={e => e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)"}
-    >
-      <button
-        onClick={() => setOpen(o => !o)}
-        style={{
-          width: "100%", display: "flex", justifyContent: "space-between",
-          alignItems: "center", padding: "14px 16px",
-          background: "none", border: "none", cursor: "pointer", textAlign: "left"
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <div style={{
-            width: "6px", height: "6px", borderRadius: "50%",
-            backgroundColor: accent, boxShadow: `0 0 6px ${accent}`
-          }} />
-          <span style={{ color: "#E2E8F0", fontSize: "14px", fontWeight: 600 }}>{organ.name}</span>
-          <span style={{ fontSize: "11px", color: "#475569", fontFamily: "'JetBrains Mono', monospace" }}>
-            {organ.ageGroups.length} age groups
-          </span>
-        </div>
-        <span style={{
-          color: accent, fontSize: "16px", transform: open ? "rotate(180deg)" : "rotate(0deg)",
-          transition: "transform 0.25s ease", display: "inline-block"
-        }}>▾</span>
-      </button>
-
-      {open && (
-        <div style={{ padding: "0 16px 16px" }}>
-          {organ.ageGroups.map((row: any, i: number) => <ConstraintRow key={i} row={row} />)}
-          {organ.note && (
-            <div style={{
-              marginTop: "10px", padding: "10px 14px",
-              backgroundColor: "rgba(148,163,184,0.06)",
-              borderRadius: "8px", border: "1px solid rgba(148,163,184,0.12)"
-            }}>
-              <span style={{ fontSize: "10px", color: "#94A3B8", fontWeight: 700, letterSpacing: "0.08em" }}>
-                📋 CLINICAL NOTE &nbsp;
-              </span>
-              <span style={{ fontSize: "11px", color: "#94A3B8", lineHeight: 1.6 }}>{organ.note}</span>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function SystemSection({ sysKey, system, isActive, onClick }: { sysKey: string, system: any, isActive: boolean, onClick: (key: string) => void }) {
-  return (
-    <div>
-      <button
-        onClick={() => onClick(sysKey)}
-        style={{
-          width: "100%", display: "flex", alignItems: "center", gap: "12px",
-          padding: "16px 20px", background: isActive
-            ? `linear-gradient(135deg, ${system.color}22, ${system.color}11)`
-            : "rgba(255,255,255,0.02)",
-          borderRadius: "14px", border: `1px solid ${isActive ? system.color + "55" : "rgba(255,255,255,0.06)"}`,
-          cursor: "pointer", textAlign: "left", marginBottom: "8px",
-          transition: "all 0.25s ease"
-        }}
-      >
-        <span style={{ fontSize: "24px" }}>{system.icon}</span>
-        <div style={{ flex: 1 }}>
-          <div style={{ color: isActive ? system.accent : "#CBD5E1", fontSize: "14px", fontWeight: 700 }}>
-            {system.label}
-          </div>
-          <div style={{ color: "#475569", fontSize: "11px", fontFamily: "'JetBrains Mono', monospace" }}>
-            {system.organs.length} organs · click to expand
-          </div>
-        </div>
-        <div style={{
-          width: "28px", height: "28px", borderRadius: "50%",
-          backgroundColor: isActive ? system.color : "rgba(255,255,255,0.06)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          color: isActive ? "#fff" : "#475569", fontSize: "12px",
-          transition: "all 0.25s ease"
-        }}>
-          {isActive ? "▴" : "▾"}
-        </div>
-      </button>
-
-      {isActive && (
-        <div style={{ paddingLeft: "8px", paddingBottom: "12px" }}>
-          {system.organs.map((organ: any, i: number) => (
-            <OrganCard key={i} organ={organ} accent={system.accent} />
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function QuickRefCard({ title, items, color }: { title: string, items: string[], color: string }) {
-  return (
-    <div style={{
-      backgroundColor: "rgba(255,255,255,0.03)", borderRadius: "12px",
-      border: `1px solid ${color}33`, padding: "16px", marginBottom: "12px"
-    }}>
-      <div style={{
-        fontSize: "11px", fontWeight: 700, color: color,
-        letterSpacing: "0.12em", marginBottom: "12px",
-        fontFamily: "'JetBrains Mono', monospace"
-      }}>{title}</div>
-      {items.map((item, i) => (
-        <div key={i} style={{
-          display: "flex", gap: "10px", marginBottom: "8px",
-          alignItems: "flex-start"
-        }}>
-          <span style={{ color: color, fontSize: "12px", marginTop: "2px", flexShrink: 0 }}>◆</span>
-          <span style={{ fontSize: "12px", color: "#94A3B8", lineHeight: 1.5 }}>{item}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 // ─── SIDEBAR DATA ─────────────────────────────────────────────────────────────
 const SIDEBAR_DATA: KeyFactSection[] = [
@@ -461,6 +296,7 @@ export default function PediatricConstraints() {
   const [activeSystem, setActiveSystem] = useState<string | null>("CNS");
   const [activeTab, setActiveTab] = useState("constraints");
   const [searchTerm, setSearchTerm] = useState("");
+  const [patientAge, setPatientAge] = useState<string>("");
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
@@ -487,14 +323,13 @@ export default function PediatricConstraints() {
   }, [searchTerm]);
 
   const TABS = [
-    { key: "constraints", label: "OAR Constraints", icon: "⚕" },
-    { key: "principles", label: "Key Principles", icon: "📐" },
-    { key: "references", label: "References", icon: "📚" },
+    { key: "constraints", label: "Constraints", icon: <BookOpen className="w-4 h-4" /> },
+    { key: "principles", label: "Principles", icon: <Activity className="w-4 h-4" /> },
   ];
 
   const reportData: ClinicalReport = useMemo(() => {
     return {
-      title: "Pediatric OAR Dose Constraints Reference Report",
+      title: "Pediatric OAR Dose Constraints",
       toolName: "PediatricConstraints",
       parameters: [
         { label: 'Active System', value: activeSystem || 'All Systems' },
@@ -509,282 +344,372 @@ export default function PediatricConstraints() {
     };
   }, [activeSystem, searchTerm, activeTab]);
 
+  const isAgeRelevant = (ageStr: string, age: number): boolean => {
+    if (isNaN(age)) return false;
+    if (ageStr.includes("All pediatric") || ageStr.includes("Single kidney") || ageStr.includes("Prepubertal") || ageStr.includes("Postpubertal")) return true;
+    if (ageStr.includes("< 3 yrs") && age < 3) return true;
+    if (ageStr.includes("3–6 yrs") && age >= 3 && age <= 6) return true;
+    if (ageStr.includes("> 6 yrs") && age > 6) return true;
+    if (ageStr.includes("< 5 yrs") && age < 5) return true;
+    if (ageStr.includes("5–18 yrs") && age >= 5 && age <= 18) return true;
+    if (ageStr.includes("3–10 yrs") && age >= 3 && age <= 10) return true;
+    if (ageStr.includes("> 10 yrs") && age > 10) return true;
+    if (ageStr.includes("< 13 yrs") && age < 13) return true;
+    if (ageStr.includes("13–18 yrs") && age >= 13 && age <= 18) return true;
+    if (ageStr.includes("3–18 yrs") && age >= 3 && age <= 18) return true;
+    if (ageStr.includes("< 6 yrs") && age < 6) return true;
+    if (ageStr.includes("6–18 yrs") && age >= 6 && age <= 18) return true;
+    if (ageStr.includes("< 10 yrs") && age < 10) return true;
+    if (ageStr.includes("10–18 yrs") && age >= 10 && age <= 18) return true;
+    if (ageStr.includes("< 9 yrs") && age < 9) return true;
+    if (ageStr.includes("9–18 yrs") && age >= 9 && age <= 18) return true;
+    return false;
+  };
+
+  const parsedAge = patientAge ? parseFloat(patientAge) : NaN;
+
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-12">
+    <div className="max-w-4xl mx-auto space-y-6 pb-20 fade-in">
       <KeyFactsSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} onOpen={() => setIsSidebarOpen(true)} data={SIDEBAR_DATA} />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-6">
         <div>
-          <h1 className="text-xl font-bold text-text-primary flex items-center gap-2">
-            <Activity className="w-5 h-5 text-sky-600" />
-            Pediatric OAR Dose Constraints
+          <h1 className="text-2xl font-black text-text-primary flex items-center gap-2 tracking-tight">
+            <Activity className="w-6 h-6 text-indigo-500" />
+            Pediatric Constraints
           </h1>
-          <p className="text-xs text-text-muted mt-0.5">
-            PENTEC &amp; COG evidence-based age-stratified normal tissue constraints
+          <p className="text-sm text-text-muted mt-1 font-medium">
+            PENTEC & COG evidence-based age-stratified normal tissue constraints
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <ExportButton report={reportData} />
           <button
-            onClick={() => { setSearchTerm(''); setActiveSystem('CNS'); setActiveTab('constraints'); }}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-bg-primary/5 hover:bg-black/10 dark:hover:bg-bg-primary/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            onClick={() => { setSearchTerm(''); setActiveSystem('CNS'); setActiveTab('constraints'); setPatientAge(''); }}
+            className="flex items-center gap-1.5 px-3 py-2 bg-bg-secondary hover:bg-slate-200 dark:hover:bg-slate-800 text-text-primary text-xs font-bold rounded-xl transition-colors border border-[var(--border-color)]"
             title="Reset filters"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            Reset
+            RESET
           </button>
         </div>
       </div>
 
-      {/* Search */}
-      <div className="relative">
-        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted text-sm">🔍</span>
-        <input
-          value={searchTerm}
-          onChange={e => setSearchTerm(e.target.value)}
-          placeholder="Search organ, risk, age group..."
-          className="w-full pl-9 pr-4 py-2 bg-bg-primary border border-[var(--border-color)] rounded-xl text-xs text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-sky-500"
-        />
-      </div>
-
-        {searchResults.length > 0 && (
-          <div className="fade-in" style={{ marginTop: "10px" }}>
-            {searchResults.map((r, i) => (
-              <div key={i} style={{
-                padding: "12px 14px", borderRadius: "10px", marginBottom: "6px",
-                backgroundColor: "rgba(124,58,237,0.08)",
-                border: "1px solid rgba(124,58,237,0.25)"
-              }}>
-                <div style={{ fontSize: "11px", color: "#7C3AED", fontWeight: 700, marginBottom: "6px" }}>
-                  {r.sys.icon} {r.sys.label} › {r.organ.name}
-                </div>
-                {r.organ.ageGroups.map((ag: any, j: number) => (
-                  <div key={j} style={{ fontSize: "12px", color: "#94A3B8", marginBottom: "3px" }}>
-                    <span style={{ color: "#7C3AED" }}>{ag.age}</span>: {ag.constraint}
-                  </div>
-                ))}
-              </div>
-            ))}
+      {/* Controls */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
+          <input
+            value={searchTerm}
+            onChange={e => setSearchTerm(e.target.value)}
+            placeholder="Search organs or risks..."
+            className="w-full pl-9 pr-4 py-3 bg-bg-primary border border-[var(--border-color)] rounded-2xl text-sm font-medium text-text-primary placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-shadow shadow-sm"
+          />
+        </div>
+        <div className="relative flex items-center gap-3">
+          <div className="bg-bg-primary border border-[var(--border-color)] rounded-2xl px-4 py-3 flex-1 flex items-center shadow-sm focus-within:ring-2 focus-within:ring-indigo-500 transition-shadow">
+            <span className="text-sm font-bold text-text-secondary mr-3 whitespace-nowrap">Age</span>
+            <input
+              type="number"
+              value={patientAge}
+              onChange={e => setPatientAge(e.target.value)}
+              placeholder="Years (optional)"
+              className="w-full bg-transparent border-none p-0 text-sm font-medium text-text-primary placeholder:text-text-muted focus:ring-0"
+              min="0"
+              max="18"
+              step="0.1"
+            />
           </div>
-        )}
-
-        {searchTerm && searchResults.length === 0 && (
-          <div style={{
-            marginTop: "10px", padding: "14px", textAlign: "center",
-            color: "#475569", fontSize: "13px", borderRadius: "10px",
-            backgroundColor: "rgba(255,255,255,0.02)"
-          }}>No constraints found for "{searchTerm}"</div>
-        )}
-
-      {/* ── Tabs ── */}
-      <div style={{ maxWidth: "680px", margin: "0 auto", padding: "16px 16px 0" }}>
-        <div style={{
-          display: "flex", gap: "6px", backgroundColor: "rgba(255,255,255,0.03)",
-          padding: "5px", borderRadius: "14px", border: "1px solid rgba(255,255,255,0.06)"
-        }}>
-          {TABS.map(tab => (
-            <button key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              style={{
-                flex: 1, padding: "9px 6px",
-                backgroundColor: activeTab === tab.key ? "#7C3AED" : "transparent",
-                border: "none", borderRadius: "10px", cursor: "pointer",
-                color: activeTab === tab.key ? "#fff" : "#64748B",
-                fontSize: "11px", fontWeight: 700,
-                fontFamily: "'DM Sans', sans-serif",
-                transition: "all 0.2s ease",
-                boxShadow: activeTab === tab.key ? "0 2px 12px rgba(124,58,237,0.4)" : "none"
-              }}
-            >
-              {tab.icon} {tab.label}
-            </button>
-          ))}
+          {patientAge && (
+             <div className="flex-shrink-0 bg-indigo-50 text-indigo-700 text-xs font-bold px-3 py-1.5 rounded-full border border-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-300 dark:border-indigo-800">
+               Filtering by age
+             </div>
+          )}
         </div>
       </div>
 
-      {/* ── Content ── */}
-      <div style={{ maxWidth: "680px", margin: "0 auto", padding: "16px" }}>
-
-        {/* CONSTRAINTS TAB */}
-        {activeTab === "constraints" && (
-          <div className="fade-in">
-            {/* Legend */}
-            <div style={{
-              display: "flex", gap: "8px", marginBottom: "16px", flexWrap: "wrap"
-            }}>
-              {Object.entries(SEVERITY_CONFIG).map(([key, cfg]) => (
-                <div key={key} style={{
-                  display: "flex", alignItems: "center", gap: "5px",
-                  padding: "4px 10px", borderRadius: "20px",
-                  backgroundColor: cfg.bg, border: `1px solid ${cfg.border}`
-                }}>
-                  <div style={{ width: "5px", height: "5px", borderRadius: "50%", backgroundColor: cfg.border }} />
-                  <span style={{ fontSize: "10px", color: cfg.text, fontWeight: 600, fontFamily: "'JetBrains Mono', monospace" }}>
-                    {cfg.badge}
-                  </span>
+      {/* Search Results Preview */}
+      {searchResults.length > 0 && (
+        <div className="bg-indigo-50 dark:bg-indigo-900/10 border border-indigo-100 dark:border-indigo-800 rounded-2xl p-4 shadow-sm animate-in fade-in slide-in-from-top-2">
+          <h3 className="text-xs font-black text-indigo-800 dark:text-indigo-400 uppercase tracking-widest mb-3">Search Results</h3>
+          <div className="space-y-3">
+            {searchResults.map((r, i) => (
+              <div key={i} className="bg-bg-primary rounded-xl p-3 shadow-sm border border-[var(--border-color)]">
+                <div className="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-2 flex items-center gap-2">
+                  <span className="text-base">{r.sys.icon}</span> 
+                  {r.sys.label} <ChevronRight className="w-3 h-3 text-indigo-300" /> {r.organ.name}
                 </div>
-              ))}
-              <div style={{
-                padding: "4px 10px", borderRadius: "20px",
-                backgroundColor: "rgba(255,255,255,0.04)",
-                border: "1px solid rgba(255,255,255,0.1)",
-                fontSize: "10px", color: "#475569", fontFamily: "'JetBrains Mono', monospace"
-              }}>Tap organ to expand ▾</div>
+                <div className="space-y-1.5 pl-7">
+                  {r.organ.ageGroups.map((ag: any, j: number) => (
+                    <div key={j} className="text-sm text-text-secondary">
+                      <span className="font-bold text-text-primary">{ag.age}</span>: {ag.constraint}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {searchTerm && searchResults.length === 0 && (
+        <div className="bg-bg-secondary border border-[var(--border-color)] rounded-2xl p-8 text-center">
+          <p className="text-sm font-medium text-text-muted">No constraints found for "{searchTerm}"</p>
+        </div>
+      )}
+
+      {/* Tabs */}
+      <div className="flex bg-bg-secondary p-1 rounded-2xl border border-[var(--border-color)] w-full max-w-sm mx-auto shadow-sm">
+        {TABS.map(tab => (
+          <button
+            key={tab.key}
+            onClick={() => setActiveTab(tab.key)}
+            className={`flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-xl text-xs font-bold transition-all ${
+              activeTab === tab.key 
+                ? "bg-bg-primary text-indigo-600 shadow-sm border border-[var(--border-color)]" 
+                : "text-text-secondary hover:text-text-primary transparent border border-transparent"
+            }`}
+          >
+            {tab.icon} {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Main Content Area */}
+      <div className="bg-bg-primary rounded-3xl border border-[var(--border-color)] shadow-sm overflow-hidden">
+        {activeTab === "constraints" && (
+          <div className="p-2 sm:p-4">
+            
+            {/* System Accordions */}
+            <div className="space-y-3">
+              {Object.entries(PEDIATRIC_DATA).map(([key, system]) => {
+                const isActive = activeSystem === key;
+                return (
+                  <div key={key} className={`rounded-2xl overflow-hidden border transition-colors ${isActive ? 'bg-bg-secondary border-[var(--border-color)]' : 'bg-bg-primary border-[var(--border-color)] hover:border-slate-300 dark:hover:border-slate-700'}`}>
+                    <button
+                      onClick={() => handleSystemClick(key)}
+                      className="w-full flex items-center justify-between p-4 sm:p-5 text-left focus:outline-none"
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl shadow-sm ${isActive ? system.color : 'bg-bg-secondary'}`}>
+                          {system.icon}
+                        </div>
+                        <div>
+                          <h3 className={`text-base font-black ${isActive ? system.accent : 'text-text-primary'}`}>{system.label}</h3>
+                          <p className="text-xs font-medium text-text-muted mt-0.5">{system.organs.length} organs documented</p>
+                        </div>
+                      </div>
+                      <ChevronDown className={`w-5 h-5 transition-transform duration-300 ${isActive ? system.accent + ' rotate-180' : 'text-text-muted'}`} />
+                    </button>
+                    
+                    <AnimatePresence>
+                      {isActive && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          className="px-4 pb-4 sm:px-5 sm:pb-5 space-y-3"
+                        >
+                          {system.organs.map((organ, idx) => (
+                            <OrganCard 
+                              key={idx} 
+                              organ={organ} 
+                              patientAge={parsedAge} 
+                            />
+                          ))}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {activeTab === "principles" && (
+          <div className="p-6 sm:p-8 space-y-6">
+            <div className="bg-bg-secondary border border-[var(--border-color)] rounded-2xl p-6 shadow-sm">
+              <h3 className="text-xs font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-4 flex items-center gap-2"><Zap className="w-4 h-4" /> Core Radiobiological Principles</h3>
+              <ul className="space-y-3">
+                {[
+                  "Pediatric tissues have higher α/β ratios — more sensitive to radiation, particularly rapidly dividing tissues (bone marrow, gonads, CNS in neonates).",
+                  "Volume effect: children receive proportionally higher bath doses due to smaller body habitus — relative organ volume within field is higher.",
+                  "Long life expectancy means late effects (secondary malignancy, endocrine dysfunction, neurocognitive) must be weighted heavily.",
+                  "Dose tolerance is age-dependent — constraints for a 2-year-old differ substantially from a 16-year-old.",
+                  "Scatter dose to non-target regions (e.g., scatter to gonads in craniospinal RT) must be minimized and documented."
+                ].map((item, i) => (
+                  <li key={i} className="flex gap-3 text-sm text-text-secondary leading-relaxed">
+                    <span className="text-indigo-500 mt-1 flex-shrink-0">◆</span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            {Object.entries(PEDIATRIC_DATA).map(([key, system]) => (
-              <SystemSection
-                key={key} sysKey={key} system={system}
-                isActive={activeSystem === key}
-                onClick={handleSystemClick}
-              />
-            ))}
-          </div>
-        )}
+            <div className="grid sm:grid-cols-2 gap-6">
+              <div className="bg-bg-secondary border border-[var(--border-color)] rounded-2xl p-6 shadow-sm">
+                <h3 className="text-xs font-black text-amber-600 dark:text-amber-400 uppercase tracking-widest mb-4">High-Risk Late Effects</h3>
+                <ul className="space-y-3">
+                  {[
+                    "Secondary malignancies: risk elevated 3–10× vs adult population; peak latency 10–20 years post-RT.",
+                    "Neurocognitive: IQ, memory, processing speed — worse in younger age and with WBI/CSI.",
+                    "Endocrine: GH deficiency (pituitary), hypothyroidism, premature ovarian failure.",
+                    "Cardiovascular: cardiomyopathy, especially combined with anthracyclines.",
+                    "Musculoskeletal: growth plate injury, limb length discrepancy, scoliosis."
+                  ].map((item, i) => (
+                    <li key={i} className="flex gap-3 text-sm text-text-secondary leading-relaxed">
+                      <span className="text-amber-500 mt-1 flex-shrink-0">◆</span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-        {/* PRINCIPLES TAB */}
-        {activeTab === "principles" && (
-          <div className="fade-in">
-            <QuickRefCard
-              color="#7C3AED"
-              title="🔬 CORE RADIOBIOLOGICAL PRINCIPLES"
-              items={[
-                "Pediatric tissues have higher α/β ratios — more sensitive to radiation, particularly rapidly dividing tissues (bone marrow, gonads, CNS in neonates).",
-                "Volume effect: children receive proportionally higher bath doses due to smaller body habitus — relative organ volume within field is higher.",
-                "Long life expectancy means late effects (secondary malignancy, endocrine dysfunction, neurocognitive) must be weighted heavily.",
-                "Dose tolerance is age-dependent — constraints for a 2-year-old differ substantially from a 16-year-old.",
-                "Scatter dose to non-target regions (e.g., scatter to gonads in craniospinal RT) must be minimized and documented."
-              ]}
-            />
-            <QuickRefCard
-              color="#0891B2"
-              title="⚠️ HIGH-RISK LATE EFFECTS TO MONITOR"
-              items={[
-                "Secondary malignancies: risk elevated 3–10× vs adult population; peak latency 10–20 years post-RT.",
-                "Neurocognitive: IQ, memory, processing speed — worse in younger age and with WBI/CSI.",
-                "Endocrine: GH deficiency (pituitary), hypothyroidism (thyroid field scatter), premature ovarian failure.",
-                "Cardiovascular: cardiomyopathy, coronary artery disease (especially combined with anthracyclines — doxorubicin).",
-                "Musculoskeletal: growth plate injury, limb length discrepancy, scoliosis, hypoplasia of soft tissue.",
-                "Dental/Jaw: microdontia, caries, osteoradionecrosis, altered facial growth in young children."
-              ]}
-            />
-            <QuickRefCard
-              color="#059669"
-              title="🎯 TREATMENT PLANNING STRATEGIES"
-              items={[
-                "IMRT/VMAT preferred to minimize dose to normal structures; Proton therapy increasingly first-line where available to eliminate exit dose.",
-                "Always contour full vertebral body (not just cord) for scoliosis assessment; dose symmetry across VB is mandatory.",
-                "Extend OAR contours to include growth plates and developing organs not relevant in adults (e.g., tooth buds, hypothalamus).",
-                "In bilateral pelvic RT, oophoropexy and testicular shielding should be pre-planned with surgery team.",
-                "Utilize Deep-Inspiration Breath Hold (DIBH) or respiratory gating for thoracic/abdominal targets to reduce heart and lung dose.",
-                "4D-CT mandatory for mobile targets; account for tumor motion in ITV to avoid geographic miss requiring field extension into OARs."
-              ]}
-            />
-            <QuickRefCard
-              color="#DC2626"
-              title="💊 CHEMOTHERAPY INTERACTIONS"
-              items={[
-                "Cisplatin + cochlear RT: synergistic ototoxicity — cisplatin lowers cochlear threshold, even moderate RT doses cause grade 3–4 loss.",
-                "Anthracyclines (doxorubicin) + cardiac RT: cumulative cardiotoxicity; combined risk requires cardiologist co-management.",
-                "Vincristine + spinal RT: additive peripheral neuropathy; dose constraint to cord and cauda equina tightened.",
-                "Actinomycin-D: radiation recall and enhanced acute skin/GI toxicity; reduce concurrent RT doses.",
-                "Bleomycin + lung RT: severe pneumonitis risk; V20 < 20% mandatory; avoid high FiO2 perioperatively."
-              ]}
-            />
-          </div>
-        )}
-
-        {/* REFERENCES TAB */}
-        {activeTab === "references" && (
-          <div className="fade-in">
-            {[
-              {
-                category: "Foundational Guidelines",
-                color: "#7C3AED",
-                refs: [
-                  { title: "QUANTEC (2010)", desc: "Quantitative Analyses of Normal Tissue Effects in the Clinic — adapted pediatric thresholds." },
-                  { title: "SIOP / COG Protocols", desc: "Society of Pediatric Oncology protocols for Wilms, medulloblastoma, Ewing sarcoma — embedded dose constraints." },
-                  { title: "Children's Oncology Group (COG) Radiation Guidelines", desc: "Disease-specific pediatric RT guidelines with organ tolerance tables." },
-                  { title: "PENTEC (2021)", desc: "Pediatric Normal Tissue Effects in the Clinic — landmark reference specifically for pediatric OAR constraints." },
-                ]
-              },
-              {
-                category: "Neurological / CNS",
-                color: "#0891B2",
-                refs: [
-                  { title: "Merchant et al. (2009)", desc: "Hippocampal dose, mean brain dose, and intellectual outcomes in pediatric RT — IJROBP." },
-                  { title: "RTOG 0933", desc: "Hippocampal-avoidance whole brain RT; thresholds adapted for pediatric hippocampus preservation." },
-                  { title: "Mulhern et al. (2004)", desc: "Neurocognitive consequences of risk-adapted therapy for childhood medulloblastoma — JNCI." },
-                ]
-              },
-              {
-                category: "Hearing / Cochlea",
-                color: "#059669",
-                refs: [
-                  { title: "SIOP Boston Ototoxicity Scale", desc: "Standard grading tool for cisplatin/RT induced pediatric hearing loss." },
-                  { title: "Hua et al. (2008)", desc: "Cochlear dose constraints for childhood CNS tumors: 30 Gy threshold — Pediatric Blood Cancer." },
-                ]
-              },
-              {
-                category: "Fertility / Gonads",
-                color: "#DC2626",
-                refs: [
-                  { title: "Wallace et al. (2005)", desc: "Ovarian failure following abdominal RT in pediatric patients — dose-response threshold evidence." },
-                  { title: "Shalet (1993)", desc: "Testicular radiosensitivity and dose thresholds for spermatogenesis — Clin Endocrinol." },
-                ]
-              }
-            ].map((cat, i) => (
-              <div key={i} style={{
-                marginBottom: "16px", borderRadius: "12px",
-                border: `1px solid ${cat.color}33`,
-                backgroundColor: "rgba(255,255,255,0.02)", overflow: "hidden"
-              }}>
-                <div style={{
-                  padding: "12px 16px",
-                  borderBottom: `1px solid ${cat.color}22`,
-                  backgroundColor: `${cat.color}11`
-                }}>
-                  <span style={{
-                    fontSize: "11px", fontWeight: 700, color: cat.color,
-                    letterSpacing: "0.1em", fontFamily: "'JetBrains Mono', monospace"
-                  }}>{cat.category.toUpperCase()}</span>
-                </div>
-                {cat.refs.map((ref, j) => (
-                  <div key={j} style={{
-                    padding: "12px 16px",
-                    borderBottom: j < cat.refs.length - 1 ? "1px solid rgba(255,255,255,0.04)" : "none"
-                  }}>
-                    <div style={{ fontSize: "13px", fontWeight: 700, color: "#CBD5E1", marginBottom: "3px" }}>
-                      {ref.title}
-                    </div>
-                    <div style={{ fontSize: "11px", color: "#64748B", lineHeight: 1.6 }}>{ref.desc}</div>
+              <div className="bg-bg-secondary border border-[var(--border-color)] rounded-2xl p-6 shadow-sm">
+                <h3 className="text-xs font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mb-4">Planning Strategies</h3>
+                <ul className="space-y-3">
+                  {[
+                    "Proton therapy increasingly first-line where available to eliminate exit dose.",
+                    "Always contour full vertebral body (not just cord) for scoliosis assessment; dose symmetry across VB is mandatory.",
+                    "Extend contours to include growth plates and developing organs (e.g., tooth buds).",
+                    "Oophoropexy and testicular shielding should be pre-planned with surgery.",
+                    "Utilize DIBH or respiratory gating for thoracic targets."
+                  ].map((item, i) => (
+                    <li key={i} className="flex gap-3 text-sm text-text-secondary leading-relaxed">
+                      <span className="text-emerald-500 mt-1 flex-shrink-0">◆</span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            
+            <div className="bg-bg-secondary border border-[var(--border-color)] rounded-2xl p-6 shadow-sm">
+              <h3 className="text-xs font-black text-rose-600 dark:text-rose-400 uppercase tracking-widest mb-4">Chemotherapy Interactions</h3>
+              <div className="grid sm:grid-cols-2 gap-4">
+                 {[
+                  "Cisplatin + cochlear RT: synergistic ototoxicity.",
+                  "Anthracyclines + cardiac RT: cumulative cardiotoxicity.",
+                  "Vincristine + spinal RT: additive peripheral neuropathy.",
+                  "Actinomycin-D: radiation recall and enhanced acute skin/GI toxicity.",
+                  "Bleomycin + lung RT: severe pneumonitis risk."
+                ].map((item, i) => (
+                  <div key={i} className="flex gap-3 text-sm text-text-secondary leading-relaxed bg-bg-primary p-3 rounded-xl border border-[var(--border-color)]">
+                    <span className="text-rose-500 mt-0.5 flex-shrink-0">◆</span>
+                    {item}
                   </div>
                 ))}
-              </div>
-            ))}
-
-            <div style={{
-              padding: "16px", borderRadius: "12px",
-              backgroundColor: "rgba(245,158,11,0.06)",
-              border: "1px solid rgba(245,158,11,0.2)"
-            }}>
-              <div style={{ fontSize: "11px", fontWeight: 700, color: "#F59E0B", marginBottom: "8px" }}>
-                ⚠️ CLINICAL DISCLAIMER
-              </div>
-              <div style={{ fontSize: "11px", color: "#78716C", lineHeight: 1.7 }}>
-                Constraints presented are evidence-based summaries. Clinical decisions must integrate individual patient factors, treatment intent (curative vs palliative), concurrent therapy, institutional protocol, and multidisciplinary input. Always refer to current COG/SIOP protocols for active treatment decisions. This tool is for educational and reference purposes.
               </div>
             </div>
           </div>
         )}
       </div>
+    </div>
+  );
+}
 
-      <KeyFactsSidebar data={SIDEBAR_DATA} isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} onOpen={() => setIsSidebarOpen(true)} />
+// ─── HELPER COMPONENTS ────────────────────────────────────────────────────────
 
-      {/* ── Bottom safe area ── */}
-      <div style={{ height: "32px" }} />
+function OrganCard({ organ, patientAge }: { organ: any, patientAge: number }) {
+  const [open, setOpen] = useState(false);
+
+  const isAgeRelevant = (ageStr: string, age: number): boolean => {
+    if (isNaN(age)) return false;
+    if (ageStr.includes("All pediatric") || ageStr.includes("Single kidney") || ageStr.includes("Prepubertal") || ageStr.includes("Postpubertal")) return true;
+    if (ageStr.includes("< 3 yrs") && age < 3) return true;
+    if (ageStr.includes("3–6 yrs") && age >= 3 && age <= 6) return true;
+    if (ageStr.includes("> 6 yrs") && age > 6) return true;
+    if (ageStr.includes("< 5 yrs") && age < 5) return true;
+    if (ageStr.includes("5–18 yrs") && age >= 5 && age <= 18) return true;
+    if (ageStr.includes("3–10 yrs") && age >= 3 && age <= 10) return true;
+    if (ageStr.includes("> 10 yrs") && age > 10) return true;
+    if (ageStr.includes("< 13 yrs") && age < 13) return true;
+    if (ageStr.includes("13–18 yrs") && age >= 13 && age <= 18) return true;
+    if (ageStr.includes("3–18 yrs") && age >= 3 && age <= 18) return true;
+    if (ageStr.includes("< 6 yrs") && age < 6) return true;
+    if (ageStr.includes("6–18 yrs") && age >= 6 && age <= 18) return true;
+    if (ageStr.includes("< 10 yrs") && age < 10) return true;
+    if (ageStr.includes("10–18 yrs") && age >= 10 && age <= 18) return true;
+    if (ageStr.includes("< 9 yrs") && age < 9) return true;
+    if (ageStr.includes("9–18 yrs") && age >= 9 && age <= 18) return true;
+    return false;
+  };
+
+  return (
+    <div className="bg-bg-primary border border-[var(--border-color)] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+      <button
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center justify-between p-4 text-left focus:outline-none"
+      >
+        <div className="flex items-center gap-3">
+          <div className="w-1.5 h-6 bg-indigo-500 rounded-full"></div>
+          <span className="text-sm font-bold text-text-primary">{organ.name}</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest hidden sm:inline-block">
+            {organ.ageGroups.length} Age Groups
+          </span>
+          <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+        </div>
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="px-4 pb-4 border-t border-[var(--border-color)]"
+          >
+            <div className="mt-4 space-y-2">
+              {organ.ageGroups.map((row: any, i: number) => {
+                const isHighlighted = isAgeRelevant(row.age, patientAge);
+                const sevCfg = SEVERITY_CONFIG[row.severity as keyof typeof SEVERITY_CONFIG] || SEVERITY_CONFIG.medium;
+                
+                return (
+                  <div 
+                    key={i} 
+                    className={`grid grid-cols-1 sm:grid-cols-[120px_1fr_auto] gap-2 sm:gap-4 p-3 rounded-xl border items-start transition-colors ${
+                      isHighlighted 
+                        ? 'bg-indigo-50/50 dark:bg-indigo-900/20 border-indigo-200 dark:border-indigo-800 ring-1 ring-indigo-200 dark:ring-indigo-800' 
+                        : 'bg-bg-secondary border-[var(--border-color)]'
+                    }`}
+                  >
+                    <div className="text-xs font-bold text-text-secondary pt-0.5 whitespace-nowrap">
+                      {row.age}
+                      {isHighlighted && <span className="ml-2 inline-block w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>}
+                    </div>
+                    
+                    <div className="space-y-1">
+                      <div className="text-sm font-bold text-text-primary">{row.constraint}</div>
+                      <div className="text-xs font-medium text-text-secondary">
+                        <span className="text-slate-400 dark:text-slate-500 font-mono">{row.metric}</span> &middot; {row.risk}
+                      </div>
+                    </div>
+                    
+                    <div className={`mt-2 sm:mt-0 self-start inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-black tracking-widest ${sevCfg.bg} ${sevCfg.text} ${sevCfg.border}`}>
+                      <div className={`w-1.5 h-1.5 rounded-full ${sevCfg.dot}`}></div>
+                      {sevCfg.badge}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            
+            {organ.note && (
+              <div className="mt-4 bg-bg-secondary border border-[var(--border-color)] rounded-xl p-3 flex gap-3">
+                <BookOpen className="w-4 h-4 text-slate-400 flex-shrink-0 mt-0.5" />
+                <p className="text-xs font-medium text-text-secondary leading-relaxed">
+                  {organ.note}
+                </p>
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

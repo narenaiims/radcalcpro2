@@ -36,6 +36,9 @@ const TCPPage: React.FC = () => {
   const [logN0, setLogN0] = useState<number>(Math.log10(TUMOUR_DATABASE[0].n0_default));
   const [ntcpD50, setNtcpD50] = useState<string>('65');
   const [ntcpGamma, setNtcpGamma] = useState<string>('2');
+  const [useRepop, setUseRepop] = useState<boolean>(false);
+  const [tpot, setTpot] = useState<string>('5');
+  const [tk, setTk] = useState<string>('21');
 
   const nDose = parseFloat(dose) || 0;
   const nFx = parseInt(fractions) || 1;
@@ -43,13 +46,21 @@ const TCPPage: React.FC = () => {
   const n0 = Math.pow(10, logN0);
   const d50 = parseFloat(ntcpD50) || 65;
   const gamma = parseFloat(ntcpGamma) || 2;
+  const nTpot = parseFloat(tpot) || 5;
+  const nTk = parseFloat(tk) || 21;
 
   // TCP Calculation (LQ-Poisson Model)
-  const calculateTCP = (D: number, d: number, alpha: number, beta: number, N0: number) => {
+  const calculateTCP = (D: number, d: number, alpha: number, beta: number, N0: number, applyRepop: boolean) => {
     if (D <= 0 || d <= 0) return 0;
     const sf_per_fx = Math.exp(-alpha * d - beta * d * d);
     const n = D / d;
-    const sf_total = Math.pow(sf_per_fx, n);
+    let sf_total = Math.pow(sf_per_fx, n);
+    if (applyRepop && nTpot > 0) {
+       const ott = n * (7 / 5); // Approximate OTT based on 5 fractions per week
+       const daysOverTk = Math.max(0, ott - nTk);
+       const repopFactor = Math.exp(Math.LN2 * daysOverTk / nTpot);
+       sf_total = sf_total * repopFactor;
+    }
     return Math.exp(-N0 * sf_total) * 100;
   };
 
@@ -63,18 +74,22 @@ const TCPPage: React.FC = () => {
   const results = useMemo(() => {
     if (nDose <= 0 || dpf <= 0) return null;
     const { alpha, beta } = selectedTumour;
-    const tcp = calculateTCP(nDose, dpf, alpha, beta, n0);
+    const tcp = calculateTCP(nDose, dpf, alpha, beta, n0, useRepop);
     const ntcp = calculateNTCP(nDose, d50, gamma);
     const sf_per_fx = Math.exp(-alpha * dpf - beta * dpf * dpf);
-    const sf_total = Math.pow(sf_per_fx, nFx);
+    let sf_total = Math.pow(sf_per_fx, nFx);
+    if (useRepop && nTpot > 0) {
+       const ott = nFx * (7 / 5);
+       sf_total = sf_total * Math.exp(Math.LN2 * Math.max(0, ott - nTk) / nTpot);
+    }
     return { tcp, ntcp, sf_per_fx, sf_total };
-  }, [nDose, dpf, nFx, selectedTumour, n0, d50, gamma]);
+  }, [nDose, dpf, nFx, selectedTumour, n0, d50, gamma, useRepop, nTpot, nTk]);
 
   const chartData = useMemo(() => {
     const data = [];
     const { alpha, beta } = selectedTumour;
     for (let D = 0; D <= 120; D += 2) {
-      const tcpVal = calculateTCP(D, dpf, alpha, beta, n0);
+      const tcpVal = calculateTCP(D, dpf, alpha, beta, n0, useRepop);
       const ntcpVal = calculateNTCP(D, d50, gamma);
       const window = Math.max(0, tcpVal - ntcpVal);
       data.push({
@@ -85,7 +100,7 @@ const TCPPage: React.FC = () => {
       });
     }
     return data;
-  }, [selectedTumour, n0, dpf, d50, gamma]);
+  }, [selectedTumour, n0, dpf, d50, gamma, useRepop, nTpot, nTk]);
 
   const handleTumourChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const tumour = TUMOUR_DATABASE.find(t => t.site === e.target.value);
@@ -154,7 +169,7 @@ const TCPPage: React.FC = () => {
             {/* Tumour Selection */}
             <div className="bg-bg-primary rounded-3xl border border-[var(--border-color)] p-6 shadow-2xs space-y-4">
               <div>
-                <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-3">Tumour Type</label>
+                <label className="block label-micro mb-3">Tumour Type</label>
                 <select 
                   value={selectedTumour.site}
                   onChange={handleTumourChange}
@@ -168,15 +183,15 @@ const TCPPage: React.FC = () => {
               
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-bg-secondary rounded-2xl p-4 border border-slate-100">
-                  <p className="text-[10px] text-text-secondary font-black uppercase tracking-widest mb-1">α (Gy⁻¹)</p>
+                  <p className="text-xs text-text-secondary font-black uppercase tracking-widest mb-1">α (Gy⁻¹)</p>
                   <p className="text-xl font-black text-text-primary">{selectedTumour.alpha}</p>
                 </div>
                 <div className="bg-bg-secondary rounded-2xl p-4 border border-slate-100">
-                  <p className="text-[10px] text-text-secondary font-black uppercase tracking-widest mb-1">β (Gy⁻²)</p>
+                  <p className="text-xs text-text-secondary font-black uppercase tracking-widest mb-1">β (Gy⁻²)</p>
                   <p className="text-xl font-black text-text-primary">{selectedTumour.beta}</p>
                 </div>
               </div>
-              <p className="text-[10px] text-text-secondary italic font-medium px-1 leading-relaxed">
+              <p className="text-xs text-text-secondary italic font-medium px-1 leading-relaxed">
                 Source: {selectedTumour.citation}
               </p>
             </div>
@@ -184,7 +199,7 @@ const TCPPage: React.FC = () => {
             {/* Clonogens Slider */}
             <div className="bg-bg-primary rounded-3xl border border-[var(--border-color)] p-6 shadow-2xs">
               <div className="flex justify-between items-center mb-4">
-                <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest">Initial Clonogens (N₀)</label>
+                <label className="block label-micro">Initial Clonogens (N₀)</label>
                 <div className="px-3 py-1 bg-sky-50 text-sky-700 rounded-lg text-xs font-black">
                   10^{logN0.toFixed(1)}
                 </div>
@@ -194,7 +209,7 @@ const TCPPage: React.FC = () => {
                 min="5" max="10" step="0.1"
                 value={logN0}
                 onChange={(e) => setLogN0(parseFloat(e.target.value))}
-                className="w-full accent-sky-600 h-1.5 bg-black/5 dark:bg-white/5 rounded-lg appearance-none cursor-pointer"
+                className="w-full accent-sky-600 h-1.5 bg-white rounded-lg appearance-none cursor-pointer"
               />
               <div className="mt-4 p-4 bg-sky-50 rounded-2xl border border-sky-100/50">
                 <p className="text-[11px] text-sky-800 leading-relaxed font-medium">
@@ -203,50 +218,90 @@ const TCPPage: React.FC = () => {
               </div>
             </div>
 
+            {/* Repopulation Input */}
+            <div className="bg-bg-primary rounded-3xl border border-[var(--border-color)] p-6 shadow-2xs">
+              <div className="flex items-center gap-3 mb-4">
+                <input 
+                  type="checkbox"
+                  checked={useRepop}
+                  onChange={(e) => setUseRepop(e.target.checked)}
+                  className="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+                />
+                <label className="block label-micro">Apply Repopulation Correction</label>
+              </div>
+              
+              {useRepop && (
+                <div className="space-y-4 pt-2 border-t border-slate-100">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-[11px] font-black text-text-secondary uppercase tracking-widest mb-1">Tk (days)</label>
+                      <NumberInput 
+                        value={tk}
+                        onChange={(e) => setTk(e.target.value)}
+                        className="input-premium w-full !text-base !px-4 !py-3"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-black text-text-secondary uppercase tracking-widest mb-1">T_pot (days)</label>
+                      <NumberInput 
+                        value={tpot}
+                        onChange={(e) => setTpot(e.target.value)}
+                        className="input-premium w-full !text-base !px-4 !py-3"
+                      />
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-text-muted leading-relaxed font-medium px-1">
+                    Tk: Kick-off time for accelerated repopulation.<br/>
+                    T_pot: Potential doubling time.
+                  </p>
+                </div>
+              )}
+            </div>
+
             {/* Dose Inputs */}
             <div className="bg-bg-primary rounded-3xl border border-[var(--border-color)] p-6 shadow-2xs space-y-5">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">Total Dose (Gy)</label>
+                  <label className="block label-micro mb-2">Total Dose (Gy)</label>
                   <NumberInput 
                     value={dose}
                     onChange={(e) => setDose(e.target.value)}
-                    className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-2xl px-4 py-3 text-2xl font-black text-text-primary focus:ring-2 focus:ring-sky-500 outline-none transition shadow-inner"
+                    className="input-premium w-full !text-2xl !font-black !px-4 !py-3"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">Fractions</label>
+                  <label className="block label-micro mb-2">Fractions</label>
                   <NumberInput 
                     value={fractions}
                     onChange={(e) => setFractions(e.target.value)}
-                    className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-2xl px-4 py-3 text-2xl font-black text-text-primary focus:ring-2 focus:ring-sky-500 outline-none transition shadow-inner"
+                    className="input-premium w-full !text-2xl !font-black !px-4 !py-3"
                   />
                 </div>
               </div>
               <div className="bg-sky-600 rounded-2xl p-4 text-center shadow-lg shadow-sky-200">
-                <p className="text-[10px] text-sky-100 font-black uppercase tracking-widest mb-1">Dose per fraction</p>
+                <p className="text-xs text-sky-100 font-black uppercase tracking-widest mb-1">Dose per fraction</p>
                 <p className="text-2xl font-black text-text-primary tracking-tight">{dpf.toFixed(2)} Gy</p>
               </div>
             </div>
 
             {/* NTCP Parameters */}
             <div className="bg-bg-primary rounded-3xl border border-[var(--border-color)] p-6 shadow-2xs space-y-4">
-              <h3 className="text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">NTCP Model (Sigmoid)</h3>
+              <h3 className="label-micro mb-2">NTCP Model (Sigmoid)</h3>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">D₅₀ (Gy)</label>
+                  <label className="block label-micro mb-2">D₅₀ (Gy)</label>
                   <NumberInput 
                     value={ntcpD50}
                     onChange={(e) => setNtcpD50(e.target.value)}
-                    className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-2xl px-4 py-3 text-lg font-black text-text-primary focus:ring-2 focus:ring-sky-500 outline-none transition"
+                    className="input-premium w-full !text-lg !font-black !px-4 !py-3"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">γ₅₀ (Slope)</label>
+                  <label className="block label-micro mb-2">γ₅₀ (Slope)</label>
                   <NumberInput 
                     value={ntcpGamma}
                     onChange={(e) => setNtcpGamma(e.target.value)}
-                    className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-2xl px-4 py-3 text-lg font-black text-text-primary focus:ring-2 focus:ring-sky-500 outline-none transition"
+                    className="input-premium w-full !text-lg !font-black !px-4 !py-3"
                   />
                 </div>
               </div>
@@ -266,7 +321,7 @@ const TCPPage: React.FC = () => {
                 <div className="relative z-10">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
-                    <p className="text-[10px] font-black text-text-secondary uppercase tracking-widest">TCP (Tumour Control)</p>
+                    <p className="label-micro">TCP (Tumour Control)</p>
                   </div>
                   <h2 className="text-6xl font-black text-text-primary tracking-tighter">
                     {results ? results.tcp.toFixed(1) : '0.0'}<span className="text-2xl ml-1 text-text-secondary">%</span>
@@ -286,7 +341,7 @@ const TCPPage: React.FC = () => {
                 <div className="relative z-10">
                   <div className="flex items-center gap-2 mb-2">
                     <div className="w-2 h-2 rounded-full bg-rose-500"></div>
-                    <p className="text-[10px] font-black text-text-secondary uppercase tracking-widest">NTCP (OAR Risk)</p>
+                    <p className="label-micro">NTCP (OAR Risk)</p>
                   </div>
                   <h2 className="text-6xl font-black text-text-primary tracking-tighter">
                     {results ? results.ntcp.toFixed(1) : '0.0'}<span className="text-2xl ml-1 text-text-secondary">%</span>
@@ -303,9 +358,9 @@ const TCPPage: React.FC = () => {
               <div className="flex justify-between items-center">
                 <div className="space-y-1">
                   <h3 className="text-xs font-black text-text-primary uppercase tracking-widest">Therapeutic Window Plot</h3>
-                  <p className="text-[10px] font-medium text-text-secondary uppercase tracking-wider">LQ-Poisson (TCP) vs Sigmoid (NTCP)</p>
+                  <p className="text-xs font-medium text-text-secondary uppercase tracking-wider">LQ-Poisson (TCP) vs Sigmoid (NTCP)</p>
                 </div>
-                <Link to="/ntcp" className="flex items-center gap-2 px-3 py-1.5 bg-sky-50 text-sky-600 rounded-xl text-[10px] font-black hover:bg-sky-100 transition-colors">
+                <Link to="/ntcp" className="flex items-center gap-2 px-3 py-1.5 bg-sky-50 text-sky-600 rounded-xl text-xs font-black hover:bg-sky-100 transition-colors">
                   <Layers size={14} />
                   DETAILED NTCP
                 </Link>
@@ -369,7 +424,7 @@ const TCPPage: React.FC = () => {
             {results && (
               <div className="bg-bg-primary rounded-3xl border border-[var(--border-color)] p-8 shadow-sm">
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="p-2 bg-black/5 dark:bg-white/5 rounded-xl">
+                  <div className="p-2 bg-white rounded-xl">
                     <Calculator size={18} className="text-slate-600" />
                   </div>
                   <h4 className="text-xs font-black text-text-primary uppercase tracking-widest">Model Validation (Show Working)</h4>
@@ -378,12 +433,12 @@ const TCPPage: React.FC = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 font-mono text-[11px]">
                   <div className="space-y-4">
                     <div className="p-4 bg-bg-secondary rounded-2xl border border-slate-100">
-                      <p className="text-[9px] font-black text-text-secondary uppercase tracking-widest mb-2">Step 1: Cell Survival</p>
+                      <p className="text-[11px] font-black text-text-secondary uppercase tracking-widest mb-2">Step 1: Cell Survival</p>
                       <p className="text-text-primary">SF_fx = exp(-αd - βd²)</p>
                       <p className="text-sky-600 font-bold mt-1">= {results.sf_per_fx.toExponential(3)}</p>
                     </div>
                     <div className="p-4 bg-bg-secondary rounded-2xl border border-slate-100">
-                      <p className="text-[9px] font-black text-text-secondary uppercase tracking-widest mb-2">Step 2: Total Survival</p>
+                      <p className="text-[11px] font-black text-text-secondary uppercase tracking-widest mb-2">Step 2: Total Survival</p>
                       <p className="text-text-primary">SF_total = (SF_fx)^n</p>
                       <p className="text-sky-600 font-bold mt-1">= {results.sf_total.toExponential(3)}</p>
                     </div>
@@ -391,12 +446,12 @@ const TCPPage: React.FC = () => {
                   
                   <div className="space-y-4">
                     <div className="p-4 bg-bg-secondary rounded-2xl border border-slate-100">
-                      <p className="text-[9px] font-black text-text-secondary uppercase tracking-widest mb-2">Step 3: Poisson TCP</p>
+                      <p className="text-[11px] font-black text-text-secondary uppercase tracking-widest mb-2">Step 3: Poisson TCP</p>
                       <p className="text-text-primary">TCP = exp(-N₀ · SF_total)</p>
                       <p className="text-emerald-600 font-bold mt-1">= {results.tcp.toFixed(4)}%</p>
                     </div>
                     <div className="p-4 bg-bg-secondary rounded-2xl border border-slate-100">
-                      <p className="text-[9px] font-black text-text-secondary uppercase tracking-widest mb-2">Plan Details</p>
+                      <p className="text-[11px] font-black text-text-secondary uppercase tracking-widest mb-2">Plan Details</p>
                       <p className="text-text-muted font-medium">{nDose} Gy / {nFx} Fx / {dpf.toFixed(2)} Gy per Fx</p>
                     </div>
                   </div>

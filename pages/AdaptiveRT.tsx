@@ -11,7 +11,7 @@ const ART_TYPES = [
   {
     id: "online",
     name: "Online ART",
-    icon: <Zap className="w-5 h-5 text-amber-600 dark:text-amber-400" />,
+    icon: <Zap className="w-5 h-5 text-amber-600" />,
     description: "Adaptation performed while the patient is on the treatment couch.",
     pros: ["Accounts for daily anatomical changes", "Maximal normal tissue sparing", "Enables margin reduction"],
     cons: ["Time-consuming (patient on couch)", "Requires fast auto-contouring and planning", "Intensive QA requirements"],
@@ -20,7 +20,7 @@ const ART_TYPES = [
   {
     id: "offline",
     name: "Offline ART",
-    icon: <Layers className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />,
+    icon: <Layers className="w-5 h-5 text-cyan-600" />,
     description: "Adaptation performed between fractions based on imaging trends.",
     pros: ["Less time pressure", "Standard QA processes can be used", "Better for systematic changes (e.g., weight loss)"],
     cons: ["Does not account for daily random variations", "Requires additional planning time between fractions"],
@@ -196,7 +196,7 @@ export default function AdaptiveRT() {
     if (score >= 5 || calcState.oarStatus === "exceeded") {
       return { text: "RE-PLAN REQUIRED", color: "text-red-400", bg: "bg-red-500/10", border: "border-red-500/20", glow: "shadow-[0_0_30px_rgba(239,68,68,0.3)]", dot: "bg-red-500", score };
     } else if (score >= 3) {
-      return { text: "MONITOR & REVIEW", color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/20", glow: "shadow-[0_0_30px_rgba(245,158,11,0.3)]", dot: "bg-amber-500", score };
+      return { text: "MONITOR & REVIEW", color: "text-amber-600", bg: "bg-amber-500/10", border: "border-amber-500/20", glow: "shadow-[0_0_30px_rgba(245,158,11,0.3)]", dot: "bg-amber-500", score };
     } else {
       return { text: "CONTINUE TREATMENT", color: "text-green-400", bg: "bg-green-500/10", border: "border-green-500/20", glow: "shadow-[0_0_30px_rgba(34,197,94,0.3)]", dot: "bg-green-500", score };
     }
@@ -285,7 +285,7 @@ export default function AdaptiveRT() {
           <ExportButton report={reportData} />
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-black/10 text-text-primary text-xs font-semibold rounded-lg transition"
             title="Reset to defaults"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -296,7 +296,7 @@ export default function AdaptiveRT() {
 
       <main className="space-y-6">
         {/* Main Tabs */}
-        <div className="flex overflow-x-auto hide-scrollbar gap-1 p-1 bg-black/5 dark:bg-white/5 rounded-xl w-fit border border-[var(--border-color)]">
+        <div className="flex overflow-x-auto hide-scrollbar gap-1 p-1 bg-white rounded-xl w-fit border border-[var(--border-color)]">
           {[
             { id: "overview", label: "Overview", icon: <Activity className="w-4 h-4" /> },
             { id: "calculators", label: "Calculators", icon: <Calculator className="w-4 h-4" /> },
@@ -308,7 +308,7 @@ export default function AdaptiveRT() {
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap ${
                 mainTab === tab.id 
                   ? "bg-bg-primary text-sky-700 shadow-sm border border-[var(--border-color)]" 
-                  : "text-slate-600 hover:text-text-primary hover:bg-black/10 dark:hover:bg-white/10/60"
+                  : "text-slate-600 hover:text-text-primary hover:bg-black/10"
               }`}
             >
               {tab.icon}
@@ -342,7 +342,7 @@ export default function AdaptiveRT() {
                   <h3 className="text-lg font-bold text-text-primary">ART Strategies</h3>
                 </div>
                 
-                <div className="flex gap-2 p-1 bg-black/5 dark:bg-white/5 rounded-xl w-fit border border-[var(--border-color)]">
+                <div className="flex gap-2 p-1 bg-white rounded-xl w-fit border border-[var(--border-color)]">
                   {ART_TYPES.map(type => (
                     <button
                       key={type.id}
@@ -350,7 +350,7 @@ export default function AdaptiveRT() {
                       className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
                         activeArtTab === type.id 
                           ? "bg-bg-primary text-sky-700 shadow-sm border border-[var(--border-color)]" 
-                          : "text-slate-600 hover:text-text-primary hover:bg-black/10 dark:hover:bg-white/10/60"
+                          : "text-slate-600 hover:text-text-primary hover:bg-black/10"
                       }`}
                     >
                       {type.name}
@@ -407,7 +407,7 @@ export default function AdaptiveRT() {
                            <h5 className="text-xs font-bold text-text-muted uppercase tracking-wider mb-2">Examples</h5>
                            <div className="flex flex-wrap gap-2">
                               {type.examples.map((ex, i) => (
-                                <span key={i} className="px-3 py-1 bg-black/5 dark:bg-white/5 border border-[var(--border-color)] rounded-full text-xs font-medium text-text-primary">
+                                <span key={i} className="px-3 py-1 bg-white border border-[var(--border-color)] rounded-full text-xs font-medium text-text-primary">
                                   {ex}
                                 </span>
                               ))}
@@ -562,7 +562,7 @@ export default function AdaptiveRT() {
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-xs font-bold text-text-muted uppercase">Dose/Fx (Gy)</label>
+                        <label className="text-xs font-bold text-text-muted uppercase">DOSE / FR (GY)</label>
                         <NumberInput 
                           value={eqd2State.dosePerFx}
                           onChange={e => setEqd2State({...eqd2State, dosePerFx: Number(e.target.value)})}
@@ -684,7 +684,7 @@ export default function AdaptiveRT() {
                   </div>
                   <div className="flex items-center gap-3">
                     <div className="text-xs font-bold text-slate-600">{checklistProgress}% Complete</div>
-                    <div className="w-24 h-2 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden border border-[var(--border-color)]">
+                    <div className="w-24 h-2 bg-white rounded-full overflow-hidden border border-[var(--border-color)]">
                       <div 
                         className="h-full bg-sky-600 transition-all duration-500 ease-out"
                         style={{ width: `${checklistProgress}%` }}
@@ -704,7 +704,7 @@ export default function AdaptiveRT() {
                             className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${
                               checkedItems[item.id] 
                                 ? "bg-sky-50/60 border-sky-300" 
-                                : "bg-bg-secondary/50 border-[var(--border-color)] hover:border-slate-300 hover:bg-black/5 dark:bg-white/5/50"
+                                : "bg-bg-secondary/50 border-[var(--border-color)] hover:border-slate-300 hover:bg-white/50"
                             }`}
                           >
                             <div className="mt-0.5">
@@ -768,7 +768,7 @@ export default function AdaptiveRT() {
                 </div>
                 <button 
                   onClick={() => setShowUrgentModal(false)}
-                  className="p-1 text-text-secondary hover:text-text-primary hover:bg-black/5 dark:bg-white/5 rounded-lg transition-colors"
+                  className="p-1 text-text-secondary hover:text-text-primary hover:bg-white rounded-lg transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -798,7 +798,7 @@ export default function AdaptiveRT() {
               <div className="p-4 bg-bg-secondary border-t border-[var(--border-color)] flex justify-end">
                 <button 
                   onClick={() => setShowUrgentModal(false)}
-                  className="px-4 py-2 bg-black/10 dark:bg-white/10 hover:bg-bg-secondary text-text-primary text-xs font-semibold rounded-lg transition-colors"
+                  className="px-4 py-2 bg-black/10 hover:bg-bg-secondary text-text-primary text-xs font-semibold rounded-lg transition-colors"
                 >
                   Acknowledge
                 </button>

@@ -96,7 +96,7 @@ export const ROUTES = [
   { path:'/radiation-mechanism', label:'Radiation Mechanisms', group:'Education',    icon: Dna,           keywords:['mechanisms', 'direct', 'indirect'] },
   { path:'/cell-survival',     label:'Cell Survival Curves', group:'Education',     icon: Activity,      keywords:['survival', 'curves', 'lq'] },
   { path:'/proton-therapy',    label:'Proton Therapy Ref',  group:'Education',     icon: Zap,           keywords:['protons', 'bragg', 'peak'] },
-  { path:'/',  label:'Viva Definitions',    group:'Education',     icon: FileText,      keywords:['viva', 'definitions', 'exam'] },
+  { path:'/viva-definitions',  label:'Viva Definitions',    group:'Education',     icon: FileText,      keywords:['viva', 'definitions', 'exam'] },
   { path:'/radiation-history', label:'History of Oncology', group:'Education',     icon: HistoryIcon,   keywords:['history', 'discovery', 'roentgen'] },
   { path:'/about',             label:'About',               group:'Education',     icon: User,          keywords:['developer', 'contact', 'about'] },
 ];
@@ -352,7 +352,7 @@ const Header: React.FC = () => {
                 {searchQuery.trim() === '' ? (
                   <div className="space-y-6">
                     <div>
-                      <h3 className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-3">Suggested Categories</h3>
+                      <h3 className="text-xs font-black text-zinc-400 uppercase tracking-widest mb-3">Suggested Categories</h3>
                       <div className="flex flex-wrap gap-2">
                         {(Object.keys(GROUPS) as GroupName[]).map(g => (
                           <button 
@@ -366,7 +366,7 @@ const Header: React.FC = () => {
                       </div>
                     </div>
                     <div>
-                      <h3 className="text-[10px] font-black text-zinc-400 uppercase tracking-widest mb-3">Popular Tools</h3>
+                      <h3 className="text-xs font-black text-zinc-400 uppercase tracking-widest mb-3">Popular Tools</h3>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {ROUTES.slice(0, 6).map(r => (
                           <Link 
@@ -442,15 +442,15 @@ const Header: React.FC = () => {
         <div className="flex flex-col min-h-full">
           {/* Brand Header */}
           <div 
-            className="bg-zinc-900 px-4 pb-4 flex items-center gap-3"
+            className="bg-white border-b border-zinc-200 px-4 pb-4 flex items-center gap-3"
             style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}
           >
             <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center hover:scale-105 transition-transform flex-shrink-0">
               <Activity className="w-5 h-5 text-white" />
             </div>
             <div className="flex flex-col min-w-0">
-              <span className="text-white font-black tracking-tight leading-tight text-base truncate">RAD ONCO PRO 2</span>
-              <span className="text-[9px] text-emerald-400 font-bold tracking-widest truncate">CALCULATORS</span>
+              <span className="text-slate-900 font-black tracking-tight leading-tight text-base truncate">RAD ONCO PRO 2</span>
+              <span className="text-[11px] text-slate-500 font-bold tracking-widest truncate">CALCULATORS</span>
             </div>
           </div>
           
@@ -519,7 +519,7 @@ const Header: React.FC = () => {
               <RotateCcw className="w-3 h-3" />
               <span>Clear Data</span>
             </button>
-            <span className="text-[9px] font-bold tracking-widest text-zinc-400">V2.4 CLINICAL</span>
+            <span className="text-[11px] font-bold tracking-widest text-zinc-400">V2.4 CLINICAL</span>
           </div>
         </div>
       </div>

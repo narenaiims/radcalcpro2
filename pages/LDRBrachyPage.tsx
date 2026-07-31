@@ -275,7 +275,7 @@ const LDRBrachyPage: React.FC = () => {
           <ExportButton report={reportData} />
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-black/10 text-text-primary text-xs font-semibold rounded-lg transition"
             title="Reset to defaults"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -285,7 +285,7 @@ const LDRBrachyPage: React.FC = () => {
       </div>
 
       {/* Mode Selector */}
-      <div className="flex p-1 bg-black/5 dark:bg-white/5 rounded-xl w-fit border border-[var(--border-color)]">
+      <div className="flex p-1 bg-white rounded-xl w-fit border border-[var(--border-color)]">
         <button 
           onClick={() => setMode('temporary')}
           className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${mode === 'temporary' ? 'bg-bg-secondary text-text-primary shadow-2xs' : 'text-slate-600 hover:text-text-primary'}`}
@@ -308,52 +308,52 @@ const LDRBrachyPage: React.FC = () => {
             <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-5 shadow-2xs space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-slate-600">Total Dose (Gy)</label>
+                  <label className="block label-micro">Total Dose (Gy)</label>
                   <NumberInput 
                     inputMode="decimal"
                     value={dose} onChange={(e) => setDose(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                    className="input-premium w-full !text-base !px-4 !py-3"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-slate-600">{mode === 'temporary' ? 'Dose Rate (Gy/h)' : 'Initial Rate (Gy/h)'}</label>
+                  <label className="block label-micro">{mode === 'temporary' ? 'Dose Rate (Gy/h)' : 'Initial Rate (Gy/h)'}</label>
                   <NumberInput 
                     inputMode="decimal" step="0.01"
                     value={doseRate} onChange={(e) => setDoseRate(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                    className="input-premium w-full !text-base !px-4 !py-3"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-slate-600">α/β Ratio (Gy)</label>
+                  <label className="block label-micro">α/β Ratio (Gy)</label>
                   <NumberInput 
                     inputMode="decimal" step="0.1"
                     value={alphaBeta} onChange={(e) => setAlphaBeta(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                    className="input-premium w-full !text-base !px-4 !py-3"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-[11px] font-semibold text-slate-600">Repair T½ (hours)</label>
+                  <label className="block label-micro">Repair T½ (hours)</label>
                   <NumberInput 
                     inputMode="decimal" step="0.1"
                     value={tHalfRepair} onChange={(e) => setTHalfRepair(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                    className="input-premium w-full !text-base !px-4 !py-3"
                   />
                 </div>
               </div>
 
               {mode === 'permanent' && (
                 <div className="space-y-1 pt-3 border-t border-slate-100">
-                  <label className="block text-[11px] font-semibold text-slate-600">Physical T½ (hours)</label>
+                  <label className="block label-micro">Physical T½ (hours)</label>
                   <div className="flex gap-2">
                     <NumberInput 
                       inputMode="decimal"
                       value={tHalfPhysical} onChange={(e) => setTHalfPhysical(e.target.value)}
                       className="flex-grow px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
                     />
-                    <div className="flex items-center px-3 bg-black/5 dark:bg-white/5 rounded-lg text-xs text-slate-600 font-mono font-bold">
+                    <div className="flex items-center px-3 bg-white rounded-lg text-xs text-slate-600 font-mono font-bold">
                       {(parseFloat(tHalfPhysical) / 24).toFixed(1)} Days
                     </div>
                   </div>
@@ -388,7 +388,7 @@ const LDRBrachyPage: React.FC = () => {
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-1">
-                      <label className="block text-[11px] font-semibold text-slate-600">Fast Fraction (A)</label>
+                      <label className="block label-micro">Fast Fraction (A)</label>
                       <NumberInput 
                         inputMode="decimal" step="0.1" min="0" max="1"
                         value={fastFraction} onChange={(e) => setFastFraction(e.target.value)}
@@ -396,7 +396,7 @@ const LDRBrachyPage: React.FC = () => {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="block text-[11px] font-semibold text-slate-600">Slow T½ (h)</label>
+                      <label className="block label-micro">Slow T½ (h)</label>
                       <NumberInput 
                         inputMode="decimal" step="0.1"
                         value={tHalfSlow} onChange={(e) => setTHalfSlow(e.target.value)}
@@ -438,7 +438,7 @@ const LDRBrachyPage: React.FC = () => {
                 <div className="flex items-start gap-3">
                   <Activity className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                   <div>
-                    <h4 className="text-[10px] font-bold text-emerald-800 uppercase tracking-wider mb-1">Clinical Context</h4>
+                    <h4 className="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-1">Clinical Context</h4>
                     <p className="text-xs text-emerald-950 leading-relaxed font-medium">{selectedPreset.clinicalContext}</p>
                   </div>
                 </div>
@@ -453,14 +453,14 @@ const LDRBrachyPage: React.FC = () => {
             <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted">Biological Effect</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-6 flex flex-col items-center text-center shadow-2xs">
-                <p className="text-[10px] font-bold text-amber-800 uppercase tracking-wider mb-2">Chronic BED_{alphaBeta}</p>
+                <p className="text-xs font-bold text-amber-800 uppercase tracking-wider mb-2">Chronic BED_{alphaBeta}</p>
                 <p className="text-5xl font-extrabold font-mono text-amber-950 leading-none tracking-tight">
                   {results.bed.toFixed(1)}
                 </p>
                 <p className="text-xs text-amber-800 mt-3 font-bold">Gy_{alphaBeta}</p>
               </div>
               <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-6 flex flex-col items-center text-center shadow-2xs">
-                <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider mb-2">{mode === 'permanent' ? 'Acute BED' : 'EQD2'}</p>
+                <p className="text-xs font-bold text-text-muted uppercase tracking-wider mb-2">{mode === 'permanent' ? 'Acute BED' : 'EQD2'}</p>
                 <p className="text-5xl font-extrabold font-mono text-text-primary leading-none tracking-tight">
                   {mode === 'permanent' ? results.bedAcute.toFixed(1) : results.eqd2.toFixed(1)}
                 </p>
@@ -477,7 +477,7 @@ const LDRBrachyPage: React.FC = () => {
               <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] overflow-hidden shadow-2xs">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-bg-secondary border-b border-[var(--border-color)] text-slate-600 text-[10px] font-bold uppercase tracking-wider">
+                    <tr className="bg-bg-secondary border-b border-[var(--border-color)] text-slate-600 text-xs font-bold uppercase tracking-wider">
                       <th className="p-3">Regime</th>
                       <th className="p-3">Rate (Gy/h)</th>
                       <th className="p-3">BED_{alphaBeta}</th>
@@ -492,13 +492,13 @@ const LDRBrachyPage: React.FC = () => {
                         <td className="p-3 font-mono font-bold text-amber-800">{row.bed.toFixed(1)}</td>
                         <td className="p-3">
                           <div className="flex items-center gap-2">
-                            <div className="h-1.5 bg-black/5 dark:bg-white/5 rounded-full flex-grow overflow-hidden">
+                            <div className="h-1.5 bg-white rounded-full flex-grow overflow-hidden">
                               <div 
                                 className="h-full bg-amber-500 rounded-full" 
                                 style={{ width: `${(row.bed / comparisonData[2].bed) * 100}%` }}
                               />
                             </div>
-                            <span className="text-[10px] font-mono text-text-muted font-bold">
+                            <span className="text-xs font-mono text-text-muted font-bold">
                               {((row.bed / comparisonData[0].bed) * 100).toFixed(0)}%
                             </span>
                           </div>
@@ -519,11 +519,11 @@ const LDRBrachyPage: React.FC = () => {
               <h2 className="text-xs font-bold uppercase tracking-wider text-text-muted">Decay Parameters</h2>
               <div className="grid grid-cols-2 gap-3">
                 <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-4 shadow-2xs">
-                  <p className="text-[10px] text-text-muted uppercase font-bold mb-1">Decay Const (λ)</p>
+                  <p className="text-xs text-text-muted uppercase font-bold mb-1">Decay Const (λ)</p>
                   <p className="text-base font-mono font-bold text-text-primary">{results.lambda.toExponential(3)} h⁻¹</p>
                 </div>
                 <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-4 shadow-2xs">
-                  <p className="text-[10px] text-text-muted uppercase font-bold mb-1">Repair Const (μ)</p>
+                  <p className="text-xs text-text-muted uppercase font-bold mb-1">Repair Const (μ)</p>
                   <p className="text-base font-mono font-bold text-text-primary">{results.mu.toFixed(4)} h⁻¹</p>
                 </div>
               </div>

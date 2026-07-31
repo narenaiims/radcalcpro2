@@ -227,7 +227,7 @@ const HDRBrachyPage: React.FC = () => {
           {totalEQD2 > 0 && <ExportButton report={reportData} />}
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-black/10 text-text-primary text-xs font-semibold rounded-lg transition"
             title="Reset to defaults"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -266,21 +266,21 @@ const HDRBrachyPage: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">Total Dose (Gy)</label>
+                <label className="block label-micro mb-2">Total Dose (Gy)</label>
                 <NumberInput
                   step="0.5"
                   value={ebrtTotal}
                   onChange={e => setEbrtTotal(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                  className="input-premium w-full !text-base !px-4 !py-3"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">Dose/Fx (Gy)</label>
+                <label className="block label-micro mb-2">DOSE / FR (GY)</label>
                 <NumberInput
                   step="0.1"
                   value={ebrtDpf}
                   onChange={e => setEbrtDpf(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                  className="input-premium w-full !text-base !px-4 !py-3"
                 />
               </div>
             </div>
@@ -300,32 +300,32 @@ const HDRBrachyPage: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">Dose/Fx (Gy)</label>
+                <label className="block label-micro mb-2">DOSE / FR (GY)</label>
                 <NumberInput
                   step="0.5"
                   value={dpf}
                   onChange={e => setDpf(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                  className="input-premium w-full !text-base !px-4 !py-3"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">Fractions (#)</label>
+                <label className="block label-micro mb-2">Fractions (#)</label>
                 <NumberInput
                   step="1"
                   value={fx}
                   onChange={e => setFx(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                  className="input-premium w-full !text-base !px-4 !py-3"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600 mb-1">Tumour α/β Ratio (Gy)</label>
+              <label className="block label-micro mb-2">Tumour α/β Ratio (Gy)</label>
               <NumberInput
                 step="0.5"
                 value={ab}
                 onChange={e => setAb(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                className="input-premium w-full !text-base !px-4 !py-3"
               />
             </div>
 
@@ -346,9 +346,9 @@ const HDRBrachyPage: React.FC = () => {
 
             <div className="p-4 bg-sky-50/60 border border-sky-100 rounded-xl flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-sky-800">Total Combined EQD₂</span>
-                <p className="text-3xl font-extrabold font-mono text-sky-950 mt-1">{totalEQD2.toFixed(1)} <span className="text-xs font-sans text-sky-700">Gy</span></p>
-                <p className="text-[10px] text-sky-700 mt-0.5">Target Prescription Goal: {nTarget} Gy</p>
+                <span className="label-micro text-sky-800">Total Combined EQD₂</span>
+                <p className="text-5xl font-black font-mono text-sky-950 mt-2 mb-2">{totalEQD2.toFixed(1)} <span className="text-lg font-bold font-sans text-sky-700">Gy</span></p>
+                <p className="text-xs text-sky-700 mt-0.5">Target Prescription Goal: {nTarget} Gy</p>
               </div>
 
               <div>

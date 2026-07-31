@@ -45,7 +45,7 @@ const ShareButton: React.FC<ShareButtonProps> = ({ className = '', variant = 'ic
   return (
     <button
       onClick={handleShare}
-      className={`rounded-xl text-blue-200 hover:text-text-primary hover:bg-black/5 dark:bg-white/5 transition-all ${className || 'p-2'}`}
+      className={`rounded-xl text-blue-200 hover:text-text-primary hover:bg-white transition-all ${className || 'p-2'}`}
       aria-label="Share app"
     >
       <Share2 className="w-4 h-4 drop-shadow-sm shrink-0" />

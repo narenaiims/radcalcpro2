@@ -55,6 +55,10 @@ const EQD2CalculatorPage: React.FC = () => {
   const [dosePerFx, setDosePerFx] = useState('2.0');
   const [ab, setAb] = useState('10');
   const [selectedTumour, setSelectedTumour] = useState<RadiobiologyData | null>(null);
+  const [useOtt, setUseOtt] = useState(false);
+  const [ott, setOtt] = useState('42');
+  const [manualTk, setManualTk] = useState('28');
+  const [manualK, setManualK] = useState('0.6');
 
   const SIDEBAR_DATA: KeyFactSection[] = QUICK_REF_DATA.map(sec => ({
     title: sec.category,
@@ -89,15 +93,24 @@ const EQD2CalculatorPage: React.FC = () => {
   const nDpf = parseFloat(dosePerFx) || 0;
   const nAb = parseFloat(ab) || 10;
   const nFx = nDpf > 0 ? nTotal / nDpf : 0;
+  
+  const nOtt = parseFloat(ott) || 0;
+  const nTk = selectedTumour ? selectedTumour.tk : parseFloat(manualTk) || 0;
+  const nK = selectedTumour ? selectedTumour.k : parseFloat(manualK) || 0;
 
   const results = useMemo(() => {
     if (nTotal <= 0 || nDpf <= 0 || nAb <= 0) return null;
 
-    const bed = nTotal * (1 + nDpf / nAb);
+    let bed = nTotal * (1 + nDpf / nAb);
+    if (useOtt && !isNaN(nOtt) && !isNaN(nTk) && !isNaN(nK)) {
+      const daysOverTk = Math.max(0, nOtt - nTk);
+      bed = bed - (nK * daysOverTk);
+    }
+    bed = Math.max(0, bed);
     const eqd2 = bed / (1 + 2 / nAb);
 
     return { bed, eqd2 };
-  }, [nTotal, nDpf, nAb]);
+  }, [nTotal, nDpf, nAb, useOtt, nOtt, nTk, nK]);
 
   const reportData: ClinicalReport | null = useMemo(() => {
     if (!results) return null;
@@ -121,12 +134,20 @@ const EQD2CalculatorPage: React.FC = () => {
 
   const sensitivityData = useMemo(() => {
     if (nTotal <= 0 || nDpf <= 0) return [];
-    return [1.5, 2, 3, 4, 10, 15].map(val => {
-      const bed = nTotal * (1 + nDpf / val);
+    const ratios = [1.5, 2, 3, 4, 10, 15];
+    if (!ratios.includes(nAb)) {
+      ratios.push(nAb);
+      ratios.sort((a, b) => a - b);
+    }
+    return ratios.map(val => {
+      let bed = nTotal * (1 + nDpf / val);
+      if (useOtt && !isNaN(nOtt) && !isNaN(nTk) && !isNaN(nK)) {
+        bed = Math.max(0, bed - (nK * Math.max(0, nOtt - nTk)));
+      }
       const eqd2 = bed / (1 + 2 / val);
       return { ab: val, bed, eqd2, isCurrent: Math.abs(val - nAb) < 0.1 };
     });
-  }, [nTotal, nDpf, nAb]);
+  }, [nTotal, nDpf, nAb, useOtt, nOtt, nTk, nK]);
 
   const handleReset = () => {
     setTotalDose('60');
@@ -160,7 +181,7 @@ const EQD2CalculatorPage: React.FC = () => {
           {reportData && <ExportButton report={reportData} />}
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-black/10 text-text-primary text-xs font-semibold rounded-lg transition"
             title="Reset inputs"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -180,23 +201,43 @@ const EQD2CalculatorPage: React.FC = () => {
             
             <div className="space-y-3">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">Total Prescription Dose (Gy)</label>
+                <label className="block label-micro mb-2">Total Prescription Dose (Gy)</label>
                 <NumberInput 
                   value={totalDose} 
                   onChange={e => setTotalDose(e.target.value)}
                   step="0.5"
-                  className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                  className="w-full px-4 py-3 rounded-xl border border-[var(--border-color)] bg-bg-secondary text-base font-mono font-bold text-text-primary focus:border-sky-500 focus:outline-none"
                 />
               </div>
               
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">Dose per Fraction (Gy)</label>
+                <label className="block label-micro mb-2">DOSE / FR (GY)</label>
                 <NumberInput 
                   value={dosePerFx} 
                   onChange={e => setDosePerFx(e.target.value)}
                   step="0.1"
-                  className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                  className="input-premium w-full !text-base !px-4 !py-3"
                 />
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { label: "60Gy/30fx", d: 60, dfx: 2 },
+                  { label: "40Gy/15fx", d: 40, dfx: 2.67 },
+                  { label: "42.4Gy/16fx", d: 42.4, dfx: 2.65 },
+                  { label: "26Gy/5fx", d: 26, dfx: 5.2 },
+                ].map(preset => (
+                  <button
+                    key={preset.label}
+                    className="px-2.5 py-1 bg-bg-secondary border border-[var(--border-color)] text-text-muted hover:text-sky-600 hover:border-sky-300 hover:bg-sky-50/50 text-[10px] font-bold rounded-md transition-all shadow-sm"
+                    onClick={() => {
+                      setTotalDose(preset.d.toString());
+                      setDosePerFx(preset.dfx.toString());
+                    }}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
               </div>
 
               <div className="p-3 bg-bg-secondary rounded-lg border border-[var(--border-color)] flex items-center justify-between text-xs">
@@ -206,25 +247,56 @@ const EQD2CalculatorPage: React.FC = () => {
             </div>
 
             <div className="pt-3 border-t border-slate-100 space-y-3">
-              <label className="block text-[11px] font-semibold text-slate-600">Tumour Site Preset &amp; α/β Ratio</label>
+              <label className="block label-micro mb-2">Tumour Site Preset &amp; α/β Ratio</label>
               <TumourSelector 
                 selectedEntry={selectedTumour}
                 onSelect={(entry) => {
                   setSelectedTumour(entry);
                   setAb(entry.ab.toString());
+                  if(entry.k > 0) setUseOtt(true);
                 }}
                 onClear={() => setSelectedTumour(null)}
               />
               
               {!selectedTumour && (
                 <div>
-                  <label className="block text-[10px] font-semibold text-text-muted uppercase mb-1">Manual α/β Ratio (Gy)</label>
+                  <label className="block label-micro mb-2">Manual α/β Ratio (Gy)</label>
                   <NumberInput 
                     value={ab} 
                     onChange={e => setAb(e.target.value)}
                     step="0.5"
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                    className="w-full px-4 py-3 rounded-xl border border-[var(--border-color)] bg-bg-secondary text-base font-mono font-bold text-text-primary focus:border-sky-500 focus:outline-none"
                   />
+                </div>
+              )}
+            </div>
+
+            <div className="pt-3 border-t border-slate-100 space-y-3">
+              <label className="flex items-center gap-2 text-[11px] font-semibold text-slate-600">
+                <input type="checkbox" checked={useOtt} onChange={e => setUseOtt(e.target.checked)} className="rounded border-slate-300 text-sky-600 focus:ring-sky-500" />
+                Apply Repopulation Correction (Overall Treatment Time)
+              </label>
+              {useOtt && (
+                <div className="bg-slate-50 border border-slate-100 p-3 rounded-lg space-y-3 mt-2">
+                  <div>
+                    <label className="block label-micro mb-2">Overall Treatment Time (Days)</label>
+                    <NumberInput value={ott} onChange={e => setOtt(e.target.value)} step="1" className="input-premium w-full !text-base !px-4 !py-3" />
+                  </div>
+                  {!selectedTumour && (
+                    <div className="grid grid-cols-2 gap-3 mt-4">
+                      <div>
+                        <label className="block label-micro mb-2">Tk (Kick-off, days)</label>
+                        <NumberInput value={manualTk} onChange={e => setManualTk(e.target.value)} step="1" className="input-premium w-full !text-base !px-4 !py-3" />
+                      </div>
+                      <div>
+                        <label className="block label-micro mb-2">K (Gy/day)</label>
+                        <NumberInput value={manualK} onChange={e => setManualK(e.target.value)} step="0.1" className="input-premium w-full !text-base !px-4 !py-3" />
+                      </div>
+                    </div>
+                  )}
+                  {selectedTumour && (
+                     <div className="text-[11px] text-text-muted mt-1 font-mono">Using preset values: Tk = {selectedTumour.tk} days, K = {selectedTumour.k} Gy/day</div>
+                  )}
                 </div>
               )}
             </div>
@@ -251,15 +323,15 @@ const EQD2CalculatorPage: React.FC = () => {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-4 bg-sky-50/60 border border-sky-100 rounded-xl text-center">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-800">EQD₂ Value</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-sky-800">EQD₂ Value</span>
                     <p className="text-3xl font-extrabold font-mono text-sky-950 mt-1">{results.eqd2.toFixed(1)} <span className="text-xs font-sans text-sky-700 font-normal">Gy</span></p>
-                    <p className="text-[10px] text-sky-700 mt-1">Normalized to 2 Gy/fx</p>
+                    <p className="text-xs text-sky-700 mt-1">Normalized to 2 Gy/fx</p>
                   </div>
 
                   <div className="p-4 bg-bg-secondary border border-[var(--border-color)] rounded-xl text-center">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">BED Value</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-text-muted">BED Value</span>
                     <p className="text-3xl font-extrabold font-mono text-text-primary mt-1">{results.bed.toFixed(1)} <span className="text-xs font-sans text-text-muted font-normal">Gy<sub>{nAb}</sub></span></p>
-                    <p className="text-[10px] text-text-muted mt-1">Total biological dose</p>
+                    <p className="text-xs text-text-muted mt-1">Total biological dose</p>
                   </div>
                 </div>
 
@@ -293,7 +365,7 @@ const EQD2CalculatorPage: React.FC = () => {
                         <tr key={row.ab} className={row.isCurrent ? 'bg-sky-50/70 font-semibold' : 'hover:bg-bg-secondary/50'}>
                           <td className="px-4 py-2 text-text-primary">
                             {row.ab} Gy
-                            {row.isCurrent && <span className="ml-2 text-[9px] bg-sky-600 text-text-primary px-1.5 py-0.2 rounded">Selected</span>}
+                            {row.isCurrent && <span className="ml-2 text-[11px] bg-sky-600 text-text-primary px-1.5 py-0.2 rounded">Selected</span>}
                           </td>
                           <td className="px-4 py-2 text-right text-slate-600">{row.bed.toFixed(1)}</td>
                           <td className="px-4 py-2 text-right text-text-primary">{row.eqd2.toFixed(1)} Gy</td>

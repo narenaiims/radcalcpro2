@@ -713,7 +713,7 @@ const FormulaCalculator: React.FC<FormulaCalculatorProps> = ({ title, formula, d
     <div className="bg-bg-primary rounded-3xl p-6 border border-slate-100 shadow-sm flex flex-col justify-between hover:border-amber-200 transition-all group">
       <div>
         <div className="flex justify-between items-start mb-2">
-          <h4 className="text-[10px] font-black text-amber-600 uppercase tracking-widest">{title}</h4>
+          <h4 className="text-xs font-black text-amber-600 uppercase tracking-widest">{title}</h4>
           <Tooltip content={desc}>
             <InfoIcon />
           </Tooltip>
@@ -723,7 +723,7 @@ const FormulaCalculator: React.FC<FormulaCalculatorProps> = ({ title, formula, d
         <div className="space-y-3 mb-6">
           {inputs.map(input => (
             <div key={input.key} className="flex items-center space-x-2">
-              <label className="text-[9px] font-bold text-text-secondary uppercase w-12">{input.label}</label>
+              <label className="text-[11px] font-bold text-text-secondary uppercase w-12">{input.label}</label>
               <div className="relative flex-1">
                 <NumberInput 
                    
@@ -732,7 +732,7 @@ const FormulaCalculator: React.FC<FormulaCalculatorProps> = ({ title, formula, d
                   placeholder={input.placeholder}
                   className="w-full pl-2 pr-8 py-1.5 bg-bg-secondary border border-slate-100 rounded-lg text-xs font-bold outline-none focus:ring-1 focus:ring-amber-500 transition-shadow"
                 />
-                <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[8px] font-black text-text-secondary uppercase">{input.unit}</span>
+                <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-black text-text-secondary uppercase">{input.unit}</span>
               </div>
             </div>
           ))}
@@ -740,7 +740,7 @@ const FormulaCalculator: React.FC<FormulaCalculatorProps> = ({ title, formula, d
       </div>
       
       <div className="mt-auto pt-4 border-t border-slate-50 flex items-center justify-between">
-        <span className="text-[9px] font-black text-text-secondary uppercase tracking-widest">Live Result</span>
+        <span className="text-[11px] font-black text-text-secondary uppercase tracking-widest">Live Result</span>
         <div className="text-sm font-black text-amber-600 bg-amber-50 px-3 py-1 rounded-xl shadow-inner group-hover:bg-amber-100 transition-colors">
           {result}
         </div>
@@ -1041,7 +1041,7 @@ const RadiationUnitsPage: React.FC = () => {
           </div>
         </div>
 
-      <div className="flex bg-black/5 dark:bg-white/5 p-1.5 rounded-2xl mb-8 overflow-x-auto no-scrollbar">
+      <div className="flex bg-white p-1.5 rounded-2xl mb-8 overflow-x-auto no-scrollbar">
         {(['convert', 'defs', 'formulas', 'physics', 'quiz'] as const).map((tab) => (
           <button
             key={tab}
@@ -1131,7 +1131,7 @@ const RadiationUnitsPage: React.FC = () => {
               <div className="space-y-5">
                 <h3 className="text-xs font-black text-text-secondary uppercase tracking-widest px-1">Parameters</h3>
                 <div>
-                  <label className="block text-[10px] font-bold text-text-muted uppercase mb-2 ml-1">Magnitude</label>
+                  <label className="block text-xs font-bold text-text-muted uppercase mb-2 ml-1">Magnitude</label>
                   <NumberInput 
                      
                     value={convValue} 
@@ -1142,7 +1142,7 @@ const RadiationUnitsPage: React.FC = () => {
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] font-bold text-text-muted uppercase mb-2 ml-1">From</label>
+                    <label className="block text-xs font-bold text-text-muted uppercase mb-2 ml-1">From</label>
                     <select 
                       value={fromUnit} 
                       onChange={(e) => setFromUnit(e.target.value)}
@@ -1156,7 +1156,7 @@ const RadiationUnitsPage: React.FC = () => {
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-text-muted uppercase mb-2 ml-1">To</label>
+                    <label className="block text-xs font-bold text-text-muted uppercase mb-2 ml-1">To</label>
                     <select 
                       value={toUnit} 
                       onChange={(e) => setToUnit(e.target.value)}
@@ -1172,7 +1172,7 @@ const RadiationUnitsPage: React.FC = () => {
                 </div>
                 
                 <div className="bg-amber-600 rounded-2xl p-6 text-text-primary text-center shadow-lg transition-all hover:scale-[1.02]">
-                  <p className="text-[10px] font-bold uppercase opacity-75 mb-1 tracking-widest">Result</p>
+                  <p className="text-xs font-bold uppercase opacity-75 mb-1 tracking-widest">Result</p>
                   <p className="text-4xl font-black">{conversionResult < 0.0001 ? conversionResult.toExponential(4) : Number(conversionResult).toLocaleString(undefined, { maximumFractionDigits: 6 })}</p>
                   <p className="text-xs font-bold uppercase tracking-widest opacity-80 mt-1">{toUnit}</p>
                 </div>
@@ -1216,7 +1216,7 @@ const RadiationUnitsPage: React.FC = () => {
                 </p>
                 <div className="flex items-center space-x-4">
                   <div className="flex-1">
-                    <label className="block text-[10px] font-bold text-text-secondary uppercase mb-2">Proton Energy (MeV)</label>
+                    <label className="block text-xs font-bold text-text-secondary uppercase mb-2">Proton Energy (MeV)</label>
                     <input type="range" min="70" max="200" step="5" value={protonEnergy} onChange={(e) => setProtonEnergy(parseInt(e.target.value))} className="w-full accent-amber-600" />
                   </div>
                   <button onClick={() => setShowSOBP(!showSOBP)} className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border ${showSOBP ? 'bg-amber-600 border-amber-600 text-text-primary' : 'bg-bg-secondary border-[var(--border-color)] text-text-muted'}`}>
@@ -1256,7 +1256,7 @@ const RadiationUnitsPage: React.FC = () => {
                   <button
                     key={t.id}
                     onClick={() => setRadiobioTab(t.id as 'lq' | 'survival' | 'effects')}
-                    className={`px-4 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all ${
+                    className={`px-4 py-1.5 text-xs font-black uppercase tracking-widest rounded-lg transition-all ${
                       radiobioTab === t.id ? 'bg-bg-primary shadow-sm text-amber-700' : 'text-text-secondary hover:text-slate-600'
                     }`}
                   >
@@ -1270,15 +1270,15 @@ const RadiationUnitsPage: React.FC = () => {
                   <div className="grid md:grid-cols-3 gap-8">
                     <div className="md:col-span-2 bg-bg-secondary rounded-3xl p-6 border border-slate-100">
                       <div className="flex justify-between items-center mb-6">
-                        <h4 className="text-[10px] font-black text-text-secondary uppercase tracking-widest">Cell Survival Curves (Log Scale)</h4>
+                        <h4 className="text-xs font-black text-text-secondary uppercase tracking-widest">Cell Survival Curves (Log Scale)</h4>
                         <div className="flex items-center space-x-4">
                           <div className="flex items-center space-x-2">
                             <div className="w-3 h-3 rounded-full bg-amber-600" />
-                            <span className="text-[9px] font-bold text-text-muted uppercase">α/β=10</span>
+                            <span className="text-[11px] font-bold text-text-muted uppercase">α/β=10</span>
                           </div>
                           <div className="flex items-center space-x-2">
                             <div className="w-3 h-3 rounded-full bg-slate-400" />
-                            <span className="text-[9px] font-bold text-text-muted uppercase">α/β=3</span>
+                            <span className="text-[11px] font-bold text-text-muted uppercase">α/β=3</span>
                           </div>
                         </div>
                       </div>
@@ -1304,7 +1304,7 @@ const RadiationUnitsPage: React.FC = () => {
                     </div>
                     <div className="space-y-6">
                       <div className="bg-bg-primary p-6 rounded-3xl border border-slate-100 shadow-sm">
-                        <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-4">Dose per Fraction (Gy)</label>
+                        <label className="block text-xs font-black text-text-secondary uppercase tracking-widest mb-4">DOSE / FR (GY)</label>
                         <input 
                           type="range" 
                           min="0.5" 
@@ -1317,13 +1317,13 @@ const RadiationUnitsPage: React.FC = () => {
                         <div className="flex justify-between items-center">
                           <span className="text-2xl font-black text-text-primary">{lqDosePerFx} <span className="text-xs text-text-secondary">Gy</span></span>
                           <div className="text-right">
-                            <p className="text-[9px] font-black text-text-secondary uppercase">SF at this dose</p>
+                            <p className="text-[11px] font-black text-text-secondary uppercase">SF at this dose</p>
                             <p className="text-sm font-bold text-amber-600">{(Math.exp(-(0.35 * lqDosePerFx + 0.035 * lqDosePerFx * lqDosePerFx)) * 100).toFixed(2)}%</p>
                           </div>
                         </div>
                       </div>
                       <div className="bg-amber-50 p-6 rounded-3xl border border-amber-100">
-                        <h5 className="text-[10px] font-black text-amber-800 uppercase tracking-widest mb-2">Clinical Insight</h5>
+                        <h5 className="text-xs font-black text-amber-800 uppercase tracking-widest mb-2">Clinical Insight</h5>
                         <p className="text-xs text-amber-900 leading-relaxed">
                           Notice how the <strong>α/β=3</strong> curve (late-responding tissue) is more "curved" than the <strong>α/β=10</strong> curve. This curvature represents the tissue's sensitivity to fraction size.
                         </p>
@@ -1336,19 +1336,19 @@ const RadiationUnitsPage: React.FC = () => {
               {radiobioTab === 'survival' && (
                 <div className="grid md:grid-cols-2 gap-8 animate-in fade-in duration-500">
                   <div className="bg-bg-primary p-8 rounded-3xl border border-slate-100 shadow-sm space-y-6">
-                    <h4 className="text-[10px] font-black text-text-secondary uppercase tracking-widest">Cell Survival Calculator (SF)</h4>
+                    <h4 className="text-xs font-black text-text-secondary uppercase tracking-widest">Cell Survival Calculator (SF)</h4>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-[9px] font-bold text-text-secondary uppercase mb-1">Alpha (α)</label>
+                        <label className="block text-[11px] font-bold text-text-secondary uppercase mb-1">Alpha (α)</label>
                         <NumberInput  value={cellSurvAlpha} onChange={(e) => setCellSurvAlpha(parseFloat(e.target.value))} className="w-full px-3 py-2 bg-bg-secondary border border-slate-100 rounded-xl text-sm font-bold outline-none focus:ring-1 focus:ring-amber-500" />
                       </div>
                       <div>
-                        <label className="block text-[9px] font-bold text-text-secondary uppercase mb-1">Beta (β)</label>
+                        <label className="block text-[11px] font-bold text-text-secondary uppercase mb-1">Beta (β)</label>
                         <NumberInput  value={cellSurvBeta} onChange={(e) => setCellSurvBeta(parseFloat(e.target.value))} className="w-full px-3 py-2 bg-bg-secondary border border-slate-100 rounded-xl text-sm font-bold outline-none focus:ring-1 focus:ring-amber-500" />
                       </div>
                     </div>
                     <div>
-                      <label className="block text-[9px] font-bold text-text-secondary uppercase mb-1">Dose (Gy)</label>
+                      <label className="block text-[11px] font-bold text-text-secondary uppercase mb-1">Dose (Gy)</label>
                       <NumberInput  value={cellSurvDose} onChange={(e) => setCellSurvDose(parseFloat(e.target.value))} className="w-full px-3 py-2 bg-bg-secondary border border-slate-100 rounded-xl text-sm font-bold outline-none focus:ring-1 focus:ring-amber-500" />
                     </div>
                     <div className="pt-4 border-t border-slate-50">
@@ -1363,18 +1363,18 @@ const RadiationUnitsPage: React.FC = () => {
                     </div>
                   </div>
                   <div className="bg-bg-secondary rounded-3xl p-8 text-text-primary space-y-6">
-                    <h4 className="text-[10px] font-black text-text-secondary uppercase tracking-widest">10-Log Kill Analysis</h4>
+                    <h4 className="text-xs font-black text-text-secondary uppercase tracking-widest">10-Log Kill Analysis</h4>
                     <p className="text-xs text-text-secondary leading-relaxed">
                       To achieve a "curative" effect, we typically aim for a 10-log reduction in tumor cells (e.g., from 10⁹ to 10⁻¹ cells).
                     </p>
-                    <div className="bg-black/10 dark:bg-white/10 p-6 rounded-2xl border border-[var(--border-color)]">
-                      <p className="text-[9px] font-black text-text-secondary uppercase mb-1">Fractions for 10-Log Kill</p>
-                      <p className="text-3xl font-black text-amber-600 dark:text-amber-400">
+                    <div className="bg-black/10 p-6 rounded-2xl border border-[var(--border-color)]">
+                      <p className="text-[11px] font-black text-text-secondary uppercase mb-1">Fractions for 10-Log Kill</p>
+                      <p className="text-3xl font-black text-amber-600">
                         {Math.ceil(10 / (-Math.log10(Math.exp(-(cellSurvAlpha * cellSurvDose + cellSurvBeta * cellSurvDose * cellSurvDose)))))}
                         <span className="text-xs ml-2 text-text-muted uppercase">Fractions</span>
                       </p>
                     </div>
-                    <p className="text-[10px] italic text-text-secondary">
+                    <p className="text-xs italic text-text-secondary">
                       Formula: SF = e^(-αD - βD²) | Log₁₀ Kill = -log₁₀(SF)
                     </p>
                   </div>
@@ -1435,8 +1435,8 @@ const RadiationUnitsPage: React.FC = () => {
           {!quizFinished ? (
             <div className="bg-bg-primary rounded-3xl p-8 shadow-sm border border-slate-100 max-w-2xl mx-auto">
               <div className="flex justify-between items-center mb-8">
-                <span className="text-[10px] font-black text-text-secondary uppercase tracking-widest">Question {quizIndex + 1} / {QUIZ_QUESTIONS.length}</span>
-                <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Score: {quizScore}</span>
+                <span className="text-xs font-black text-text-secondary uppercase tracking-widest">Question {quizIndex + 1} / {QUIZ_QUESTIONS.length}</span>
+                <span className="text-xs font-black text-slate-600 uppercase tracking-widest">Score: {quizScore}</span>
               </div>
               
               <h2 className="text-xl font-bold text-text-primary mb-8 leading-tight">{QUIZ_QUESTIONS[quizIndex].question}</h2>
@@ -1473,7 +1473,7 @@ const RadiationUnitsPage: React.FC = () => {
                   </div>
                   <button 
                     onClick={nextQuestion}
-                    className="w-full mt-6 py-4 bg-bg-secondary text-text-primary font-bold rounded-2xl hover:bg-black/10 dark:bg-white/10 transition shadow-lg"
+                    className="w-full mt-6 py-4 bg-bg-secondary text-text-primary font-bold rounded-2xl hover:bg-black/10 transition shadow-lg"
                   >
                     {quizIndex === QUIZ_QUESTIONS.length - 1 ? 'Finish Quiz' : 'Next Question'}
                   </button>
@@ -1482,7 +1482,7 @@ const RadiationUnitsPage: React.FC = () => {
             </div>
           ) : (
             <div className="bg-bg-primary rounded-3xl p-12 shadow-sm border border-slate-100 text-center max-w-xl mx-auto">
-              <div className="bg-black/5 dark:bg-white/5 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-600">
+              <div className="bg-white w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-600">
                 <svg className="w-10 h-10" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
               </div>
               <h2 className="text-3xl font-black text-text-primary mb-2">Quiz Complete!</h2>
@@ -1491,13 +1491,13 @@ const RadiationUnitsPage: React.FC = () => {
               <div className="grid gap-4">
                 <button 
                   onClick={resetQuiz}
-                  className="w-full py-4 bg-bg-secondary text-text-primary font-bold rounded-2xl hover:bg-black/10 dark:bg-white/10 transition shadow-lg"
+                  className="w-full py-4 bg-bg-secondary text-text-primary font-bold rounded-2xl hover:bg-black/10 transition shadow-lg"
                 >
                   Restart Quiz
                 </button>
                 <button 
                   onClick={() => setActiveTab('convert')}
-                  className="w-full py-4 bg-black/5 dark:bg-white/5 text-text-primary font-bold rounded-2xl hover:bg-black/10 dark:hover:bg-white/10 transition"
+                  className="w-full py-4 bg-white text-text-primary font-bold rounded-2xl hover:bg-black/10 transition"
                 >
                   Return to Converter
                 </button>

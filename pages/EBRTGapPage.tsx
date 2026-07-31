@@ -102,7 +102,7 @@ function getUrgency(eqd2Loss: number, eqd2Total: number) {
   const tier = Math.max(absTier, relTier);
 
   const tiers = [
-    { label: 'No Effect', color: 'text-text-primary', bg: 'bg-black/5 dark:bg-white/5', border: 'border-[var(--border-color)]', icon: '✓' },
+    { label: 'No Effect', color: 'text-text-primary', bg: 'bg-white', border: 'border-[var(--border-color)]', icon: '✓' },
     { label: 'Low Impact', color: 'text-emerald-800', bg: 'bg-emerald-50', border: 'border-emerald-200', icon: '●' },
     { label: 'Moderate', color: 'text-amber-800', bg: 'bg-amber-50', border: 'border-amber-200', icon: '▲' },
     { label: 'High Urgency', color: 'text-orange-800', bg: 'bg-orange-50', border: 'border-orange-200', icon: '⚠' },
@@ -182,8 +182,11 @@ const EBRTGapPage: React.FC = () => {
       ? Math.round((data.fxCompleted / totalFx) * estimatedOverallTime)
       : 0;
 
-    const tkRemainingAtGapStart = Math.max(0, tk - daysElapsedAtGapStart);
-    const effectiveRepopDays = Math.max(0, data.gapDays - tkRemainingAtGapStart);
+    const idealOTT = estimatedOverallTime;
+    const actualOTT = idealOTT + data.gapDays;
+    const idealRepopDays = Math.max(0, idealOTT - tk);
+    const actualRepopDays = Math.max(0, actualOTT - tk);
+    const effectiveRepopDays = Math.max(0, actualRepopDays - idealRepopDays);
 
     // eqd2Loss = k * effectiveRepopDays directly (Withers 1988 convention)
     const eqd2Loss = k * effectiveRepopDays;
@@ -235,8 +238,15 @@ const EBRTGapPage: React.FC = () => {
     const chartData = [];
     let currentEqd2Ideal = 0;
     let currentEqd2Actual = 0;
+    let currentEqd2CompA = 0;
+    let currentEqd2CompB = 0;
+    let currentEqd2CompC = 0;
     let fxCountIdeal = 0;
     let fxCountActual = 0;
+    let fxCountCompA = 0;
+    let fxCountCompB = 0;
+    let fxCountCompC = 0;
+    let bidDaysDone = 0;
 
     const totalDaysIdeal = estimatedOverallTime;
     const gapStartDay = daysElapsedAtGapStart;
@@ -244,7 +254,7 @@ const EBRTGapPage: React.FC = () => {
     const totalDaysActual = totalDaysIdeal + data.gapDays;
     const eqd2PerFx = calcEQD2(dpf, dpf, ab);
 
-    for (let day = 0; day <= Math.max(totalDaysIdeal, totalDaysActual + 5); day++) {
+    for (let day = 0; day <= Math.max(totalDaysIdeal, totalDaysActual + extraFxA * (7/fxPerWeek) + 5); day++) {
       if (day > 0 && fxCountIdeal < totalFx) {
         const dayOfWeek = day % 7;
         if (dayOfWeek > 0 && dayOfWeek <= fxPerWeek) {
@@ -253,8 +263,10 @@ const EBRTGapPage: React.FC = () => {
         }
       }
 
+      const isGap = day > gapStartDay && day <= gapEndDay;
+
+      // Actual (Uncompensated)
       if (day > 0 && fxCountActual < totalFx) {
-        const isGap = day > gapStartDay && day <= gapEndDay;
         if (!isGap) {
           const dayOfWeek = day % 7;
           if (dayOfWeek > 0 && dayOfWeek <= fxPerWeek) {
@@ -264,13 +276,59 @@ const EBRTGapPage: React.FC = () => {
         }
       }
 
+      // Strategy A (Extra Fx)
+      if (day > 0 && fxCountCompA < newTotalFxA) {
+        if (!isGap) {
+          const dayOfWeek = day % 7;
+          if (dayOfWeek > 0 && dayOfWeek <= fxPerWeek) {
+            currentEqd2CompA += eqd2PerFx;
+            fxCountCompA++;
+          }
+        }
+      }
+
+      // Strategy B (Adjust d/fx)
+      if (day > 0 && fxCountCompB < totalFx) {
+        if (!isGap) {
+          const dayOfWeek = day % 7;
+          if (dayOfWeek > 0 && dayOfWeek <= fxPerWeek) {
+            if (fxCountCompB < data.fxCompleted) {
+              currentEqd2CompB += eqd2PerFx;
+            } else {
+              currentEqd2CompB += calcEQD2(stratB_newDpf, stratB_newDpf, ab);
+            }
+            fxCountCompB++;
+          }
+        }
+      }
+
+      // Strategy C (BID)
+      if (day > 0 && fxCountCompC < totalFx + bidExtraFx) { // wait, total fractions increases in BID because each BID day adds an extra fx
+        if (!isGap) {
+          const dayOfWeek = day % 7;
+          if (dayOfWeek > 0 && dayOfWeek <= fxPerWeek) {
+            currentEqd2CompC += eqd2PerFx;
+            fxCountCompC++;
+            // Check if we need to do BID on this day
+            if (fxCountCompC > data.fxCompleted && bidDaysDone < bidDaysNeeded) {
+               currentEqd2CompC += eqd2PerFx;
+               fxCountCompC++;
+               bidDaysDone++;
+            }
+          }
+        }
+      }
+
       let repopLossIdeal = day > tk ? (day - tk) * k : 0;
       let repopLossActual = day > tk ? (day - tk) * k : 0;
-
+      
       chartData.push({
         day,
         ideal: Math.max(0, currentEqd2Ideal - repopLossIdeal),
         actual: Math.max(0, currentEqd2Actual - repopLossActual),
+        compA: Math.max(0, currentEqd2CompA - repopLossActual),
+        compB: Math.max(0, currentEqd2CompB - repopLossActual),
+        compC: Math.max(0, currentEqd2CompC - repopLossActual),
       });
     }
 
@@ -347,7 +405,7 @@ const EBRTGapPage: React.FC = () => {
           {reportData && <ExportButton report={reportData} />}
           <button
             onClick={() => { setData(INITIAL_STATE); setSelectedTumour(null); }}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-black/10 text-text-primary text-xs font-semibold rounded-lg transition"
             title="Reset to defaults"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -406,45 +464,56 @@ const EBRTGapPage: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">Total Dose (Gy)</label>
+                <label className="block label-micro mb-2">Total Dose (Gy)</label>
                 <NumberInput
                   step="0.5"
                   value={isNaN(data.totalDose) ? '' : data.totalDose}
                   onChange={e => updateData('totalDose', e.target.value === '' ? NaN : parseFloat(e.target.value))}
-                  className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                  className="input-premium w-full !text-base !px-4 !py-3"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">Dose / Fraction (Gy)</label>
+                <label className="block label-micro mb-2">DOSE / FR (GY)</label>
                 <NumberInput
                   step="0.1"
                   value={isNaN(data.dosePerFx) ? '' : data.dosePerFx}
                   onChange={e => updateData('dosePerFx', e.target.value === '' ? NaN : parseFloat(e.target.value))}
-                  className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                  className="input-premium w-full !text-base !px-4 !py-3"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">Fx Completed Before Gap</label>
+                <label className="block label-micro mb-2">Fx Completed Before Gap</label>
                 <NumberInput
                   step="1"
                   value={isNaN(data.fxCompleted) ? '' : data.fxCompleted}
                   onChange={e => updateData('fxCompleted', e.target.value === '' ? NaN : parseFloat(e.target.value))}
-                  className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                  className="input-premium w-full !text-base !px-4 !py-3"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">Gap Duration (Days)</label>
+                <label className="block label-micro mb-2">Gap Duration (Days)</label>
                 <NumberInput
                   step="1"
                   value={isNaN(data.gapDays) ? '' : data.gapDays}
                   onChange={e => updateData('gapDays', e.target.value === '' ? NaN : parseFloat(e.target.value))}
-                  className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                  className="input-premium w-full !text-base !px-4 !py-3"
                 />
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {[{label: 'Weekend', val: 2}, {label: 'Long Wknd', val: 3}, {label: '1 Wk', val: 7}, {label: '2 Wks', val: 14}].map(preset => (
+                    <button
+                      key={preset.label}
+                      className="px-2.5 py-1 bg-bg-secondary border border-[var(--border-color)] text-text-muted hover:text-sky-600 hover:border-sky-300 hover:bg-sky-50/50 text-[10px] font-bold rounded-md transition-all shadow-sm"
+                      onClick={() => updateData('gapDays', preset.val)}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -529,14 +598,14 @@ const EBRTGapPage: React.FC = () => {
                       
                       <div className="grid grid-cols-2 gap-3">
                         <div className="bg-sky-50/60 border border-sky-100 rounded-lg p-3 text-center">
-                          <span className="text-[10px] font-bold uppercase text-sky-800 tracking-wider">Extra Fractions Needed</span>
+                          <span className="text-xs font-bold uppercase text-sky-800 tracking-wider">Extra Fractions Needed</span>
                           <p className="text-2xl font-bold font-mono text-sky-900 mt-0.5">+{results.extraFxA} fx</p>
-                          <p className="text-[10px] text-sky-700 font-mono mt-0.5">exact: {results.extraFxExact.toFixed(2)}</p>
+                          <p className="text-xs text-sky-700 font-mono mt-0.5">exact: {results.extraFxExact.toFixed(2)}</p>
                         </div>
                         <div className="bg-bg-secondary border border-[var(--border-color)] rounded-lg p-3 text-center">
-                          <span className="text-[10px] font-bold uppercase text-text-muted tracking-wider">New Course Total</span>
+                          <span className="text-xs font-bold uppercase text-text-muted tracking-wider">New Course Total</span>
                           <p className="text-2xl font-bold font-mono text-text-primary mt-0.5">{results.newTotalDoseA.toFixed(1)} Gy</p>
-                          <p className="text-[10px] text-text-muted font-mono mt-0.5">{results.newTotalFxA} total fx</p>
+                          <p className="text-xs text-text-muted font-mono mt-0.5">{results.newTotalFxA} total fx</p>
                         </div>
                       </div>
 
@@ -559,14 +628,14 @@ const EBRTGapPage: React.FC = () => {
                         <>
                           <div className="grid grid-cols-2 gap-3">
                             <div className="bg-sky-50/60 border border-sky-100 rounded-lg p-3 text-center">
-                              <span className="text-[10px] font-bold uppercase text-sky-800 tracking-wider">New Dose / Fraction</span>
+                              <span className="text-xs font-bold uppercase text-sky-800 tracking-wider">New Dose / Fraction</span>
                               <p className="text-2xl font-bold font-mono text-sky-900 mt-0.5">{results.stratB_newDpf.toFixed(3)} Gy</p>
-                              <p className="text-[10px] text-sky-700 font-mono mt-0.5">+{results.stratB_addPerFx.toFixed(3)} Gy/fx</p>
+                              <p className="text-xs text-sky-700 font-mono mt-0.5">+{results.stratB_addPerFx.toFixed(3)} Gy/fx</p>
                             </div>
                             <div className="bg-bg-secondary border border-[var(--border-color)] rounded-lg p-3 text-center">
-                              <span className="text-[10px] font-bold uppercase text-text-muted tracking-wider">New Total Dose</span>
+                              <span className="text-xs font-bold uppercase text-text-muted tracking-wider">New Total Dose</span>
                               <p className="text-2xl font-bold font-mono text-text-primary mt-0.5">{results.stratB_newTotalDose.toFixed(1)} Gy</p>
-                              <p className="text-[10px] text-text-muted font-mono mt-0.5">{totalFx} fx</p>
+                              <p className="text-xs text-text-muted font-mono mt-0.5">{totalFx} fx</p>
                             </div>
                           </div>
 
@@ -610,14 +679,14 @@ const EBRTGapPage: React.FC = () => {
                       {results.bidIntervalOk ? (
                         <div className="grid grid-cols-2 gap-3">
                           <div className="bg-sky-50/60 border border-sky-100 rounded-lg p-3 text-center">
-                            <span className="text-[10px] font-bold uppercase text-sky-800 tracking-wider">BID Days Needed</span>
+                            <span className="text-xs font-bold uppercase text-sky-800 tracking-wider">BID Days Needed</span>
                             <p className="text-2xl font-bold font-mono text-sky-900 mt-0.5">+{results.bidDaysNeeded} days</p>
-                            <p className="text-[10px] text-sky-700 font-mono mt-0.5 font-sans">({results.bidExtraFx} extra fx)</p>
+                            <p className="text-xs text-sky-700 font-mono mt-0.5 font-sans">({results.bidExtraFx} extra fx)</p>
                           </div>
                           <div className="bg-bg-secondary border border-[var(--border-color)] rounded-lg p-3 text-center">
-                            <span className="text-[10px] font-bold uppercase text-text-muted tracking-wider">New Total Dose</span>
+                            <span className="text-xs font-bold uppercase text-text-muted tracking-wider">New Total Dose</span>
                             <p className="text-2xl font-bold font-mono text-text-primary mt-0.5">{results.bidNewTotalDose.toFixed(1)} Gy</p>
-                            <p className="text-[10px] text-text-muted font-mono mt-0.5">{totalFx + results.bidExtraFx} fx</p>
+                            <p className="text-xs text-text-muted font-mono mt-0.5">{totalFx + results.bidExtraFx} fx</p>
                           </div>
                         </div>
                       ) : (
@@ -643,13 +712,22 @@ const EBRTGapPage: React.FC = () => {
                       <YAxis fontSize={10} tick={{ fill: '#64748b' }} axisLine={false} tickLine={false} />
                       <Tooltip
                         contentStyle={{ borderRadius: '8px', border: '1px solid #e2e8f0', fontSize: '11px' }}
-                        formatter={(val: number, name: string) => [
-                          `${val.toFixed(1)} Gy`,
-                          name === 'ideal' ? 'Planned Course' : 'Uncompensated Gap'
-                        ]}
+                        formatter={(val: number, name: string) => {
+                          const labels: Record<string, string> = {
+                             'ideal': 'Planned Course',
+                             'actual': 'Uncompensated Gap',
+                             'compA': 'Compensated (Strategy A)',
+                             'compB': 'Compensated (Strategy B)',
+                             'compC': 'Compensated (Strategy C)'
+                          };
+                          return [`${val.toFixed(1)} Gy`, labels[name] || name];
+                        }}
                       />
-                      <Line name="Planned Course" type="stepAfter" dataKey="ideal" stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="4 4" dot={false} />
-                      <Line name="Uncompensated Gap" type="stepAfter" dataKey="actual" stroke="#f43f5e" strokeWidth={2} dot={false} />
+                      <Line name="ideal" type="stepAfter" dataKey="ideal" stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="4 4" dot={false} />
+                      <Line name="actual" type="stepAfter" dataKey="actual" stroke="#f43f5e" strokeWidth={2} dot={false} />
+                      {compensationTab === 'A' && <Line name="compA" type="stepAfter" dataKey="compA" stroke="#0ea5e9" strokeWidth={2} dot={false} />}
+                      {compensationTab === 'B' && <Line name="compB" type="stepAfter" dataKey="compB" stroke="#0ea5e9" strokeWidth={2} dot={false} />}
+                      {compensationTab === 'C' && <Line name="compC" type="stepAfter" dataKey="compC" stroke="#0ea5e9" strokeWidth={2} dot={false} />}
                     </LineChart>
                   </ResponsiveContainer>
                 </div>

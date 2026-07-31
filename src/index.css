@@ -40,30 +40,7 @@
   --surface-border: rgba(0, 0, 0, 0.1);
 }
 
-.dark {
-  --bg-primary: #060810;
-  --bg-secondary: #0f172a;
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --border-color: #1e293b;
-  --accent-color: #38BDF8;
-  --surface-glass: rgba(255, 255, 255, 0.03);
-  --surface-border: rgba(255, 255, 255, 0.1);
-}
 
-.dim {
-  --bg-primary: #000000;
-  --bg-secondary: #0a0a0a;
-  --text-primary: #a0a0a0;
-  --text-secondary: #707070;
-  --text-muted: #505050;
-  --border-color: #1a1a1a;
-  --accent-color: #0f766e;
-  --surface-glass: rgba(255, 255, 255, 0.01);
-  --surface-border: rgba(255, 255, 255, 0.05);
-  filter: brightness(0.8) contrast(1.2);
-}
 
 /* Base resets and styles */
 html {
@@ -160,16 +137,12 @@ button,
 
 /* Components */
 .input-premium {
-  @apply bg-white/5 border border-white/10 rounded-xl px-4 py-3 transition-all duration-300;
-  @apply focus:bg-white/10 focus:border-white/20 focus:ring-2 focus:ring-sky-500/50 outline-none;
+  @apply bg-white border border-slate-200 rounded-xl px-4 py-3 transition-all duration-300;
+  @apply focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-sky-500/50 outline-none;
   color: var(--text-primary);
   @apply font-mono text-lg;
 }
 
-.dark .input-premium {
-  @apply bg-slate-900/50 border-slate-800 text-slate-100;
-  @apply focus:bg-slate-900 focus:border-sky-500/50;
-}
 
 .station {
   background-color: var(--surface-glass);

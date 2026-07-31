@@ -91,9 +91,9 @@ const NamedEffectsPage: React.FC = () => {
         </h1>
         <div className="flex gap-2 justify-center mt-4 flex-wrap relative z-10">
           <span className="text-xs font-semibold text-slate-600 uppercase tracking-wider">{NAMED_EFFECTS.length} Effects</span>
-          <span className="font-mono text-[10px] px-2.5 py-1 rounded-full border border-amber-200 text-amber-800 bg-amber-50 font-bold">SVG Illustrated</span>
-          <span className="font-mono text-[10px] px-2.5 py-1 rounded-full border border-emerald-200 text-emerald-800 bg-emerald-50 font-bold">Exam Ready</span>
-          <span className="font-mono text-[10px] px-2.5 py-1 rounded-full border border-sky-200 text-sky-800 bg-sky-50 font-bold">Clinical Uses</span>
+          <span className="font-mono text-xs px-2.5 py-1 rounded-full border border-amber-200 text-amber-800 bg-amber-50 font-bold">SVG Illustrated</span>
+          <span className="font-mono text-xs px-2.5 py-1 rounded-full border border-emerald-200 text-emerald-800 bg-emerald-50 font-bold">Exam Ready</span>
+          <span className="font-mono text-xs px-2.5 py-1 rounded-full border border-sky-200 text-sky-800 bg-sky-50 font-bold">Clinical Uses</span>
         </div>
       </header>
 
@@ -147,7 +147,7 @@ const NamedEffectsPage: React.FC = () => {
                       <h3 className="text-xl font-bold text-text-primary group-hover:text-sky-600 transition-colors leading-tight">{effect.title}</h3>
                       <p className="text-xs text-text-muted mt-1">{effect.subtitle}</p>
                     </div>
-                    <span className="text-[10px] uppercase tracking-wider font-mono px-2 py-1 rounded-md bg-black/5 dark:bg-white/5 text-slate-600 font-bold whitespace-nowrap">{effect.category}</span>
+                    <span className="text-xs uppercase tracking-wider font-mono px-2 py-1 rounded-md bg-white text-slate-600 font-bold whitespace-nowrap">{effect.category}</span>
                   </div>
                   
                   <div className="mb-4 flex justify-center py-6 bg-bg-secondary rounded-lg border border-[var(--border-color)] relative overflow-hidden group-hover:border-sky-200 transition-colors">

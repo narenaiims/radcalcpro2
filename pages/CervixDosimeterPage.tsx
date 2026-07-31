@@ -275,7 +275,7 @@ const CervixDosimeterPage: React.FC = () => {
           <ExportButton report={reportData} />
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-black/10 text-text-primary text-xs font-semibold rounded-lg transition"
             title="Reset inputs"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -294,27 +294,27 @@ const CervixDosimeterPage: React.FC = () => {
               </div>
               <div className="p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-text-muted uppercase">Total Dose (Gy)</label>
+                  <label className="label-micro">Total Dose (Gy)</label>
                   <NumberInput 
                     value={ebrtDose} 
                     onChange={e => setEbrtDose(Number(e.target.value))} 
-                    className="w-full bg-bg-secondary border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-text-primary focus:outline-none focus:border-sky-500" 
+                    className="input-premium w-full !text-base !px-4 !py-3" 
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-text-muted uppercase">Fractions</label>
+                  <label className="label-micro">Fractions</label>
                   <NumberInput 
                     value={ebrtFx} 
                     onChange={e => setEbrtFx(Number(e.target.value))} 
-                    className="w-full bg-bg-secondary border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-text-primary focus:outline-none focus:border-sky-500" 
+                    className="input-premium w-full !text-base !px-4 !py-3" 
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-text-muted uppercase">Dose/Fx (Gy)</label>
+                  <label className="label-micro">DOSE / FR (GY)</label>
                   <NumberInput 
                     value={ebrtDosePerFx} 
                     onChange={e => setEbrtDosePerFx(Number(e.target.value))} 
-                    className="w-full bg-bg-secondary border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-text-primary focus:outline-none focus:border-sky-500" 
+                    className="input-premium w-full !text-base !px-4 !py-3" 
                   />
                 </div>
               </div>
@@ -328,7 +328,7 @@ const CervixDosimeterPage: React.FC = () => {
                   <h3 className="text-sm font-bold text-text-primary uppercase tracking-wider">Brachytherapy Fractions</h3>
                 </div>
                 <div className="flex items-center gap-2 bg-bg-primary px-3 py-1 rounded-lg border border-[var(--border-color)] shadow-xs">
-                  <span className="text-[10px] uppercase font-bold text-text-muted">Planned Fx:</span>
+                  <span className="text-xs uppercase font-bold text-text-muted">Planned Fx:</span>
                   <select 
                     value={fractions.length}
                     onChange={(e) => {
@@ -392,7 +392,7 @@ const CervixDosimeterPage: React.FC = () => {
                   <div key={fx.id} className="p-4 bg-bg-secondary/50 rounded-xl border border-[var(--border-color)] space-y-3">
                     <div className="flex items-center justify-between border-b border-[var(--border-color)] pb-2">
                       <span className="text-xs font-bold text-sky-700 uppercase tracking-wider">Fraction {i + 1}</span>
-                      <div className="w-5 h-5 rounded-full bg-sky-100 flex items-center justify-center text-[10px] font-bold text-sky-800">#{i + 1}</div>
+                      <div className="w-5 h-5 rounded-full bg-sky-100 flex items-center justify-center text-xs font-bold text-sky-800">#{i + 1}</div>
                     </div>
                     <div className="grid grid-cols-1 gap-3">
                       {[
@@ -403,7 +403,7 @@ const CervixDosimeterPage: React.FC = () => {
                         { label: 'Vagina D2cc', field: 'vaginaD2cc' }
                       ].map(item => (
                         <div key={item.field} className="space-y-1">
-                          <label className="text-[10px] font-bold text-text-muted uppercase">{item.label}</label>
+                          <label className="label-micro">{item.label}</label>
                           <NumberInput 
                             value={fx[item.field as keyof BrachyFraction] || ''} 
                             onChange={e => updateFraction(fx.id, item.field as keyof BrachyFraction, e.target.value === '' ? 0 : Number(e.target.value))} 
@@ -427,27 +427,27 @@ const CervixDosimeterPage: React.FC = () => {
               </div>
               <div className="p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-text-muted uppercase">IR-CTV D98 (Gy)</label>
+                  <label className="label-micro">IR-CTV D98 (Gy)</label>
                   <NumberInput 
                     value={irCtvD98} 
                     onChange={e => setIrCtvD98(Number(e.target.value))} 
-                    className="w-full bg-bg-secondary border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-text-primary focus:outline-none focus:border-sky-500" 
+                    className="input-premium w-full !text-base !px-4 !py-3" 
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-text-muted uppercase">Point A (Gy)</label>
+                  <label className="label-micro">Point A (Gy)</label>
                   <NumberInput 
                     value={pointADose} 
                     onChange={e => setPointADose(Number(e.target.value))} 
-                    className="w-full bg-bg-secondary border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-text-primary focus:outline-none focus:border-sky-500" 
+                    className="input-premium w-full !text-base !px-4 !py-3" 
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-text-muted uppercase">TRAK (cGy·m²)</label>
+                  <label className="label-micro">TRAK (cGy·m²)</label>
                   <NumberInput 
                     value={trak} 
                     onChange={e => setTrak(Number(e.target.value))} 
-                    className="w-full bg-bg-secondary border border-slate-300 rounded-lg px-3 py-2 text-xs font-semibold text-text-primary focus:outline-none focus:border-sky-500" 
+                    className="input-premium w-full !text-base !px-4 !py-3" 
                   />
                 </div>
               </div>
@@ -482,7 +482,7 @@ const CervixDosimeterPage: React.FC = () => {
                           <p className={`text-xl font-bold font-mono leading-none ${res.total >= res.goal ? 'text-emerald-700' : 'text-amber-700'}`}>
                             {res.total.toFixed(1)}
                           </p>
-                          <p className="text-[10px] text-text-muted uppercase font-bold">Gy EQD2</p>
+                          <p className="text-xs text-text-muted uppercase font-bold">Gy EQD2</p>
                         </div>
                         <RadialGauge
                           value={res.total}
@@ -495,7 +495,7 @@ const CervixDosimeterPage: React.FC = () => {
                     </div>
 
                     {res.hasMappingError && (
-                      <div className="p-2 bg-rose-50 border border-rose-200 rounded-lg flex items-center gap-2 text-rose-700 text-[10px] font-bold uppercase tracking-wider">
+                      <div className="p-2 bg-rose-50 border border-rose-200 rounded-lg flex items-center gap-2 text-rose-700 text-xs font-bold uppercase tracking-wider">
                         <AlertTriangle className="w-3 h-3" />
                         Data mapping error
                       </div>
@@ -568,12 +568,12 @@ const CervixDosimeterPage: React.FC = () => {
                     
                     <div className="space-y-3">
                       <div className="p-3.5 bg-bg-primary rounded-xl border border-sky-200 space-y-1 shadow-xs">
-                        <p className="text-[10px] font-bold text-text-muted uppercase">Required HR-CTV D90 / Fx</p>
+                        <p className="label-micro">Required HR-CTV D90 / Fx</p>
                         <p className="text-2xl font-bold font-mono text-sky-700">{adaptiveResults.maxD90.toFixed(1)} <span className="text-xs font-sans text-text-muted">Gy/fx</span></p>
                       </div>
                       
                       <div className="p-3.5 bg-bg-primary rounded-xl border border-rose-200 space-y-1 shadow-xs">
-                        <p className="text-[10px] font-bold text-text-muted uppercase">Max Bladder D2cc / Fx</p>
+                        <p className="label-micro">Max Bladder D2cc / Fx</p>
                         <p className="text-2xl font-bold font-mono text-rose-700">{adaptiveResults.maxBladder.toFixed(1)} <span className="text-xs font-sans text-text-muted">Gy/fx</span></p>
                       </div>
                     </div>

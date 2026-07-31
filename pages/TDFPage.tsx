@@ -4,7 +4,7 @@
  *
  * Formula (Orton & Ellis 1973):
  *   TDF = n × d^1.538 × (T/n)^−0.169 × 10^−3
- *   where: n = fractions, d = dose/fx (Gy), T = overall time (days)
+ *   where: n = fractions, d = DOSE / FR (GY), T = overall time (days)
  *
  * TDF is a pre-LQ model. Valid range: 1.8–3.0 Gy/fx conventional fractionation.
  * NOT validated for SBRT (>5 Gy/fx) — use BED/EQD2 instead.
@@ -112,7 +112,7 @@ const Gauge = ({ value, max, label, sublabel, color, size = 100, strokeWidth = 8
         </div>
       </div>
       <p className="text-[11px] uppercase tracking-wider text-blue-200/60 mt-2">{label}</p>
-      <p className="text-[10px] text-blue-200/40">{sublabel}</p>
+      <p className="text-xs text-blue-200/40">{sublabel}</p>
     </div>
   );
 };
@@ -219,7 +219,7 @@ const TDFPage: React.FC = () => {
           <ExportButton report={reportData} />
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-black/10 text-text-primary text-xs font-semibold rounded-lg transition"
             title="Reset inputs"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -239,7 +239,7 @@ const TDFPage: React.FC = () => {
       <div className="bg-bg-secondary rounded-lg px-3 py-2.5 font-mono text-xs text-slate-200 space-y-1">
         <p className="text-[11px] text-text-muted font-sans font-black uppercase tracking-widest mb-1">Orton-Ellis Formula</p>
         <p className="text-amber-300">TDF = n × d(cGy)<sup>1.538</sup> × (T/n)<sup>−0.169</sup> × 10<sup>−3</sup></p>
-        <p className="text-text-secondary text-[10px]">= n × [d(Gy)×100]<sup>1.538</sup> × (T/n)<sup>−0.169</sup> × 10<sup>−3</sup></p>
+        <p className="text-text-secondary text-xs">= n × [d(Gy)×100]<sup>1.538</sup> × (T/n)<sup>−0.169</sup> × 10<sup>−3</sup></p>
         <p className="text-text-muted text-[11px]">n = fractions · d = dose/fx · T = overall time (days)</p>
       </div>
 
@@ -251,23 +251,23 @@ const TDFPage: React.FC = () => {
         <div className="px-3 py-3 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-text-muted mb-1">Dose/Fx (Gy)</label>
+              <label className="block label-micro mb-2">DOSE / FR (GY)</label>
               <NumberInput  step="0.1" min="0.1" max="30"
                 value={dpf} onChange={e => setDpf(e.target.value)}
                 className={`input-clinical num ${isVeryHypo ? 'border-red-300' : isHypo ? 'border-amber-300' : ''}`} />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-text-muted mb-1">Fractions</label>
+              <label className="block label-micro mb-2">Fractions</label>
               <NumberInput  step="1" min="1"
                 value={fx} onChange={e => setFx(e.target.value)}
                 className="input-clinical num" />
             </div>
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="block text-xs font-semibold text-text-muted">Overall Time (d)</label>
+                <label className="block label-micro">Overall Time (d)</label>
                 <button 
                   onClick={() => setDays(String(Math.ceil((n / 5) * 7)))}
-                  className="text-[9px] font-bold text-blue-600 hover:text-blue-800 uppercase tracking-tighter"
+                  className="text-[11px] font-bold text-blue-600 hover:text-blue-800 uppercase tracking-tighter"
                 >
                   Auto (5 fx/wk)
                 </button>
@@ -280,7 +280,7 @@ const TDFPage: React.FC = () => {
 
           {/* Tumour Selector for alpha/beta */}
           <div>
-            <label className="block text-xs font-semibold text-text-muted mb-1">
+            <label className="block label-micro mb-2">
               Tumour Site & α/β (for BED/EQD2 comparison)
             </label>
             <TumourSelector
@@ -293,7 +293,7 @@ const TDFPage: React.FC = () => {
             />
             {!selectedTumour && (
               <div className="mt-2">
-                <label className="block text-xs font-semibold text-text-muted mb-1">
+                <label className="block label-micro mb-2">
                   Or manually set α/β Ratio (Gy)
                 </label>
                 <NumberInput

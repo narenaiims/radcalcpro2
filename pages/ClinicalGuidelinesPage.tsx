@@ -392,15 +392,15 @@ const EMERGENCIES: Emergency[] = [
 
 const URGENCY_STYLE = {
   STAT:       'bg-red-900/60 text-red-400 border-red-800/40',
-  Urgent:     'bg-amber-900/60 text-amber-600 dark:text-amber-400 border-amber-800/40',
-  'Semi-urgent': 'bg-blue-900/60 text-blue-600 dark:text-blue-400 border-blue-800/40',
+  Urgent:     'bg-amber-900/60 text-amber-600 border-amber-800/40',
+  'Semi-urgent': 'bg-blue-900/60 text-blue-600 border-blue-800/40',
 };
 
 const CAT_STYLE: Record<string, { dot: string; text: string }> = {
-  Neuro:       { dot: 'bg-purple-500', text: 'text-purple-600 dark:text-purple-400' },
-  Vascular:    { dot: 'bg-blue-500', text: 'text-blue-600 dark:text-blue-400' },
-  Airway:      { dot: 'bg-emerald-500', text: 'text-emerald-600 dark:text-emerald-400' },
-  Bone:        { dot: 'bg-amber-500', text: 'text-amber-600 dark:text-amber-400' },
+  Neuro:       { dot: 'bg-purple-500', text: 'text-purple-600' },
+  Vascular:    { dot: 'bg-blue-500', text: 'text-blue-600' },
+  Airway:      { dot: 'bg-emerald-500', text: 'text-emerald-600' },
+  Bone:        { dot: 'bg-amber-500', text: 'text-amber-600' },
   Hematologic: { dot: 'bg-rose-500', text: 'text-rose-400' },
   GI:          { dot: 'bg-teal-500', text: 'text-teal-400' },
 };
@@ -424,9 +424,9 @@ const ClinicalGuidelinesPage: React.FC = () => {
   const cat = CAT_STYLE[em.category];
 
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100 pb-24">
+    <div className="min-h-screen bg-slate-50 text-slate-900 pb-24">
       {/* HEADER */}
-      <div className="sticky top-0 z-20 bg-gray-950/95 backdrop-blur border-b border-[var(--border-color)] px-3 pb-2" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
+      <div className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-[var(--border-color)] px-3 pb-2" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
         <div className="flex items-center gap-2 mb-2">
           <div className="w-7 h-7 rounded-lg bg-red-900/60 flex items-center justify-center flex-shrink-0">
             <svg className="w-3.5 h-3.5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -446,10 +446,10 @@ const ClinicalGuidelinesPage: React.FC = () => {
               className={`flex-shrink-0 flex items-center gap-1.5 px-3 pb-2 rounded-lg border text-xs font-black uppercase tracking-wider transition-all ${
                 activeId === e.id
                   ? 'bg-gray-700 border-gray-500 text-text-primary'
-                  : 'bg-black/5 dark:bg-white/10 border-[var(--border-color)] text-text-muted hover:text-text-secondary'}`}>
+                  : 'bg-white border-[var(--border-color)] text-text-muted hover:text-text-secondary'}`}>
               <div className={`w-2 h-2 rounded-full flex-shrink-0 ${CAT_STYLE[e.category].dot}`}></div>
               {e.abbr}
-              <span className={`text-[10px] px-1.5 py-0.5 rounded border ${URGENCY_STYLE[e.urgency]}`}>{e.urgency}</span>
+              <span className={`text-xs px-1.5 py-0.5 rounded border ${URGENCY_STYLE[e.urgency]}`}>{e.urgency}</span>
             </button>
           ))}
         </div>
@@ -457,7 +457,7 @@ const ClinicalGuidelinesPage: React.FC = () => {
 
       <div className="px-3 pt-3 space-y-3">
         {/* Title block */}
-        <div className="bg-black/5 dark:bg-white/10 border border-[var(--border-color)] rounded-xl p-4">
+        <div className="bg-white border border-[var(--border-color)] rounded-xl p-4">
           <div className="flex items-start gap-2 mb-2.5">
             <span className={`text-xs font-black px-2 py-0.5 rounded uppercase tracking-wider border ${URGENCY_STYLE[em.urgency]}`}>{em.urgency}</span>
             <span className={`text-xs font-black uppercase tracking-wider ${cat.text}`}>{em.category}</span>
@@ -472,7 +472,7 @@ const ClinicalGuidelinesPage: React.FC = () => {
           {(['regimens','management','technique','trials'] as const).map(s => (
             <button key={s} onClick={() => setSection(s)}
               className={`flex-1 py-2 text-xs font-black uppercase tracking-wider rounded-lg border transition-all ${
-                section === s ? 'bg-gray-700 border-gray-500 text-text-primary' : 'bg-black/5 dark:bg-white/10 border-[var(--border-color)] text-text-muted'}`}>
+                section === s ? 'bg-gray-700 border-gray-500 text-text-primary' : 'bg-white border-[var(--border-color)] text-text-muted'}`}>
               {s === 'regimens' ? '📋 RT Regimens' : s === 'management' ? '🚨 Management' : s === 'technique' ? '⚙️ Technique' : '📚 Trials'}
             </button>
           ))}
@@ -483,7 +483,7 @@ const ClinicalGuidelinesPage: React.FC = () => {
           <div className="space-y-2.5">
             <p className="text-xs text-gray-600 uppercase tracking-widest font-black">Standard RT Regimens + BED₁₀ (α/β = 10 Gy)</p>
             {em.regimens.map((r, i) => (
-              <div key={i} className="bg-black/5 dark:bg-white/10 border border-[var(--border-color)] rounded-xl overflow-hidden">
+              <div key={i} className="bg-white border border-[var(--border-color)] rounded-xl overflow-hidden">
                 <div className="flex items-start gap-4 p-4">
                   <div className="flex-shrink-0 bg-bg-secondary border border-[var(--border-color)] rounded-lg p-2.5 text-center min-w-[90px]">
                     <div className="text-base font-black text-text-primary">{r.dose}</div>
@@ -492,7 +492,7 @@ const ClinicalGuidelinesPage: React.FC = () => {
                   </div>
                   <div>
                     <p className="text-sm text-gray-200 leading-relaxed mb-1.5">{r.indication}</p>
-                    {r.evidence && <p className="text-xs text-blue-600 dark:text-blue-400 italic">{r.evidence}</p>}
+                    {r.evidence && <p className="text-xs text-blue-600 italic">{r.evidence}</p>}
                   </div>
                 </div>
               </div>
@@ -511,13 +511,13 @@ const ClinicalGuidelinesPage: React.FC = () => {
           <div className="space-y-2">
             <p className="text-xs text-gray-600 uppercase tracking-widest font-black mb-2.5">Initial Management Steps (Chronological)</p>
             {em.initialManagement.map((step, i) => (
-              <div key={i} className="flex gap-3 bg-black/5 dark:bg-white/10 border border-[var(--border-color)] rounded-xl p-3">
+              <div key={i} className="flex gap-3 bg-white border border-[var(--border-color)] rounded-xl p-3">
                 <span className="flex-shrink-0 w-6 h-6 rounded-full bg-gray-700 flex items-center justify-center text-xs font-black text-text-secondary">{i+1}</span>
                 <p className="text-sm text-text-secondary leading-relaxed">{step}</p>
               </div>
             ))}
             <div className="mt-3 bg-emerald-950/30 border border-emerald-800/30 rounded-xl p-4">
-              <p className="text-xs font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-widest mb-2">✅ RT Indications</p>
+              <p className="text-xs font-black text-emerald-600 uppercase tracking-widest mb-2">✅ RT Indications</p>
               {em.rtIndications.map((ind, i) => (
                 <div key={i} className="flex gap-2 items-start mb-1.5">
                   <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-1.5 flex-shrink-0"></div>
@@ -542,12 +542,12 @@ const ClinicalGuidelinesPage: React.FC = () => {
         {/* ── RT TECHNIQUE ── */}
         {section === 'technique' && (
           <div className="space-y-3">
-            <div className="bg-black/5 dark:bg-white/10 border border-[var(--border-color)] rounded-xl p-4">
-              <p className="text-xs font-black text-purple-600 dark:text-purple-400 uppercase tracking-widest mb-2.5">⚙️ RT Technique & Contouring</p>
+            <div className="bg-white border border-[var(--border-color)] rounded-xl p-4">
+              <p className="text-xs font-black text-purple-600 uppercase tracking-widest mb-2.5">⚙️ RT Technique & Contouring</p>
               <p className="text-sm text-text-secondary leading-relaxed">{em.rtTechnique}</p>
             </div>
             <div className="bg-blue-950/30 border border-blue-800/30 rounded-xl p-4">
-              <p className="text-xs font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest mb-2">📊 Prognosis</p>
+              <p className="text-xs font-black text-blue-600 uppercase tracking-widest mb-2">📊 Prognosis</p>
               <p className="text-sm text-blue-200 leading-relaxed">{em.prognosis}</p>
             </div>
           </div>
@@ -558,7 +558,7 @@ const ClinicalGuidelinesPage: React.FC = () => {
           <div className="space-y-2">
             <p className="text-xs text-gray-600 uppercase tracking-widest font-black mb-2.5">Key Evidence & Guidelines</p>
             {em.keyTrials.map((trial, i) => (
-              <div key={i} className="bg-black/5 dark:bg-white/10 border border-[var(--border-color)] rounded-xl p-3 flex gap-3">
+              <div key={i} className="bg-white border border-[var(--border-color)] rounded-xl p-3 flex gap-3">
                 <span className="flex-shrink-0 text-xs font-black text-yellow-500">{i+1}.</span>
                 <p className="text-sm text-text-secondary leading-relaxed">{trial}</p>
               </div>
@@ -568,8 +568,8 @@ const ClinicalGuidelinesPage: React.FC = () => {
 
         {/* FOOTER */}
         <div className="pt-3 pb-2 border-t border-[var(--border-color)] text-center">
-          <p className="text-[10px] text-gray-700 uppercase tracking-widest font-bold">Rad-Calc Pro · RNT Medical College · Dr. Narendra Rathore</p>
-          <p className="text-[10px] text-gray-700 mt-0.5">ASTRO · NICE NG127 · ASCO · QUANTEC · EORTC Guidelines</p>
+          <p className="text-xs text-gray-700 uppercase tracking-widest font-bold">Rad-Calc Pro · RNT Medical College · Dr. Narendra Rathore</p>
+          <p className="text-xs text-gray-700 mt-0.5">ASTRO · NICE NG127 · ASCO · QUANTEC · EORTC Guidelines</p>
         </div>
       </div>
 
@@ -579,7 +579,7 @@ const ClinicalGuidelinesPage: React.FC = () => {
         onOpen={() => setIsSidebarOpen(true)} 
         data={SIDEBAR_DATA} 
       >
-        <div className="mt-6 p-4 bg-black/5 dark:bg-white/10 rounded-lg border border-[var(--border-color)]">
+        <div className="mt-6 p-4 bg-white rounded-lg border border-[var(--border-color)]">
           <p className="text-[13px] text-text-muted leading-relaxed italic">
             *Oncologic emergencies require immediate clinical assessment and multidisciplinary management.
           </p>

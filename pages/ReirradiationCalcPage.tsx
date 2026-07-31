@@ -35,7 +35,7 @@ const OAR_MODELS: OARModel[] = [
     category: 'Spine',
     ab: 2,
     bedLimit: 135,
-    eqd2Limit: 50,
+    eqd2Limit: 67.5,
     singleCourseMaxBED: 98,
     recoveryModel: 'nieder',
     recoveryThresholdMonths: 6,
@@ -76,24 +76,41 @@ const OAR_MODELS: OARModel[] = [
     recoveryFraction: 0,
     maxRecovery: 0,
     endpoint: 'Brainstem necrosis (QUANTEC)',
-    clinicalPearl: 'No validated recovery model. Conservative cumulative BED₂ ≤108 Gy.',
+    clinicalPearl: 'No validated recovery model. Conservative cumulative BED₂ ≤108 Gy (EQD2 ≤54 Gy).',
     references: ['Mayo C et al. IJROBP 2010'],
+  },
+  {
+    id: 'brain_necrosis',
+    name: 'Brain (Radionecrosis)',
+    shortName: 'Brain',
+    category: 'CNS',
+    ab: 2,
+    bedLimit: 200,
+    eqd2Limit: 100,
+    singleCourseMaxBED: 0,
+    recoveryModel: 'gradual',
+    recoveryThresholdMonths: 6,
+    recoveryFraction: 0.30,
+    maxRecovery: 0.50,
+    endpoint: 'Symptomatic Radionecrosis',
+    clinicalPearl: 'Significant recovery over 12-24 months. Cumulative BED₂ <200 Gy often cited for 5% necrosis risk, but highly dependent on volume.',
+    references: ['Mayer R et al. IJROBP 2008'],
   },
   {
     id: 'optic',
     name: 'Optic Apparatus',
     shortName: 'Optic',
     category: 'CNS',
-    ab: 1.6,
-    bedLimit: 90,
-    eqd2Limit: 54,
+    ab: 2,
+    bedLimit: 100,
+    eqd2Limit: 50,
     singleCourseMaxBED: 0,
     recoveryModel: 'none',
     recoveryThresholdMonths: 999,
     recoveryFraction: 0,
     maxRecovery: 0,
     endpoint: 'Optic neuropathy / blindness',
-    clinicalPearl: 'Serial structure — no safe recovery model. Risk rises sharply above 60 Gy EQD2₂.',
+    clinicalPearl: 'Serial structure — no safe recovery model. Risk rises sharply above 50-54 Gy EQD2₂.',
     references: ['Parsons JT et al. IJROBP 1994'],
   },
   {
@@ -102,7 +119,7 @@ const OAR_MODELS: OARModel[] = [
     shortName: 'Rectum',
     category: 'Pelvis',
     ab: 3,
-    bedLimit: 157,
+    bedLimit: 125,
     eqd2Limit: 75,
     singleCourseMaxBED: 0,
     recoveryModel: 'gradual',
@@ -110,8 +127,25 @@ const OAR_MODELS: OARModel[] = [
     recoveryFraction: 0.15,
     maxRecovery: 0.20,
     endpoint: 'Severe proctitis / fistula',
-    clinicalPearl: 'V75Gy < 15% and D2cc < 75 Gy EQD2₃ are typical goals.',
+    clinicalPearl: 'V75Gy < 15% and D2cc < 75 Gy EQD2₃ are typical goals. Recovery is slow and often partial.',
     references: ['QUANTEC 2010'],
+  },
+  {
+    id: 'chest_wall',
+    name: 'Chest Wall / Skin',
+    shortName: 'Skin / CW',
+    category: 'Thorax',
+    ab: 3,
+    bedLimit: 130,
+    eqd2Limit: 78,
+    singleCourseMaxBED: 0,
+    recoveryModel: 'gradual',
+    recoveryThresholdMonths: 6,
+    recoveryFraction: 0.30,
+    maxRecovery: 0.50,
+    endpoint: 'Severe fibrosis / ulceration',
+    clinicalPearl: 'Skin shows strong time-dependent recovery. Re-RT well tolerated if >12 months and no severe late toxicity from first course.',
+    references: ['Nieder C et al. IJROBP 2000'],
   },
   {
     id: 'custom',
@@ -120,7 +154,7 @@ const OAR_MODELS: OARModel[] = [
     category: 'Other',
     ab: 3,
     bedLimit: 120,
-    eqd2Limit: 50,
+    eqd2Limit: 72,
     singleCourseMaxBED: 0,
     recoveryModel: 'none',
     recoveryThresholdMonths: 6,
@@ -195,10 +229,28 @@ const ReirradiationCalcPage: React.FC = () => {
     const pctUsed = bedLimit > 0 ? Math.min(1, cumBED / bedLimit) : 0;
     const headroom = Math.max(0, bedLimit - cumBED);
     
+    // EQD2 equivalents
+    const toEQD2 = (bedVal: number) => bedVal / (1 + 2 / ab);
+    const effEqd2_1 = toEQD2(effBed1);
+    const eqd2_2 = toEQD2(bed2);
+    const cumEQD2 = toEQD2(cumBED);
+    const limitEQD2 = toEQD2(bedLimit);
+    const headroomEQD2 = toEQD2(headroom);
+    
     const maxSafeBED2 = Math.max(0, bedLimit - effBed1);
     const maxSafeTotal = dpf2 > 0 ? maxSafeBED2 / (1 + dpf2 / ab) : 0;
     
-    return { bed1, bed2, recFrac, effBed1, cumBED, pctUsed, headroom, maxSafeTotal };
+    const safeSchedules = [1.5, 1.8, 2.0, 2.5, 3.0, 5.0, 8.0].map(d => {
+      const st = maxSafeBED2 / (1 + d / ab);
+      const fx = Math.floor(st / d);
+      return { dosePerFx: d, totalSafe: st, wholeFx: fx, actualTotal: fx * d };
+    });
+    
+    return { 
+      bed1, bed2, recFrac, effBed1, cumBED, pctUsed, headroom, 
+      maxSafeTotal, maxSafeBED2, safeSchedules,
+      effEqd2_1, eqd2_2, cumEQD2, limitEQD2, headroomEQD2 
+    };
   }, [n1, f1, n2, f2, dpf1, dpf2, ab, oar, mo, bedLimit]);
 
   const bedDecayData = useMemo(() => {
@@ -262,7 +314,7 @@ const ReirradiationCalcPage: React.FC = () => {
             
             {/* Presets */}
             <div className="space-y-3">
-              <p className="text-[10px] font-black uppercase tracking-widest text-text-secondary">Clinical Presets</p>
+              <p className="text-xs font-black uppercase tracking-widest text-text-secondary">Clinical Presets</p>
               <div className="grid grid-cols-2 gap-2">
                 {PRESETS.map(p => (
                   <button
@@ -285,8 +337,8 @@ const ReirradiationCalcPage: React.FC = () => {
 
             {/* OAR Selection */}
             <div className="space-y-3">
-              <p className="text-[10px] font-black uppercase tracking-widest text-text-secondary">Organ at Risk</p>
-              <div className="grid grid-cols-2 gap-2">
+              <p className="text-xs font-black uppercase tracking-widest text-text-secondary">Organ at Risk</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {OAR_MODELS.map(o => (
                   <button
                     key={o.id}
@@ -297,11 +349,25 @@ const ReirradiationCalcPage: React.FC = () => {
                         : 'bg-bg-primary text-slate-600 border-[var(--border-color)] hover:border-slate-400'
                     }`}
                   >
-                    <p className="text-[11px] font-black uppercase tracking-tight">{o.shortName}</p>
-                    <p className="text-[9px] opacity-60 font-medium">α/β = {o.ab}</p>
+                    <p className="text-[11px] font-black uppercase tracking-tight truncate">{o.shortName}</p>
+                    <p className="text-[10px] opacity-60 font-bold tracking-wider">α/β={o.ab}</p>
                   </button>
                 ))}
               </div>
+              
+              {/* Custom OAR Inputs */}
+              {oarId === 'custom' && (
+                <div className="grid grid-cols-2 gap-4 mt-4 p-4 bg-sky-50 border border-sky-100 rounded-2xl animate-in fade-in slide-in-from-top-2">
+                  <div>
+                    <label className="block text-xs font-black text-sky-800 uppercase tracking-widest mb-2">Custom α/β</label>
+                    <NumberInput value={customAb} onChange={e => setCustomAb(e.target.value)} className="input-clinical num" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-black text-sky-800 uppercase tracking-widest mb-2">BED Limit (Gy)</label>
+                    <NumberInput value={customLim} onChange={e => setCustomLim(e.target.value)} className="input-clinical num" />
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Inputs */}
@@ -309,16 +375,16 @@ const ReirradiationCalcPage: React.FC = () => {
               {/* Course 1 */}
               <div className="space-y-4">
                 <div className="flex items-center gap-2">
-                  <div className="w-5 h-5 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center text-[10px] font-black">1</div>
-                  <p className="text-[10px] font-black uppercase tracking-widest text-text-secondary">Course 1 (Prior)</p>
+                  <div className="w-5 h-5 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center text-xs font-black">1</div>
+                  <p className="text-xs font-black uppercase tracking-widest text-text-secondary">Course 1 (Prior)</p>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">Total (Gy)</label>
+                    <label className="block text-xs font-black text-text-secondary uppercase tracking-widest mb-2">Total (Gy)</label>
                     <NumberInput value={d1Total} onChange={e => setD1Total(e.target.value)} className="input-clinical num" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">Fractions</label>
+                    <label className="block text-xs font-black text-text-secondary uppercase tracking-widest mb-2">Fractions</label>
                     <NumberInput value={d1Fx} onChange={e => setD1Fx(e.target.value)} className="input-clinical num" />
                   </div>
                 </div>
@@ -328,15 +394,15 @@ const ReirradiationCalcPage: React.FC = () => {
               <div className="space-y-4 pt-4 border-t border-slate-100">
                 <div className="flex items-center gap-2">
                   <Clock size={16} className="text-text-secondary" />
-                  <p className="text-[10px] font-black uppercase tracking-widest text-text-secondary">Time Interval</p>
+                  <p className="text-xs font-black uppercase tracking-widest text-text-secondary">Time Interval</p>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">Months since Course 1</label>
+                  <label className="block text-xs font-black text-text-secondary uppercase tracking-widest mb-2">Months since Course 1</label>
                   <div className="flex items-center gap-4">
                     <NumberInput value={months} onChange={e => setMonths(e.target.value)} className="w-24 input-clinical num" />
                     <div className="flex-1 px-4 py-3 bg-sky-50 rounded-2xl border border-sky-100 text-center">
                       <p className="text-xl font-black text-sky-700">{(res.recFrac * 100).toFixed(0)}%</p>
-                      <p className="text-[9px] font-black text-sky-600/60 uppercase">Recovery</p>
+                      <p className="text-[11px] font-black text-sky-600/60 uppercase">Recovery</p>
                     </div>
                   </div>
                 </div>
@@ -345,16 +411,16 @@ const ReirradiationCalcPage: React.FC = () => {
               {/* Course 2 */}
               <div className="space-y-4 pt-4 border-t border-slate-100">
                 <div className="flex items-center gap-2">
-                  <div className="w-5 h-5 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-[10px] font-black">2</div>
-                  <p className="text-[10px] font-black uppercase tracking-widest text-text-secondary">Course 2 (Planned)</p>
+                  <div className="w-5 h-5 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center text-xs font-black">2</div>
+                  <p className="text-xs font-black uppercase tracking-widest text-text-secondary">Course 2 (Planned)</p>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">Total (Gy)</label>
+                    <label className="block text-xs font-black text-text-secondary uppercase tracking-widest mb-2">Total (Gy)</label>
                     <NumberInput value={d2Total} onChange={e => setD2Total(e.target.value)} className="input-clinical num" />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">Fractions</label>
+                    <label className="block text-xs font-black text-text-secondary uppercase tracking-widest mb-2">Fractions</label>
                     <NumberInput value={d2Fx} onChange={e => setD2Fx(e.target.value)} className="input-clinical num" />
                   </div>
                 </div>
@@ -370,62 +436,90 @@ const ReirradiationCalcPage: React.FC = () => {
               <div className="flex justify-between items-center">
                 <div className="flex items-center gap-2">
                    <div className={`w-2 h-2 rounded-full ${res.cumBED > bedLimit ? 'bg-rose-500' : 'bg-emerald-500'}`}></div>
-                   <p className="text-[10px] font-black text-text-secondary uppercase tracking-widest">Cumulative BED Status</p>
+                   <p className="text-xs font-black text-text-secondary uppercase tracking-widest">Cumulative Exposure</p>
                 </div>
-                <span className="text-[10px] font-black text-text-muted bg-black/5 dark:bg-white/5 px-2 py-1 rounded-md uppercase tracking-wider">
-                  Limit: {bedLimit} Gy₂
-                </span>
+                <div className="flex gap-2">
+                  <span className="text-xs font-black text-text-muted bg-white px-2 py-1 rounded-md uppercase tracking-wider border border-slate-100">
+                    Lim: {bedLimit} Gy<sub className="font-sans font-normal opacity-70">{ab}</sub>
+                  </span>
+                  <span className="text-xs font-black text-text-muted bg-white px-2 py-1 rounded-md uppercase tracking-wider border border-slate-100 hidden sm:inline-block">
+                    EQD2 Lim: {res.limitEQD2.toFixed(1)}
+                  </span>
+                </div>
               </div>
 
               <div className="relative pt-2">
-                <div className="h-6 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden flex shadow-inner">
+                <div className="h-6 bg-slate-100 rounded-full overflow-hidden flex shadow-inner">
                   <div className="h-full bg-sky-400 transition-all duration-500" style={{ width: `${Math.min(100, (res.effBed1 / bedLimit) * 100)}%` }} />
                   <div className="h-full bg-orange-500 transition-all duration-500" style={{ width: `${Math.min(100 - (res.effBed1/bedLimit)*100, (res.bed2 / bedLimit) * 100)}%` }} />
                 </div>
                 {res.cumBED > bedLimit && (
-                   <div className="absolute top-2 right-0 h-6 bg-rose-500/20 w-[10%] animate-pulse" />
+                   <div className="absolute top-2 right-0 h-6 bg-rose-500/30 w-[15%] animate-pulse rounded-r-full" />
                 )}
               </div>
 
               <div className="grid grid-cols-3 gap-6 pt-4">
                 <div className="text-center space-y-1">
-                  <p className="text-[9px] font-black text-text-secondary uppercase tracking-widest">Effective Course 1</p>
-                  <p className="text-2xl font-black text-sky-600">{res.effBed1.toFixed(1)}</p>
+                  <p className="text-[10px] font-black text-text-secondary uppercase tracking-widest">Effective Crse 1</p>
+                  <p className="text-3xl sm:text-4xl font-black text-sky-600 mt-2">{res.effBed1.toFixed(1)}</p>
+                  <p className="text-[11px] font-bold text-slate-400">EQD2: {res.effEqd2_1.toFixed(1)}</p>
                 </div>
                 <div className="text-center space-y-1 border-x border-slate-100">
-                  <p className="text-[9px] font-black text-text-secondary uppercase tracking-widest">Planned Course 2</p>
-                  <p className="text-2xl font-black text-orange-600">{res.bed2.toFixed(1)}</p>
+                  <p className="text-[10px] font-black text-text-secondary uppercase tracking-widest">Planned Crse 2</p>
+                  <p className="text-3xl sm:text-4xl font-black mt-2 text-orange-600">{res.bed2.toFixed(1)}</p>
+                  <p className="text-[11px] font-bold text-slate-400">EQD2: {res.eqd2_2.toFixed(1)}</p>
                 </div>
                 <div className="text-center space-y-1">
-                  <p className="text-[9px] font-black text-text-secondary uppercase tracking-widest">Cumulative Total</p>
-                  <p className={`text-2xl font-black ${res.cumBED > bedLimit ? 'text-rose-600' : 'text-emerald-600'}`}>
+                  <p className="text-[10px] font-black text-text-secondary uppercase tracking-widest">Cumulative Total</p>
+                  <p className={`text-3xl sm:text-4xl font-black mt-2 ${res.cumBED > bedLimit ? 'text-rose-600' : 'text-emerald-600'}`}>
                     {res.cumBED.toFixed(1)}
+                  </p>
+                  <p className={`text-[11px] font-bold ${res.cumEQD2 > res.limitEQD2 ? 'text-rose-400' : 'text-slate-400'}`}>
+                    EQD2: {res.cumEQD2.toFixed(1)}
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Max Safe Dose */}
-            <div className="bg-bg-secondary rounded-3xl p-8 text-text-primary shadow-xl relative overflow-hidden">
-               <div className="relative z-10 space-y-4">
-                 <div className="flex items-center gap-2">
-                   <Zap size={16} className="text-amber-600 dark:text-amber-400" />
-                   <p className="text-[10px] font-black text-text-secondary uppercase tracking-widest">Maximum Safe Re-RT Dose</p>
+            {/* Safe Fractionation Matrix */}
+            <div className="bg-bg-primary rounded-3xl p-8 border border-[var(--border-color)] shadow-sm relative overflow-hidden">
+               <div className="relative z-10 space-y-6">
+                 <div className="flex items-center justify-between">
+                   <div className="flex items-center gap-2">
+                     <Zap size={16} className="text-amber-600" />
+                     <p className="text-xs font-black text-text-secondary uppercase tracking-widest">Safe Re-RT Fractionation</p>
+                   </div>
+                   <div className="text-right">
+                     <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Remaining BED</p>
+                     <p className="text-lg font-black text-amber-600">{res.headroom.toFixed(1)} Gy<sub className="font-sans font-normal">{ab}</sub></p>
+                   </div>
                  </div>
-                 <div className="flex items-baseline gap-2">
-                   <h2 className="text-5xl font-black tracking-tighter">{res.maxSafeTotal.toFixed(1)}</h2>
-                   <span className="text-xl font-bold text-text-muted">Gy</span>
+                 
+                 <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
+                   {res.safeSchedules.map((sched, i) => (
+                     <div key={i} className="flex flex-col items-center p-3 bg-bg-secondary rounded-xl border border-[var(--border-color)]">
+                       <p className="text-[10px] font-black text-text-secondary uppercase tracking-widest mb-1">{sched.dosePerFx.toFixed(1)}</p>
+                       {sched.wholeFx > 0 ? (
+                         <>
+                           <p className="text-lg font-black text-text-primary">{sched.actualTotal}</p>
+                           <p className="text-[9px] font-bold text-slate-400 mt-1">{sched.wholeFx} fx</p>
+                         </>
+                       ) : (
+                         <p className="text-xs font-black text-rose-500 mt-2">N/A</p>
+                       )}
+                     </div>
+                   ))}
                  </div>
-                 <p className="text-[11px] text-text-secondary font-medium leading-relaxed max-w-xs">
-                   Based on the effective BED remaining from Course 1 and the current planned fraction size of {dpf2.toFixed(2)} Gy.
+                 
+                 <p className="text-[10px] text-text-secondary font-bold uppercase tracking-widest text-center mt-2 border-t border-slate-100 pt-4">
+                   Maximum exact safe dose at planned {dpf2.toFixed(2)} Gy/fx: <span className="text-sky-600">{res.maxSafeTotal.toFixed(1)} Gy</span>
                  </p>
                </div>
-               <Activity className="absolute -bottom-8 -right-8 text-text-primary opacity-5 w-48 h-48" />
             </div>
 
             {/* Chart */}
             <div className="bg-bg-primary rounded-3xl border border-[var(--border-color)] p-8 shadow-sm">
-              <p className="text-[10px] font-black uppercase tracking-widest text-text-secondary mb-8">BED Decay & Accumulation</p>
+              <p className="text-xs font-black uppercase tracking-widest text-text-secondary mb-8">BED Decay & Accumulation</p>
               <div className="h-56 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={bedDecayData} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
@@ -466,10 +560,10 @@ const ReirradiationCalcPage: React.FC = () => {
                         {oar.clinicalPearl}
                       </p>
                       <div className="p-4 bg-bg-secondary rounded-2xl border border-slate-100">
-                         <p className="text-[9px] font-black text-text-secondary uppercase mb-2">Key References</p>
+                         <p className="text-[11px] font-black text-text-secondary uppercase mb-2">Key References</p>
                          <ul className="space-y-1">
                            {oar.references.map(r => (
-                             <li key={r} className="text-[10px] font-bold text-sky-600">{r}</li>
+                             <li key={r} className="text-xs font-bold text-sky-600">{r}</li>
                            ))}
                          </ul>
                       </div>

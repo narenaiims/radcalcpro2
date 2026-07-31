@@ -108,7 +108,7 @@ const PARTICLES: ParticleBeam[] = [
       'Low LET limits DNA damage clustering',
     ],
     indications: ['All solid tumours', 'Standard fractionation', 'SBRT/SABR', 'Radiosurgery (SRS/SRT)'],
-    color: 'bg-black/5 dark:bg-white/5',
+    color: 'bg-white',
     textColor: 'text-text-primary',
     borderColor: 'border-slate-300',
   },
@@ -499,8 +499,8 @@ const Bar: React.FC<{ value: number; max: number; color: string; label?: string 
   value, max, color, label
 }) => (
   <div className="flex items-center gap-2">
-    {label && <span className="text-[9px] text-text-secondary w-20 flex-shrink-0 text-right">{label}</span>}
-    <div className="flex-1 h-2 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
+    {label && <span className="text-[11px] text-text-secondary w-20 flex-shrink-0 text-right">{label}</span>}
+    <div className="flex-1 h-2 bg-white rounded-full overflow-hidden">
       <motion.div
         initial={{ width: 0 }}
         animate={{ width: `${Math.min((value / max) * 100, 100)}%` }}
@@ -508,7 +508,7 @@ const Bar: React.FC<{ value: number; max: number; color: string; label?: string 
         className={`h-full rounded-full ${color}`}
       />
     </div>
-    <span className="text-[10px] font-mono font-bold text-slate-600 w-10 text-right">{value.toFixed(2)}</span>
+    <span className="text-xs font-mono font-bold text-slate-600 w-10 text-right">{value.toFixed(2)}</span>
   </div>
 );
 
@@ -705,15 +705,15 @@ const OERLETRBEPage: React.FC = () => {
               OER · LET · RBE
             </h1>
             <p className="text-xs text-text-muted font-medium mt-0.5">Particle Radiobiology — Clinical & Physics Reference</p>
-            <p className="text-[10px] text-text-secondary mt-1 font-mono">ICRU 16/40/78 · Hall & Giaccia · Paganetti · IAEA TRS-461</p>
+            <p className="text-xs text-text-secondary mt-1 font-mono">ICRU 16/40/78 · Hall & Giaccia · Paganetti · IAEA TRS-461</p>
           </div>
           <div className="flex flex-col items-end gap-2">
             <div className="flex gap-1.5">
-              <span className="bg-sky-50 text-sky-700 border border-sky-100 px-2 py-0.5 rounded-md text-[10px] font-bold">LET</span>
-              <span className="bg-emerald-50 text-emerald-700 border border-emerald-100 px-2 py-0.5 rounded-md text-[10px] font-bold">OER</span>
-              <span className="bg-amber-50 text-amber-700 border border-amber-100 px-2 py-0.5 rounded-md text-[10px] font-bold">RBE</span>
+              <span className="bg-sky-50 text-sky-700 border border-sky-100 px-2 py-0.5 rounded-md text-xs font-bold">LET</span>
+              <span className="bg-emerald-50 text-emerald-700 border border-emerald-100 px-2 py-0.5 rounded-md text-xs font-bold">OER</span>
+              <span className="bg-amber-50 text-amber-700 border border-amber-100 px-2 py-0.5 rounded-md text-xs font-bold">RBE</span>
             </div>
-            <p className="text-[10px] text-text-muted font-semibold uppercase tracking-wider">6 Beam Types</p>
+            <p className="text-xs text-text-muted font-semibold uppercase tracking-wider">6 Beam Types</p>
           </div>
         </div>
       </div>
@@ -722,7 +722,7 @@ const OERLETRBEPage: React.FC = () => {
       <div className="flex border-b border-[var(--border-color)] overflow-x-auto no-scrollbar">
         {(['Calculator', 'LET', 'OER', 'RBE', 'Particles', 'Quiz'] as TabType[]).map(t => (
           <button key={t} onClick={() => setTab(t)}
-            className={`flex-shrink-0 px-3 py-2 text-[10px] font-bold uppercase tracking-wider border-b-2 transition
+            className={`flex-shrink-0 px-3 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition
               ${tab === t ? 'border-blue-700 text-blue-700' : 'border-transparent text-text-secondary hover:text-slate-600'}`}
           >
             {t}
@@ -738,15 +738,15 @@ const OERLETRBEPage: React.FC = () => {
 
           {/* Inputs */}
           <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] px-3 py-3 space-y-3">
-            <p className="text-[9px] font-black uppercase tracking-widest text-text-secondary mb-1">Beam & Biological Parameters</p>
+            <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary mb-1">Beam & Biological Parameters</p>
 
             {/* Particle selector */}
             <div>
-              <label className="text-[9px] text-text-muted uppercase font-black tracking-wider block mb-1.5">Particle Type</label>
+              <label className="text-[11px] text-text-muted uppercase font-black tracking-wider block mb-1.5">Particle Type</label>
               <div className="flex flex-wrap gap-1.5">
                 {(['proton', 'carbon', 'neutron', 'alpha'] as const).map(p => (
                   <button key={p} onClick={() => setParticleType(p)}
-                    className={`text-[9px] px-2.5 py-1 rounded-lg border font-bold uppercase tracking-tight transition ${
+                    className={`text-[11px] px-2.5 py-1 rounded-lg border font-bold uppercase tracking-tight transition ${
                       particleType === p
                         ? 'bg-[#1e3a5f] text-text-primary border-[#1e3a5f]'
                         : 'bg-bg-primary text-slate-600 border-[var(--border-color)] hover:border-blue-300'}`}
@@ -760,14 +760,14 @@ const OERLETRBEPage: React.FC = () => {
             {/* LET slider + input */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[9px] text-text-muted uppercase font-black tracking-wider">LET (keV/µm)</label>
+                <label className="text-[11px] text-text-muted uppercase font-black tracking-wider">LET (keV/µm)</label>
                 <span className="text-xs font-black font-mono text-blue-700">{letVal || '0'} keV/µm</span>
               </div>
               <input type="range" min="0.1" max="500" step="0.5"
                 value={letVal}
                 onChange={e => setLetVal(e.target.value)}
                 className="w-full accent-blue-700 h-2 rounded-full" />
-              <div className="flex justify-between text-[8px] text-text-secondary mt-0.5">
+              <div className="flex justify-between text-[11px] text-text-secondary mt-0.5">
                 <span>0.1 (γ)</span>
                 <span>~80 (p Bragg)</span>
                 <span>~150 (¹²C Bragg)</span>
@@ -781,7 +781,7 @@ const OERLETRBEPage: React.FC = () => {
             {/* pO₂ slider */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[9px] text-text-muted uppercase font-black tracking-wider">Tissue pO₂ (mmHg)</label>
+                <label className="text-[11px] text-text-muted uppercase font-black tracking-wider">Tissue pO₂ (mmHg)</label>
                 <span className={`text-xs font-black font-mono ${
                   calcPO2 < 2 ? 'text-red-700' : calcPO2 < 10 ? 'text-amber-600' : 'text-emerald-700'
                 }`}>{pO2Val || '0'} mmHg</span>
@@ -790,7 +790,7 @@ const OERLETRBEPage: React.FC = () => {
                 value={pO2Val}
                 onChange={e => setPO2Val(e.target.value)}
                 className="w-full accent-emerald-600 h-2 rounded-full" />
-              <div className="flex justify-between text-[8px] text-text-secondary mt-0.5">
+              <div className="flex justify-between text-[11px] text-text-secondary mt-0.5">
                 <span>0 (anoxic)</span>
                 <span>5 (HP5)</span>
                 <span>40 (venous)</span>
@@ -804,13 +804,13 @@ const OERLETRBEPage: React.FC = () => {
             {/* Dose inputs */}
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="text-[9px] text-text-muted uppercase font-black tracking-wider block mb-1">Dose/Fx (Gy)</label>
+                <label className="text-[11px] text-text-muted uppercase font-black tracking-wider block mb-1">DOSE / FR (GY)</label>
                 <NumberInput  step="0.1" min="0.1" max="30"
                   value={photonDose} onChange={e => setPhotonDose(e.target.value)}
                   className="w-full border border-[var(--border-color)] rounded-lg px-2 py-1.5 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-blue-400" />
               </div>
               <div>
-                <label className="text-[9px] text-text-muted uppercase font-black tracking-wider block mb-1">Fractions</label>
+                <label className="text-[11px] text-text-muted uppercase font-black tracking-wider block mb-1">Fractions</label>
                 <NumberInput  step="1" min="1" max="100"
                   value={fractions} onChange={e => setFractions(e.target.value)}
                   className="w-full border border-[var(--border-color)] rounded-lg px-2 py-1.5 text-sm font-mono focus:outline-none focus:ring-1 focus:ring-blue-400" />
@@ -819,7 +819,7 @@ const OERLETRBEPage: React.FC = () => {
           </div>
 
           <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl px-4 py-4 space-y-4 shadow-2xs">
-            <p className="text-[9px] font-black uppercase tracking-widest text-text-secondary">Computed Radiobiology</p>
+            <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary">Computed Radiobiology</p>
 
             {/* Main 3 values */}
             <div className="grid grid-cols-3 gap-2 text-center">
@@ -829,9 +829,9 @@ const OERLETRBEPage: React.FC = () => {
                 { label: 'OER', value: calcOER.toFixed(2), unit: `@LET`, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-100' },
               ].map(({ label, value, unit, color, bg, border }) => (
                 <div key={label} className={`${bg} ${border} border rounded-xl px-2 py-3`}>
-                  <p className="text-[9px] text-text-muted uppercase tracking-widest font-bold">{label}</p>
+                  <p className="text-[11px] text-text-muted uppercase tracking-widest font-bold">{label}</p>
                   <p className={`text-2xl font-black font-mono ${color}`}>{value}</p>
-                  <p className="text-[9px] text-text-secondary font-medium">{unit}</p>
+                  <p className="text-[11px] text-text-secondary font-medium">{unit}</p>
                 </div>
               ))}
             </div>
@@ -839,13 +839,13 @@ const OERLETRBEPage: React.FC = () => {
             {/* OER from pO₂ */}
             <div className="bg-bg-secondary border border-slate-100 rounded-xl px-3 py-3">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-[10px] font-black text-text-muted uppercase tracking-wider">OER at pO₂ = {calcPO2} mmHg</p>
+                <p className="text-xs font-black text-text-muted uppercase tracking-wider">OER at pO₂ = {calcPO2} mmHg</p>
                 <span className={`text-lg font-black font-mono ${
                   calcOER_pO2 < 1.3 ? 'text-emerald-600' :
                   calcOER_pO2 < 2.0 ? 'text-amber-600' : 'text-rose-600'
                 }`}>{calcOER_pO2.toFixed(2)}</span>
               </div>
-              <div className="text-[10px] space-y-1">
+              <div className="text-xs space-y-1">
                 <p className={`font-bold ${
                   calcPO2 < 1 ? 'text-rose-600' :
                   calcPO2 < 5 ? 'text-amber-600' :
@@ -919,21 +919,21 @@ const OERLETRBEPage: React.FC = () => {
                 initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }} className="overflow-hidden"
               >
-                <div className="bg-bg-secondary rounded-xl px-3 py-3 font-mono text-[10px] text-slate-200 space-y-2">
-                  <p className="text-[9px] text-text-muted font-sans font-black uppercase tracking-widest mb-2">Radiobiology Formulae</p>
-                  <p><span className="text-blue-700 dark:text-blue-300">LET</span> = −dE/dl (keV/µm) — energy deposited per unit track length</p>
+                <div className="bg-bg-secondary rounded-xl px-3 py-3 font-mono text-xs text-slate-200 space-y-2">
+                  <p className="text-[11px] text-text-muted font-sans font-black uppercase tracking-widest mb-2">Radiobiology Formulae</p>
+                  <p><span className="text-blue-700">LET</span> = −dE/dl (keV/µm) — energy deposited per unit track length</p>
                   <p><span className="text-amber-300">RBE</span> = D_ref / D_test at iso-biological effect<br />
-                    <span className="text-text-muted text-[9px]">  where D_ref = photon dose (⁶⁰Co), D_test = particle dose</span></p>
-                  <p><span className="text-emerald-700 dark:text-emerald-300">OER</span> = D_anoxic / D_oxic at iso-biological effect<br />
-                    <span className="text-text-muted text-[9px]">  = measure of oxygen-mediated radiosensitisation</span></p>
+                    <span className="text-text-muted text-[11px]">  where D_ref = photon dose (⁶⁰Co), D_test = particle dose</span></p>
+                  <p><span className="text-emerald-700">OER</span> = D_anoxic / D_oxic at iso-biological effect<br />
+                    <span className="text-text-muted text-[11px]">  = measure of oxygen-mediated radiosensitisation</span></p>
                   <p><span className="text-violet-300">OER(pO₂)</span> = OERmin + (OERmax − OERmin) × pO₂ / (pO₂ + K)<br />
-                    <span className="text-text-muted text-[9px]">  K ≈ 3 mmHg (half-saturation); OERmax ≈ 3.0; OERmin ≈ 1.0</span></p>
+                    <span className="text-text-muted text-[11px]">  K ≈ 3 mmHg (half-saturation); OERmax ≈ 3.0; OERmin ≈ 1.0</span></p>
                   <p><span className="text-rose-300">Bio dose</span> = Physical dose × RBE (Gy(RBE) for heavy ions)</p>
-                  <p><span className="text-cyan-700 dark:text-cyan-300">RBE_eff</span> ≈ (α_ion + β_ion × d) / (α_ref + β_ref × d)<br />
-                    <span className="text-text-muted text-[9px]">  LQ-based RBE — dose and tissue dependent</span></p>
+                  <p><span className="text-cyan-700">RBE_eff</span> ≈ (α_ion + β_ion × d) / (α_ref + β_ref × d)<br />
+                    <span className="text-text-muted text-[11px]">  LQ-based RBE — dose and tissue dependent</span></p>
                   <div className="border-t border-[var(--border-color)] mt-2 pt-2">
-                    <p className="text-[9px] text-text-muted">Oxygen fixation: DNA-R• + O₂ → DNA-ROO• (stable, unrepaired)</p>
-                    <p className="text-[9px] text-text-muted">Radioprotection: DNA-R• + RSH → DNA-RH (repaired by thiols)</p>
+                    <p className="text-[11px] text-text-muted">Oxygen fixation: DNA-R• + O₂ → DNA-ROO• (stable, unrepaired)</p>
+                    <p className="text-[11px] text-text-muted">Radioprotection: DNA-R• + RSH → DNA-RH (repaired by thiols)</p>
                   </div>
                 </div>
               </motion.div>
@@ -963,12 +963,12 @@ const OERLETRBEPage: React.FC = () => {
         <div className="space-y-3">
           {/* Definition */}
           <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] px-3 py-3">
-            <p className="text-[9px] font-black uppercase tracking-widest text-text-secondary mb-1.5">Definition — ICRU Report 16 (1970)</p>
-            <div className="bg-bg-secondary rounded-lg px-3 py-2 font-mono text-[10px] text-slate-200 mb-2">
-              <p><span className="text-blue-700 dark:text-blue-300">LET</span> = −dE/dl</p>
+            <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary mb-1.5">Definition — ICRU Report 16 (1970)</p>
+            <div className="bg-bg-secondary rounded-lg px-3 py-2 font-mono text-xs text-slate-200 mb-2">
+              <p><span className="text-blue-700">LET</span> = −dE/dl</p>
               <p className="text-text-muted">dE = energy lost (keV) · dl = path length (µm)</p>
               <p className="mt-1 text-amber-300">Restricted LET (Lₐ): excludes energy transfers &gt; Δ eV (δ-rays)</p>
-              <p className="text-emerald-700 dark:text-emerald-300">Unrestricted LET (L∞) = total electronic stopping power</p>
+              <p className="text-emerald-700">Unrestricted LET (L∞) = total electronic stopping power</p>
             </div>
             <p className="text-[11px] text-slate-600 leading-relaxed">
               LET is NOT a fixed property of a particle type — it changes continuously along the track.
@@ -980,7 +980,7 @@ const OERLETRBEPage: React.FC = () => {
           {/* LET classification */}
           <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] overflow-hidden">
             <div className="px-3 py-2 bg-bg-secondary border-b border-slate-100">
-              <p className="text-[9px] font-black uppercase tracking-widest text-text-secondary">LET Classification with RBE and OER</p>
+              <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary">LET Classification with RBE and OER</p>
             </div>
             <div className="divide-y divide-slate-50">
               {LET_TABLE.map((row, i) => {
@@ -994,7 +994,7 @@ const OERLETRBEPage: React.FC = () => {
                     >
                       {/* LET bar */}
                       <div className="w-12 flex-shrink-0">
-                        <div className="h-4 bg-black/5 dark:bg-white/5 rounded overflow-hidden">
+                        <div className="h-4 bg-white rounded overflow-hidden">
                           <div
                             className={`h-full rounded transition-all ${
                               row.let_kev_um < 10 ? 'bg-blue-300' :
@@ -1003,21 +1003,21 @@ const OERLETRBEPage: React.FC = () => {
                             style={{ width: `${letPct}%` }}
                           />
                         </div>
-                        <p className="text-[8px] text-center font-mono text-text-secondary mt-0.5">{row.let_kev_um}</p>
+                        <p className="text-[11px] text-center font-mono text-text-secondary mt-0.5">{row.let_kev_um}</p>
                       </div>
 
                       <div className="flex-1 min-w-0">
                         <p className="text-[11px] font-bold text-text-primary leading-tight">{row.label}</p>
-                        <p className="text-[9px] text-text-secondary truncate">{row.example}</p>
+                        <p className="text-[11px] text-text-secondary truncate">{row.example}</p>
                       </div>
 
                       <div className="flex gap-2 flex-shrink-0 text-right">
                         <div>
-                          <p className="text-[8px] text-text-secondary">RBE</p>
+                          <p className="text-[11px] text-text-secondary">RBE</p>
                           <p className="text-xs font-black font-mono text-amber-700">{row.rbe_approx.toFixed(1)}</p>
                         </div>
                         <div>
-                          <p className="text-[8px] text-text-secondary">OER</p>
+                          <p className="text-[11px] text-text-secondary">OER</p>
                           <p className="text-xs font-black font-mono text-emerald-700">{row.oer_approx.toFixed(1)}</p>
                         </div>
                       </div>
@@ -1033,11 +1033,11 @@ const OERLETRBEPage: React.FC = () => {
                           <div className="px-3 pb-3 space-y-2 border-t border-slate-100">
                             <div className="grid grid-cols-2 gap-2 mt-2">
                               <div className="bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 text-center">
-                                <p className="text-[9px] text-amber-600 font-black uppercase">Rel. DSB vs ⁶⁰Co</p>
+                                <p className="text-[11px] text-amber-600 font-black uppercase">Rel. DSB vs ⁶⁰Co</p>
                                 <p className="text-lg font-black text-amber-800 font-mono">{row.dna_dsb_relative.toFixed(1)}×</p>
                               </div>
                               <div className="bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-2 text-center">
-                                <p className="text-[9px] text-blue-600 font-black uppercase">LET Category</p>
+                                <p className="text-[11px] text-blue-600 font-black uppercase">LET Category</p>
                                 <p className={`text-xs font-black mt-0.5 ${
                                   row.let_kev_um < 10 ? 'text-blue-700' :
                                   row.let_kev_um < 100 ? 'text-amber-700' : 'text-red-700'
@@ -1046,21 +1046,21 @@ const OERLETRBEPage: React.FC = () => {
                                 </p>
                               </div>
                             </div>
-                            <p className="text-[10px] text-slate-600 leading-relaxed">{row.example}</p>
+                            <p className="text-xs text-slate-600 leading-relaxed">{row.example}</p>
                             {row.let_kev_um > 100 && (
-                              <div className="bg-red-50 border border-red-200 rounded-lg px-2 py-1.5 text-[10px] text-red-700">
+                              <div className="bg-red-50 border border-red-200 rounded-lg px-2 py-1.5 text-xs text-red-700">
                                 <span className="font-bold">High LET: </span>
                                 Clustered DNA DSBs predominate. OAR tolerance constraints validated for photons DO NOT directly apply. Use particle-specific RBE models (MKM, LEM for ¹²C).
                               </div>
                             )}
                             {row.label === 'Proton Bragg peak' && (
-                              <div className="bg-sky-50 border border-sky-200 rounded-lg px-2 py-1.5 text-[10px] text-sky-700">
+                              <div className="bg-sky-50 border border-sky-200 rounded-lg px-2 py-1.5 text-xs text-sky-700">
                                 <span className="font-bold">Proton RBE: </span>
                                 Clinical RBE fixed at 1.1 (ICRU 78); biophysical RBE at Bragg peak 1.4–1.7 (Paganetti 2014) — higher values represent experimental, not prescribed, dose.
                               </div>
                             )}
                             {row.label.includes('overkill') && (
-                              <div className="bg-orange-50 border border-orange-200 rounded-lg px-2 py-1.5 text-[10px] text-orange-700 font-semibold">
+                              <div className="bg-orange-50 border border-orange-200 rounded-lg px-2 py-1.5 text-xs text-orange-700 font-semibold">
                                 ⚠ Overkill effect: excessive ionisation density per cell reduces effective RBE. Surplus energy is wasted.
                               </div>
                             )}
@@ -1075,11 +1075,11 @@ const OERLETRBEPage: React.FC = () => {
           </div>
 
           {/* Bethe-Bloch note */}
-          <div className="bg-bg-secondary rounded-xl px-3 py-3 font-mono text-[10px] text-slate-200">
-            <p className="text-[9px] text-text-muted font-sans font-black uppercase tracking-widest mb-2">Bethe-Bloch: Why LET Varies</p>
-            <p><span className="text-blue-700 dark:text-blue-300">LET ∝ Z² / v²</span></p>
+          <div className="bg-bg-secondary rounded-xl px-3 py-3 font-mono text-xs text-slate-200">
+            <p className="text-[11px] text-text-muted font-sans font-black uppercase tracking-widest mb-2">Bethe-Bloch: Why LET Varies</p>
+            <p><span className="text-blue-700">LET ∝ Z² / v²</span></p>
             <p className="text-text-secondary mt-1">Z = particle charge · v = velocity</p>
-            <p className="text-emerald-700 dark:text-emerald-300 mt-1">→ As particle slows down approaching Bragg peak: v↓ → LET↑ → RBE↑ → OER↓</p>
+            <p className="text-emerald-700 mt-1">→ As particle slows down approaching Bragg peak: v↓ → LET↑ → RBE↑ → OER↓</p>
             <p className="text-amber-300">→ Higher Z (carbon Z=6 vs proton Z=1): ~36× higher intrinsic LET at same velocity</p>
             <p className="text-text-muted mt-1 font-sans">This explains why ¹²C has higher RBE and lower OER than protons even at the same depth.</p>
           </div>
@@ -1093,9 +1093,9 @@ const OERLETRBEPage: React.FC = () => {
         <div className="space-y-3">
           {/* Definition */}
           <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] px-3 py-3">
-            <p className="text-[9px] font-black uppercase tracking-widest text-text-secondary mb-1.5">OER — Definition & Mechanism</p>
-            <div className="bg-bg-secondary rounded-lg px-3 py-2 font-mono text-[10px] text-slate-200 mb-2">
-              <p><span className="text-emerald-700 dark:text-emerald-300">OER</span> = D_hypoxic / D_oxic at iso-biological effect</p>
+            <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary mb-1.5">OER — Definition & Mechanism</p>
+            <div className="bg-bg-secondary rounded-lg px-3 py-2 font-mono text-xs text-slate-200 mb-2">
+              <p><span className="text-emerald-700">OER</span> = D_hypoxic / D_oxic at iso-biological effect</p>
               <p className="text-text-muted mt-0.5">e.g. OER = 3.0 → anoxic cells need 3× dose to die at same rate</p>
             </div>
             <div className="space-y-1 text-[11px] text-text-primary">
@@ -1111,10 +1111,10 @@ const OERLETRBEPage: React.FC = () => {
           {/* OER vs pO₂ table */}
           <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] overflow-hidden">
             <div className="px-3 py-2 bg-bg-secondary border-b border-slate-100">
-              <p className="text-[9px] font-black uppercase tracking-widest text-text-secondary">OER vs pO₂ — Photons (ICRU 40)</p>
+              <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary">OER vs pO₂ — Photons (ICRU 40)</p>
             </div>
             <div className="px-3 py-2 bg-bg-secondary/50 border-t border-slate-100">
-              <p className="text-[9px] text-text-secondary italic leading-tight">
+              <p className="text-[11px] text-text-secondary italic leading-tight">
                 OER values modelled using Michaelis-Menten kinetics (K=4 mmHg). Values represent averaged experimental data; individual tumour heterogeneity is substantial (Vaupel & Mayer, 2007).
               </p>
             </div>
@@ -1125,11 +1125,11 @@ const OERLETRBEPage: React.FC = () => {
                   <div key={i} className="px-3 py-2.5 flex items-center gap-3">
                     <div className="w-16 flex-shrink-0 text-right">
                       <p className="text-xs font-black font-mono text-text-primary">{row.pO2_mmHg}</p>
-                      <p className="text-[9px] text-text-secondary">mmHg</p>
+                      <p className="text-[11px] text-text-secondary">mmHg</p>
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <div className="flex-1 h-2 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
+                        <div className="flex-1 h-2 bg-white rounded-full overflow-hidden">
                           <motion.div
                             initial={{ width: 0 }}
                             animate={{ width: `${oerFraction * 100}%` }}
@@ -1147,8 +1147,8 @@ const OERLETRBEPage: React.FC = () => {
                           row.oer < 2.5 ? 'text-orange-700' : 'text-red-700'
                         }`}>{row.oer.toFixed(1)}</span>
                       </div>
-                      <p className="text-[10px] font-semibold text-text-primary">{row.tissue}</p>
-                      <p className="text-[9px] text-text-secondary leading-tight">{row.context}</p>
+                      <p className="text-xs font-semibold text-text-primary">{row.tissue}</p>
+                      <p className="text-[11px] text-text-secondary leading-tight">{row.context}</p>
                     </div>
                   </div>
                 );
@@ -1158,7 +1158,7 @@ const OERLETRBEPage: React.FC = () => {
 
           {/* OER modification strategies */}
           <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-3">
-            <p className="text-[9px] font-black uppercase tracking-widest text-text-secondary mb-2">
+            <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary mb-2">
               Strategies to Overcome Hypoxic Radioresistance
             </p>
             {[
@@ -1200,16 +1200,16 @@ const OERLETRBEPage: React.FC = () => {
               },
             ].map(item => (
               <div key={item.n} className={`flex gap-2 mb-2 border rounded-xl px-2.5 py-2 ${item.color}`}>
-                <div className="w-4 h-4 rounded-full bg-white/60 text-[9px] font-black flex items-center justify-center flex-shrink-0 mt-0.5">
+                <div className="w-4 h-4 rounded-full bg-white/60 text-[11px] font-black flex items-center justify-center flex-shrink-0 mt-0.5">
                   {item.n}
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 mb-0.5">
-                    <p className="text-[10px] font-black">{item.strategy}</p>
-                    <span className="text-[8px] font-bold opacity-60 border border-current rounded px-1">{item.type}</span>
+                    <p className="text-xs font-black">{item.strategy}</p>
+                    <span className="text-[11px] font-bold opacity-60 border border-current rounded px-1">{item.type}</span>
                   </div>
-                  <p className="text-[9px] opacity-80 leading-relaxed">{item.mechanism}</p>
-                  <p className="text-[9px] opacity-60 italic mt-0.5">{item.evidence}</p>
+                  <p className="text-[11px] opacity-80 leading-relaxed">{item.mechanism}</p>
+                  <p className="text-[11px] opacity-60 italic mt-0.5">{item.evidence}</p>
                 </div>
               </div>
             ))}
@@ -1218,7 +1218,7 @@ const OERLETRBEPage: React.FC = () => {
           {/* Tumour types and hypoxia prevalence */}
           <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] overflow-hidden">
             <div className="px-3 py-2 bg-bg-secondary border-b border-slate-100">
-              <p className="text-[9px] font-black uppercase tracking-widest text-text-secondary">Hypoxia Prevalence by Tumour Site</p>
+              <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary">Hypoxia Prevalence by Tumour Site</p>
             </div>
             <div className="px-3 py-2 space-y-1.5">
               {[
@@ -1230,7 +1230,7 @@ const OERLETRBEPage: React.FC = () => {
                 { site: 'Prostate',            hp5: '5–15%',  outcome: 'Less clinically significant; low α/β dominant', severity: 'low' },
                 { site: 'Breast',              hp5: '10–20%', outcome: 'TNBC subtype more hypoxic', severity: 'low' },
               ].map((row, i) => (
-                <div key={i} className="flex items-center gap-3 text-[10px]">
+                <div key={i} className="flex items-center gap-3 text-xs">
                   <div className={`w-2 h-2 rounded-full flex-shrink-0 ${
                     row.severity === 'high' ? 'bg-red-500' :
                     row.severity === 'medium' ? 'bg-amber-500' : 'bg-emerald-500'
@@ -1253,11 +1253,11 @@ const OERLETRBEPage: React.FC = () => {
 
           {/* Definition */}
           <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] px-3 py-3">
-            <p className="text-[9px] font-black uppercase tracking-widest text-text-secondary mb-1.5">RBE — Definition (ICRU 40, 1989)</p>
-            <div className="bg-bg-secondary rounded-lg px-3 py-2 font-mono text-[10px] text-slate-200 mb-2">
+            <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary mb-1.5">RBE — Definition (ICRU 40, 1989)</p>
+            <div className="bg-bg-secondary rounded-lg px-3 py-2 font-mono text-xs text-slate-200 mb-2">
               <p><span className="text-amber-300">RBE</span> = D_ref / D_test</p>
               <p className="text-text-muted mt-0.5">at the SAME biological effect, endpoint, cell type, and dose/fraction</p>
-              <p className="text-blue-700 dark:text-blue-300 mt-1">Reference: ⁶⁰Co γ-rays (0.3 keV/µm) → RBE = 1.0 by definition</p>
+              <p className="text-blue-700 mt-1">Reference: ⁶⁰Co γ-rays (0.3 keV/µm) → RBE = 1.0 by definition</p>
             </div>
             <p className="text-[11px] text-slate-600 leading-relaxed">
               RBE is NOT a fixed number for a particle type — it depends on: (1) LET along the track,
@@ -1268,7 +1268,7 @@ const OERLETRBEPage: React.FC = () => {
 
           {/* RBE determinants */}
           <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-3">
-            <p className="text-[9px] font-black uppercase tracking-widest text-text-secondary mb-2">
+            <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary mb-2">
               Factors Determining RBE
             </p>
             {[
@@ -1310,8 +1310,8 @@ const OERLETRBEPage: React.FC = () => {
                 }`} />
                 <div>
                   <p className="text-[11px] font-black text-text-primary">{item.factor}</p>
-                  <p className="text-[10px] text-text-muted mt-0.5 leading-relaxed">{item.detail}</p>
-                  <p className={`text-[9px] font-bold mt-0.5 ${
+                  <p className="text-xs text-text-muted mt-0.5 leading-relaxed">{item.detail}</p>
+                  <p className={`text-[11px] font-bold mt-0.5 ${
                     item.impact === 'High' ? 'text-red-600' :
                     item.impact.startsWith('High') ? 'text-amber-600' : 'text-blue-600'
                   }`}>Impact: {item.impact}</p>
@@ -1322,7 +1322,7 @@ const OERLETRBEPage: React.FC = () => {
 
           {/* RBE models */}
           <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-3">
-            <p className="text-[9px] font-black uppercase tracking-widest text-text-secondary mb-2">
+            <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary mb-2">
               RBE Models Used in Clinical Practice
             </p>
             {[
@@ -1361,13 +1361,13 @@ const OERLETRBEPage: React.FC = () => {
             ].map((m, i) => (
               <div key={i} className={`border rounded-xl px-3 py-2.5 mb-2 last:mb-0 ${m.color}`}>
                 <p className="text-xs font-black text-text-primary">{m.model}</p>
-                <p className="text-[9px] font-bold text-text-muted mt-0.5">Particles: {m.particles}</p>
-                <p className="text-[10px] text-text-primary mt-1 leading-relaxed">{m.description}</p>
-                <p className="text-[9px] italic text-text-muted mt-0.5">{m.status}</p>
+                <p className="text-[11px] font-bold text-text-muted mt-0.5">Particles: {m.particles}</p>
+                <p className="text-xs text-text-primary mt-1 leading-relaxed">{m.description}</p>
+                <p className="text-[11px] italic text-text-muted mt-0.5">{m.status}</p>
                 {m.concern && (
                   <div className="flex gap-1.5 mt-1.5 bg-white/60 rounded-lg px-2 py-1.5">
                     <AlertTriangle className="w-3 h-3 text-amber-600 flex-shrink-0 mt-0.5" />
-                    <p className="text-[9px] text-amber-800">{m.concern}</p>
+                    <p className="text-[11px] text-amber-800">{m.concern}</p>
                   </div>
                 )}
               </div>
@@ -1382,14 +1382,14 @@ const OERLETRBEPage: React.FC = () => {
                 <p className="text-[11px] font-black text-red-800 mb-1">
                   Proton Therapy: The RBE = 1.1 Clinical Controversy
                 </p>
-                <p className="text-[10px] text-red-700 leading-relaxed">
+                <p className="text-xs text-red-700 leading-relaxed">
                   Published experimental data show RBE = 1.4–1.7 at the Bragg peak (LET 60–80 keV/µm).
                   By prescribing at RBE = 1.1, the biological dose to tissues at the distal edge is
                   underestimated by ~20–35%. This is the primary radiobiological concern for:
                   brainstem (chordoma), cervical cord (paraspinal), optic apparatus (skull base).
                   Institutions are beginning to use variable RBE models in treatment planning.
                 </p>
-                <p className="text-[9px] text-red-600 italic mt-1">
+                <p className="text-[11px] text-red-600 italic mt-1">
                   Reference: Paganetti PMB 2014; McNamara PMB 2015; Peeler MedPhys 2016
                 </p>
               </div>
@@ -1407,7 +1407,7 @@ const OERLETRBEPage: React.FC = () => {
           <div className="flex flex-wrap gap-1.5">
             {PARTICLES.map(p => (
               <button key={p.id} onClick={() => setSelectedParticle(p.id)}
-                className={`text-[9px] font-bold px-2.5 py-1 rounded-lg border transition ${
+                className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border transition ${
                   selectedParticle === p.id
                     ? 'bg-[#1e3a5f] text-text-primary border-[#1e3a5f]'
                     : 'bg-bg-primary text-slate-600 border-[var(--border-color)] hover:border-slate-400'
@@ -1433,10 +1433,10 @@ const OERLETRBEPage: React.FC = () => {
                       <span className={`text-2xl font-black font-mono ${selParticle.textColor}`}>{selParticle.symbol}</span>
                       <h2 className="text-sm font-extrabold text-text-primary">{selParticle.name}</h2>
                     </div>
-                    <p className="text-[10px] text-text-muted mt-0.5">{selParticle.clinical_use}</p>
+                    <p className="text-xs text-text-muted mt-0.5">{selParticle.clinical_use}</p>
                   </div>
                   {selParticle.bragg_peak && (
-                    <span className="bg-amber-100 text-amber-700 text-[8px] font-black px-2 py-0.5 rounded-full border border-amber-200 flex-shrink-0">
+                    <span className="bg-amber-100 text-amber-700 text-[11px] font-black px-2 py-0.5 rounded-full border border-amber-200 flex-shrink-0">
                       BRAGG PEAK
                     </span>
                   )}
@@ -1450,16 +1450,16 @@ const OERLETRBEPage: React.FC = () => {
                     { label: 'OER (range)', val: `${selParticle.oer_range[0]}–${selParticle.oer_range[1]}`, peak: `Typical: ${selParticle.oer_at_let}`, color: 'text-emerald-700' },
                   ].map(item => (
                     <div key={item.label} className="bg-white/70 rounded-lg px-2 py-2 text-center">
-                      <p className="text-[8px] text-text-secondary uppercase font-bold">{item.label}</p>
+                      <p className="text-[11px] text-text-secondary uppercase font-bold">{item.label}</p>
                       <p className={`text-xs font-black font-mono mt-0.5 ${item.color}`}>{item.val}</p>
-                      <p className="text-[8px] text-text-secondary">{item.peak}</p>
+                      <p className="text-[11px] text-text-secondary">{item.peak}</p>
                     </div>
                   ))}
                 </div>
 
                 {/* Charge / Mass */}
                 {selParticle.charge !== 0 && (
-                  <div className="flex gap-3 mt-2 text-[9px] text-text-muted">
+                  <div className="flex gap-3 mt-2 text-[11px] text-text-muted">
                     <span>Z = {selParticle.charge}</span>
                     <span>A = {selParticle.mass_amu} amu</span>
                   </div>
@@ -1468,29 +1468,29 @@ const OERLETRBEPage: React.FC = () => {
 
               {/* Advantages */}
               <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2.5">
-                <p className="text-[9px] font-black uppercase tracking-widest text-emerald-700 mb-1.5">Advantages</p>
+                <p className="text-[11px] font-black uppercase tracking-widest text-emerald-700 mb-1.5">Advantages</p>
                 {selParticle.advantages.map((a, i) => (
                   <div key={i} className="flex gap-2 mb-1.5 last:mb-0">
                     <CheckCircle className="w-3 h-3 text-emerald-600 flex-shrink-0 mt-0.5" />
-                    <p className="text-[10px] text-emerald-900 leading-snug">{a}</p>
+                    <p className="text-xs text-emerald-900 leading-snug">{a}</p>
                   </div>
                 ))}
               </div>
 
               {/* Disadvantages */}
               <div className="bg-red-50 border border-red-200 rounded-xl px-3 py-2.5">
-                <p className="text-[9px] font-black uppercase tracking-widest text-red-700 mb-1.5">Limitations</p>
+                <p className="text-[11px] font-black uppercase tracking-widest text-red-700 mb-1.5">Limitations</p>
                 {selParticle.disadvantages.map((d, i) => (
                   <div key={i} className="flex gap-2 mb-1.5 last:mb-0">
                     <XCircle className="w-3 h-3 text-red-500 flex-shrink-0 mt-0.5" />
-                    <p className="text-[10px] text-red-900 leading-snug">{d}</p>
+                    <p className="text-xs text-red-900 leading-snug">{d}</p>
                   </div>
                 ))}
               </div>
 
               {/* Clinical Indications */}
               <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl px-3 py-2.5">
-                <p className="text-[9px] font-black uppercase tracking-widest text-text-secondary mb-1.5">Clinical Indications</p>
+                <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary mb-1.5">Clinical Indications</p>
                 {selParticle.indications.map((ind, i) => (
                   <div key={i} className="flex gap-2 mb-1 last:mb-0">
                     <span className="text-blue-500 flex-shrink-0 text-xs">◆</span>
@@ -1504,16 +1504,16 @@ const OERLETRBEPage: React.FC = () => {
           {/* Comparison table */}
           <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] overflow-hidden">
             <div className="px-3 py-2 bg-bg-secondary border-b border-slate-100">
-              <p className="text-[9px] font-black uppercase tracking-widest text-text-secondary">
+              <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary">
                 Comparative Summary — All Particles
               </p>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-[10px]">
+              <table className="w-full text-xs">
                 <thead>
                   <tr className="bg-bg-secondary border-b border-slate-100">
                     {['Particle', 'LET peak', 'RBE clinic', 'OER', 'Bragg', 'Used for'].map(h => (
-                      <th key={h} className="px-2 py-1.5 text-left font-black text-text-secondary text-[9px] uppercase tracking-wide">{h}</th>
+                      <th key={h} className="px-2 py-1.5 text-left font-black text-text-secondary text-[11px] uppercase tracking-wide">{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -1547,7 +1547,7 @@ const OERLETRBEPage: React.FC = () => {
               {(['all', 'basic', 'intermediate', 'advanced'] as const).map(d => (
                 <button key={d}
                   onClick={() => { setQDiff(d); setQIdx(0); setQScore(0); setQAnswered(null); }}
-                  className={`text-[9px] font-bold px-2.5 py-1 rounded-lg border transition ${
+                  className={`text-[11px] font-bold px-2.5 py-1 rounded-lg border transition ${
                     qDiff === d ? 'bg-[#1e3a5f] text-text-primary border-[#1e3a5f]' : 'bg-bg-primary text-slate-600 border-[var(--border-color)]'}`}
                 >
                   {d === 'all' ? `All (${QUIZ.length})` : `${d} (${QUIZ.filter(q => q.difficulty === d).length})`}
@@ -1563,7 +1563,7 @@ const OERLETRBEPage: React.FC = () => {
               initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }}
               className="bg-[#1e3a5f] rounded-xl text-text-primary px-4 py-6 text-center space-y-3"
             >
-              <p className="text-[10px] uppercase tracking-widest text-blue-200/60">Quiz Complete</p>
+              <p className="text-xs uppercase tracking-widest text-blue-200/60">Quiz Complete</p>
               <p className="text-5xl font-black font-mono">
                 {qScore}<span className="text-text-muted text-2xl">/{filteredQ.length}</span>
               </p>
@@ -1584,21 +1584,21 @@ const OERLETRBEPage: React.FC = () => {
           ) : curQ ? (
             <div className="space-y-3">
               {/* Progress */}
-              <div className="flex items-center justify-between text-[10px] text-text-secondary">
+              <div className="flex items-center justify-between text-xs text-text-secondary">
                 <span>Q {qIdx + 1} / {filteredQ.length}</span>
                 <span className="font-black text-blue-700">Score: {qScore}/{qIdx}</span>
               </div>
-              <div className="h-1.5 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
+              <div className="h-1.5 bg-white rounded-full overflow-hidden">
                 <motion.div className="h-full bg-blue-600 rounded-full"
                   animate={{ width: `${(qIdx / filteredQ.length) * 100}%` }} />
               </div>
 
               {/* Badge row */}
               <div className="flex items-center gap-2">
-                <span className={`text-[8px] font-black px-2 py-0.5 rounded uppercase ${DIFF_C[curQ.difficulty]}`}>
+                <span className={`text-[11px] font-black px-2 py-0.5 rounded uppercase ${DIFF_C[curQ.difficulty]}`}>
                   {curQ.difficulty}
                 </span>
-                <span className="text-[9px] text-text-secondary font-bold">{curQ.source}</span>
+                <span className="text-[11px] text-text-secondary font-bold">{curQ.source}</span>
               </div>
 
               <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] px-3 py-3">
@@ -1639,13 +1639,13 @@ const OERLETRBEPage: React.FC = () => {
                         {qAnswered === curQ.correct
                           ? <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
                           : <XCircle className="w-3.5 h-3.5 text-red-500" />}
-                        <p className="text-[9px] font-black uppercase tracking-widest text-amber-700">
+                        <p className="text-[11px] font-black uppercase tracking-widest text-amber-700">
                           {qAnswered === curQ.correct ? 'Correct' : `Incorrect — Answer: ${String.fromCharCode(65 + curQ.correct)}`}
                         </p>
                       </div>
                       <p className="text-[11px] text-amber-900 leading-relaxed">{curQ.explanation}</p>
                     </div>
-                    <div className="bg-blue-50 border border-blue-200 rounded-xl px-3 py-2 text-[10px] text-blue-800">
+                    <div className="bg-blue-50 border border-blue-200 rounded-xl px-3 py-2 text-xs text-blue-800">
                       <span className="font-black text-blue-700">Pearl: </span>
                       {curQ.pearl}
                     </div>
@@ -1671,12 +1671,12 @@ const OERLETRBEPage: React.FC = () => {
       )}
 
       {/* ── Reference footer ─────────────────────────────────── */}
-      <div className="text-[9px] text-text-secondary px-1 border-t border-slate-100 pt-3 mt-2 space-y-0.5">
+      <div className="text-[11px] text-text-secondary px-1 border-t border-slate-100 pt-3 mt-2 space-y-0.5">
         <p>ICRU 16 (1970) LET · ICRU 40 (1989) RBE · ICRU 78 (2007) Proton Therapy · NCRP 104</p>
         <p>Hall & Giaccia: Radiobiology for the Radiologist 8th ed. · Paganetti PMB 2014</p>
         <p>Wenzl & Wilkens PMB 2011 (¹²C RBE) · Vaupel & Harrison 2004 (tumour hypoxia)</p>
         <p>Darby NEJM 2013 · Parker NEJM 2013 (²²³Ra Xofigo) · DAHANCA nimorazole trials</p>
-        <p className="text-[8px] text-text-secondary">
+        <p className="text-[11px] text-text-secondary">
           RBE and OER values are empirical approximations for educational and planning guidance.
           Clinical carbon ion RBE must be computed using institutional MKM or LEM model.
           Proton RBE fixed at 1.1 per ICRU 78 for prescription — actual biological RBE varies.

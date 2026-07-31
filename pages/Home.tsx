@@ -177,7 +177,7 @@ const Home: React.FC = () => {
             </p>
           </div>
           <div className="flex items-center gap-2 text-xs text-text-secondary font-medium">
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/5 text-slate-600 font-mono text-[11px]">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-white text-slate-600 font-mono text-[11px]">
               35+ Verified Tools
             </span>
           </div>
@@ -212,7 +212,7 @@ const Home: React.FC = () => {
                 className={`px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
                   selectedGroup === g
                     ? 'bg-bg-secondary text-text-primary shadow-sm'
-                    : 'bg-bg-primary text-slate-600 hover:bg-black/5 dark:bg-white/5 border border-[var(--border-color)]'
+                    : 'bg-bg-primary text-slate-600 hover:bg-white border border-[var(--border-color)]'
                 }`}
               >
                 {g}
@@ -276,7 +276,7 @@ const Home: React.FC = () => {
                       to={r.path}
                       className="flex items-center gap-3 px-3.5 py-3 hover:bg-bg-secondary/80 transition-colors group"
                     >
-                      <div className="p-2 rounded-lg bg-black/5 dark:bg-white/5 text-slate-600 group-hover:bg-sky-50 group-hover:text-sky-600 transition-colors shrink-0">
+                      <div className="p-2 rounded-lg bg-white text-slate-600 group-hover:bg-sky-50 group-hover:text-sky-600 transition-colors shrink-0">
                         <Icon className="w-4 h-4" />
                       </div>
 

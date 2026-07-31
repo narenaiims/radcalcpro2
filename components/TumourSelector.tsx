@@ -44,19 +44,19 @@ const SITE_COLORS: Record<string, { bg: string; border: string; text: string; ba
   'Skin':              { bg: 'bg-yellow-50',  border: 'border-yellow-200', text: 'text-yellow-800', badge: 'bg-yellow-100 text-yellow-700' },
   'Sarcoma':           { bg: 'bg-orange-50',  border: 'border-orange-200', text: 'text-orange-800', badge: 'bg-orange-100 text-orange-700' },
   'Lymphoma':          { bg: 'bg-teal-50',    border: 'border-teal-200',   text: 'text-teal-800',   badge: 'bg-teal-100 text-teal-700' },
-  'Bone':              { bg: 'bg-bg-secondary',   border: 'border-[var(--border-color)]',  text: 'text-text-primary',  badge: 'bg-black/5 dark:bg-white/5 text-text-primary' },
+  'Bone':              { bg: 'bg-bg-secondary',   border: 'border-[var(--border-color)]',  text: 'text-text-primary',  badge: 'bg-white text-text-primary' },
   'Endocrine':         { bg: 'bg-green-50',   border: 'border-green-200',  text: 'text-green-800',  badge: 'bg-green-100 text-green-700' },
   'Paediatric':        { bg: 'bg-cyan-50',    border: 'border-cyan-200',   text: 'text-cyan-800',   badge: 'bg-cyan-100 text-cyan-700' },
 };
 
-const defaultColor = { bg: 'bg-bg-secondary', border: 'border-[var(--border-color)]', text: 'text-text-primary', badge: 'bg-black/5 dark:bg-white/5 text-text-primary' };
+const defaultColor = { bg: 'bg-bg-secondary', border: 'border-[var(--border-color)]', text: 'text-text-primary', badge: 'bg-white text-text-primary' };
 
 // ── α/β badge display ─────────────────────────────────────────────────────
 function ABBadge({ entry }: { entry: RadiobiologyData }) {
   const uncertain = entry.uncertaintyFlag;
   return (
-    <span className={`inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded 
-      ${uncertain ? 'bg-amber-100 text-amber-700' : 'bg-black/5 dark:bg-white/5 text-slate-600'}`}>
+    <span className={`inline-flex items-center gap-0.5 text-xs font-bold px-1.5 py-0.5 rounded 
+      ${uncertain ? 'bg-amber-100 text-amber-700' : 'bg-white text-slate-600'}`}>
       α/β {entry.ab} Gy{entry.uncertaintyFlag && ' ⚠'}
     </span>
   );
@@ -125,7 +125,7 @@ const TumourSelector: React.FC<TumourSelectorProps> = ({
                 {selectedEntry.site}
               </span>
               {selectedEntry.uncertaintyFlag && (
-                <span className="text-[10px] bg-amber-100 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded font-bold">
+                <span className="text-xs bg-amber-100 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded font-bold">
                   ⚠ Limited data
                 </span>
               )}
@@ -141,7 +141,7 @@ const TumourSelector: React.FC<TumourSelectorProps> = ({
               setStep(1);
               if (onClear) onClear();
             }}
-            className="flex-shrink-0 text-[10px] font-bold px-2 py-1 rounded border border-slate-300 text-text-muted hover:bg-bg-primary hover:text-text-primary transition"
+            className="flex-shrink-0 text-xs font-bold px-2 py-1 rounded border border-slate-300 text-text-muted hover:bg-bg-primary hover:text-text-primary transition"
           >
             Change
           </button>
@@ -150,38 +150,38 @@ const TumourSelector: React.FC<TumourSelectorProps> = ({
         {/* Key parameters grid */}
         <div className="mt-3 grid grid-cols-3 gap-2">
           <div className="bg-bg-primary rounded-lg p-2 text-center border border-slate-100">
-            <p className="text-[9px] font-black uppercase tracking-widest text-text-secondary mb-0.5">α/β Ratio</p>
+            <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary mb-0.5">α/β Ratio</p>
             <p className="text-base font-black text-blue-800 num">{selectedEntry.ab}</p>
-            <p className="text-[9px] text-text-secondary">Gy [{selectedEntry.abLow}–{selectedEntry.abHigh}]</p>
+            <p className="text-[11px] text-text-secondary">Gy [{selectedEntry.abLow}–{selectedEntry.abHigh}]</p>
           </div>
           <div className="bg-bg-primary rounded-lg p-2 text-center border border-slate-100">
-            <p className="text-[9px] font-black uppercase tracking-widest text-text-secondary mb-0.5">Tk Kick-off</p>
+            <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary mb-0.5">Tk Kick-off</p>
             <p className="text-base font-black text-text-primary num">
               {selectedEntry.tk === 0 ? 'N/A' : selectedEntry.tk}
             </p>
-            <p className="text-[9px] text-text-secondary">{selectedEntry.tk === 0 ? 'no repop.' : 'days'}</p>
+            <p className="text-[11px] text-text-secondary">{selectedEntry.tk === 0 ? 'no repop.' : 'days'}</p>
           </div>
           <div className="bg-bg-primary rounded-lg p-2 text-center border border-slate-100">
-            <p className="text-[9px] font-black uppercase tracking-widest text-text-secondary mb-0.5">K (repop.)</p>
+            <p className="text-[11px] font-black uppercase tracking-widest text-text-secondary mb-0.5">K (repop.)</p>
             <p className="text-base font-black text-text-primary num">
               {selectedEntry.k === 0 ? '0' : selectedEntry.k.toFixed(2)}
             </p>
-            <p className="text-[9px] text-text-secondary">Gy (BED)/day</p>
+            <p className="text-[11px] text-text-secondary">Gy (BED)/day</p>
           </div>
         </div>
 
         {/* Citations */}
         <div className="mt-2 pt-2 border-t border-[var(--border-color)]">
-          <p className="text-[10px] text-text-muted leading-snug">
+          <p className="text-xs text-text-muted leading-snug">
             <span className="font-bold text-slate-600">α/β source: </span>{selectedEntry.abSource}
           </p>
           {selectedEntry.repopNote && (
-            <p className="text-[10px] text-text-muted leading-snug mt-0.5">
+            <p className="text-xs text-text-muted leading-snug mt-0.5">
               <span className="font-bold text-slate-600">Repopulation: </span>{selectedEntry.repopNote}
             </p>
           )}
           {selectedEntry.clinicalContext && (
-            <p className="text-[10px] text-text-muted leading-snug mt-0.5">
+            <p className="text-xs text-text-muted leading-snug mt-0.5">
               <span className="font-bold text-slate-600">Clinical: </span>{selectedEntry.clinicalContext}
             </p>
           )}
@@ -198,10 +198,10 @@ const TumourSelector: React.FC<TumourSelectorProps> = ({
         <div className="px-3 py-2.5 bg-gradient-to-r from-blue-700 to-blue-800 text-text-primary">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-widest text-blue-200">Step 1 of 2</p>
+              <p className="text-xs font-black uppercase tracking-widest text-blue-200">Step 1 of 2</p>
               <p className="text-sm font-bold">Select Tumour Site</p>
             </div>
-            <div className="text-[10px] bg-blue-900/60 rounded px-2 py-1 text-blue-200 font-mono">
+            <div className="text-xs bg-blue-900/60 rounded px-2 py-1 text-blue-200 font-mono">
               {MASTER_RADIOBIOLOGY_TABLE.length} tumours indexed
             </div>
           </div>
@@ -234,7 +234,7 @@ const TumourSelector: React.FC<TumourSelectorProps> = ({
                         {site}
                       </span>
                     </div>
-                    <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded 
+                    <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded 
                       ${isHovered ? colors.badge : 'bg-slate-200 text-text-muted'}`}>
                       {count}
                     </span>
@@ -246,7 +246,7 @@ const TumourSelector: React.FC<TumourSelectorProps> = ({
         </div>
 
         <div className="px-3 pb-3">
-          <p className="text-[10px] text-text-secondary text-center">
+          <p className="text-xs text-text-secondary text-center">
             Tap a site to browse specific histologies with evidence-based α/β values
           </p>
         </div>
@@ -264,18 +264,18 @@ const TumourSelector: React.FC<TumourSelectorProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={() => { setStep(1); setSearchQuery(''); }}
-              className={`text-[10px] font-bold px-2 py-1 rounded border ${colors.border} ${colors.text} hover:bg-bg-primary transition`}
+              className={`text-xs font-bold px-2 py-1 rounded border ${colors.border} ${colors.text} hover:bg-bg-primary transition`}
             >
               ← Back
             </button>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-widest text-text-muted">Step 2 of 2</p>
+              <p className="text-xs font-black uppercase tracking-widest text-text-muted">Step 2 of 2</p>
               <p className={`text-sm font-bold ${colors.text}`}>
                 {SITE_ICONS[selectedSite]} {selectedSite}
               </p>
             </div>
           </div>
-          <span className={`text-[10px] font-bold px-2 py-1 rounded ${colors.badge}`}>
+          <span className={`text-xs font-bold px-2 py-1 rounded ${colors.badge}`}>
             {filteredSubsites.length} {filteredSubsites.length === 1 ? 'type' : 'types'}
           </span>
         </div>
@@ -311,23 +311,23 @@ const TumourSelector: React.FC<TumourSelectorProps> = ({
                     {entry.subsite}
                   </p>
                   {entry.uncertaintyFlag && (
-                    <span className="text-[9px] bg-amber-100 text-amber-600 px-1 py-0.5 rounded font-bold">⚠ est.</span>
+                    <span className="text-[11px] bg-amber-100 text-amber-600 px-1 py-0.5 rounded font-bold">⚠ est.</span>
                   )}
                 </div>
                 {entry.histology && (
-                  <p className="text-[10px] text-text-muted italic leading-tight">{entry.histology}</p>
+                  <p className="text-xs text-text-muted italic leading-tight">{entry.histology}</p>
                 )}
                 {entry.clinicalContext && (
-                  <p className="text-[10px] text-text-secondary leading-tight mt-0.5 line-clamp-1">{entry.clinicalContext}</p>
+                  <p className="text-xs text-text-secondary leading-tight mt-0.5 line-clamp-1">{entry.clinicalContext}</p>
                 )}
               </div>
               <div className="flex-shrink-0 text-right space-y-0.5">
                 <ABBadge entry={entry} />
                 <div className="flex justify-end gap-1">
-                  <span className="text-[9px] bg-black/5 dark:bg-white/5 text-text-muted px-1 py-0.5 rounded font-mono">
+                  <span className="text-[11px] bg-white text-text-muted px-1 py-0.5 rounded font-mono">
                     K={entry.k.toFixed(2)}
                   </span>
-                  <span className="text-[9px] bg-black/5 dark:bg-white/5 text-text-muted px-1 py-0.5 rounded font-mono">
+                  <span className="text-[11px] bg-white text-text-muted px-1 py-0.5 rounded font-mono">
                     Tk={entry.tk}d
                   </span>
                 </div>
@@ -338,7 +338,7 @@ const TumourSelector: React.FC<TumourSelectorProps> = ({
       </div>
 
       <div className="px-3 py-2 bg-bg-secondary border-t border-slate-100">
-        <p className="text-[10px] text-text-secondary text-center">
+        <p className="text-xs text-text-secondary text-center">
           α/β shown as best estimate [range]. ⚠ = limited or extrapolated data.
         </p>
       </div>

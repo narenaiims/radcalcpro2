@@ -1094,7 +1094,7 @@ export default function RadioactiveSourcesPage() {
           <ExportButton report={reportData} />
           <button
             onClick={() => { setSelCat('All'); setView('detail'); setActiveId(null); resetQ(); }}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-black/10 text-text-primary text-xs font-semibold rounded-lg transition"
             title="Reset to defaults"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -1107,7 +1107,7 @@ export default function RadioactiveSourcesPage() {
         {([['detail','📋 Sources'],['compare','⚖️ Compare'],['ideal','🏆 Ideal'],['quiz','❓ Quiz']] as [string,string][]).map(([id,label]) => (
           <button key={id} onClick={() => setView(id as 'detail' | 'compare' | 'ideal' | 'quiz')}
             className={`flex-shrink-0 px-3 py-2 rounded-lg border text-[11px] font-black uppercase tracking-wider transition-all ${
-              view === id ? 'bg-sky-600 border-sky-500 text-text-primary' : 'bg-black/5 dark:bg-white/5 border-[var(--border-color)] text-slate-600'}`}>
+              view === id ? 'bg-sky-600 border-sky-500 text-text-primary' : 'bg-white border-[var(--border-color)] text-slate-600'}`}>
             {label}
           </button>
         ))}
@@ -1115,8 +1115,8 @@ export default function RadioactiveSourcesPage() {
       <div className="flex gap-1 overflow-x-auto no-scrollbar">
         {cats.map(c => (
           <button key={c} onClick={() => { setSelCat(c); setActiveId(null); }}
-            className={`flex-shrink-0 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border transition-all ${
-              selCat === c ? 'bg-black/10 dark:bg-white/10 border-[var(--border-color)] text-text-primary' : 'bg-black/5 dark:bg-white/5 border-[var(--border-color)] text-slate-600'}`}>
+            className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border transition-all ${
+              selCat === c ? 'bg-black/10 border-[var(--border-color)] text-text-primary' : 'bg-white border-[var(--border-color)] text-slate-600'}`}>
             {c === 'All' ? 'All' : (CAT_META[c]?.icon + ' ' + c)}
           </button>
         ))}
@@ -1138,7 +1138,7 @@ export default function RadioactiveSourcesPage() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-grow min-w-0">
                           <div className="flex items-center gap-2 mb-1 flex-wrap">
-                            <span className={`text-[10px] font-bold uppercase tracking-wider ${m.color}`}>{m.icon} {m.label}</span>
+                            <span className={`text-xs font-bold uppercase tracking-wider ${m.color}`}>{m.icon} {m.label}</span>
                             <span className="text-xs font-bold text-text-muted font-mono">{s.symbol}</span>
                           </div>
                           <h3 className="text-sm font-bold text-text-primary">{s.name}</h3>
@@ -1146,7 +1146,7 @@ export default function RadioactiveSourcesPage() {
                         </div>
                         <div className="text-right flex-shrink-0">
                           <p className={`text-xs font-bold ${m.color}`}>{s.halfLife}</p>
-                          <p className="text-[10px] text-text-muted">{s.energy.split('(')[0].trim().slice(0, 20)}</p>
+                          <p className="text-xs text-text-muted">{s.energy.split('(')[0].trim().slice(0, 20)}</p>
                           <p className="text-xs text-amber-700 font-bold mt-0.5">HVL {s.hvlPb}</p>
                         </div>
                       </div>
@@ -1173,11 +1173,11 @@ export default function RadioactiveSourcesPage() {
                     <div className={`w-14 h-14 rounded-xl border ${cm.border} bg-bg-primary flex items-center justify-center flex-shrink-0 shadow-xs`}>
                       <div className="text-center">
                         <div className={`text-xl font-black ${cm.color} leading-none`}>{active.symbol.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, '')}</div>
-                        <div className="text-[9px] text-text-muted font-mono">Z={active.Z || '—'}</div>
+                        <div className="text-[11px] text-text-muted font-mono">Z={active.Z || '—'}</div>
                       </div>
                     </div>
                     <div className="flex-grow min-w-0">
-                      <div className={`text-[10px] font-bold uppercase tracking-widest ${cm.color} mb-0.5`}>{cm.icon} {cm.label}</div>
+                      <div className={`text-xs font-bold uppercase tracking-widest ${cm.color} mb-0.5`}>{cm.icon} {cm.label}</div>
                       <h2 className="text-lg font-bold text-text-primary">{active.name}</h2>
                       <p className="text-xs text-slate-600 font-mono">{active.symbol} · Half-life: {active.halfLife}</p>
                     </div>
@@ -1193,7 +1193,7 @@ export default function RadioactiveSourcesPage() {
                       { l: 'LET', v: active.let, col: 'text-rose-700' },
                     ].map(r => (
                       <div key={r.l} className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-2.5 shadow-2xs">
-                        <p className="text-[9px] text-text-muted font-bold uppercase tracking-wider">{r.l}</p>
+                        <p className="text-[11px] text-text-muted font-bold uppercase tracking-wider">{r.l}</p>
                         <p className={`text-xs font-bold ${r.col} leading-tight mt-0.5`}>{r.v}</p>
                       </div>
                     ))}
@@ -1208,7 +1208,7 @@ export default function RadioactiveSourcesPage() {
                   ] as [string, string][]).map(([id, label]) => (
                     <button key={id} onClick={() => setActiveSection(id as 'overview' | 'pros' | 'cons' | 'clinical' | 'dosimetry' | 'physics' | 'pearls')}
                       className={`flex-shrink-0 px-3 py-1.5 rounded-lg border text-xs font-bold uppercase tracking-wider transition-all ${
-                        activeSection === id ? `${cm.bg} ${cm.border} ${cm.color}` : 'bg-black/5 dark:bg-white/5 border-[var(--border-color)] text-slate-600 hover:bg-black/10 dark:hover:bg-white/10'}`}>
+                        activeSection === id ? `${cm.bg} ${cm.border} ${cm.color}` : 'bg-white border-[var(--border-color)] text-slate-600 hover:bg-black/10'}`}>
                       {label}
                     </button>
                   ))}
@@ -1218,42 +1218,42 @@ export default function RadioactiveSourcesPage() {
                 {activeSection === 'overview' && (
                   <div className="space-y-3">
                     <div className={`${cm.bg} border ${cm.border} rounded-xl p-3.5`}>
-                      <p className={`text-[10px] font-bold uppercase tracking-widest ${cm.color} mb-1`}>🏆 Ideal For</p>
+                      <p className={`text-xs font-bold uppercase tracking-widest ${cm.color} mb-1`}>🏆 Ideal For</p>
                       <p className="text-xs text-text-primary leading-relaxed font-medium">{active.idealFor}</p>
                     </div>
                     {active.notIdealFor && (
                       <div className="bg-rose-50 border border-rose-200 rounded-xl p-3.5">
-                        <p className="text-[10px] font-bold text-rose-800 uppercase tracking-widest mb-1">⚠️ Not Ideal For</p>
+                        <p className="text-xs font-bold text-rose-800 uppercase tracking-widest mb-1">⚠️ Not Ideal For</p>
                         <p className="text-xs text-rose-900 leading-relaxed">{active.notIdealFor}</p>
                       </div>
                     )}
                     {active.activityRange && (
                       <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-3.5">
-                        <p className="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1">📊 Activity Range</p>
+                        <p className="text-xs font-bold text-text-muted uppercase tracking-widest mb-1">📊 Activity Range</p>
                         <p className="text-xs text-text-primary">{active.activityRange}</p>
                       </div>
                     )}
                     <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-3.5">
-                      <p className="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1">🔬 Production</p>
+                      <p className="text-xs font-bold text-text-muted uppercase tracking-widest mb-1">🔬 Production</p>
                       <p className="text-xs text-text-primary">{active.production}</p>
                     </div>
                     <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-3.5">
-                      <p className="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1"> Decay Product</p>
+                      <p className="text-xs font-bold text-text-muted uppercase tracking-widest mb-1"> Decay Product</p>
                       <p className="text-xs text-text-primary">{active.decayProduct}</p>
                     </div>
                     <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-3.5">
-                      <p className="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1">🛡 Safety Class</p>
+                      <p className="text-xs font-bold text-text-muted uppercase tracking-widest mb-1">🛡 Safety Class</p>
                       <p className="text-xs text-text-primary">{active.safetyClass}</p>
                     </div>
                     {active.bedExample && (
                       <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5">
-                        <p className="text-[10px] font-bold text-indigo-800 uppercase tracking-widest mb-1">📐 BED Example</p>
+                        <p className="text-xs font-bold text-indigo-800 uppercase tracking-widest mb-1">📐 BED Example</p>
                         <p className="text-xs font-mono text-indigo-900 font-medium">{active.bedExample}</p>
                       </div>
                     )}
                     {active.oar && (
                       <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
-                        <p className="text-[10px] font-bold text-amber-800 uppercase tracking-widest mb-1">🫀 OAR Constraints</p>
+                        <p className="text-xs font-bold text-amber-800 uppercase tracking-widest mb-1">🫀 OAR Constraints</p>
                         <p className="text-xs text-amber-900 leading-relaxed">{active.oar}</p>
                       </div>
                     )}
@@ -1263,7 +1263,7 @@ export default function RadioactiveSourcesPage() {
                 {/* ── PROS ── */}
                 {activeSection === 'pros' && (
                   <div className="space-y-2">
-                    <p className="text-[10px] font-bold text-emerald-800 uppercase tracking-widest">Advantages</p>
+                    <p className="text-xs font-bold text-emerald-800 uppercase tracking-widest">Advantages</p>
                     {active.pros.map((p, i) => (
                       <div key={i} className="flex gap-2.5 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
                         <span className="text-emerald-600 text-xs flex-shrink-0 mt-0.5">✓</span>
@@ -1276,7 +1276,7 @@ export default function RadioactiveSourcesPage() {
                 {/* ── CONS ── */}
                 {activeSection === 'cons' && (
                   <div className="space-y-2">
-                    <p className="text-[10px] font-bold text-rose-800 uppercase tracking-widest">Disadvantages / Limitations</p>
+                    <p className="text-xs font-bold text-rose-800 uppercase tracking-widest">Disadvantages / Limitations</p>
                     {active.cons.map((c, i) => (
                       <div key={i} className="flex gap-2.5 bg-rose-50 border border-rose-200 rounded-xl p-3">
                         <span className="text-rose-600 text-xs flex-shrink-0 mt-0.5">❌</span>
@@ -1289,7 +1289,7 @@ export default function RadioactiveSourcesPage() {
                 {/* ── CLINICAL ── */}
                 {activeSection === 'clinical' && (
                   <div className="space-y-2">
-                    <p className="text-[10px] font-bold text-sky-800 uppercase tracking-widest">Clinical Applications</p>
+                    <p className="text-xs font-bold text-sky-800 uppercase tracking-widest">Clinical Applications</p>
                     {active.clinicalUse.map((u, i) => (
                       <div key={i} className="flex gap-2.5 bg-sky-50 border border-sky-200 rounded-xl p-3">
                         <span className="text-sky-700 text-xs font-bold flex-shrink-0">{i + 1}.</span>
@@ -1298,7 +1298,7 @@ export default function RadioactiveSourcesPage() {
                     ))}
                     {active.keyTrials && active.keyTrials.length > 0 && (
                       <>
-                        <p className="text-[10px] font-bold text-amber-800 uppercase tracking-widest mt-3">📚 Key Trials</p>
+                        <p className="text-xs font-bold text-amber-800 uppercase tracking-widest mt-3">📚 Key Trials</p>
                         {active.keyTrials.map((t, i) => (
                           <div key={i} className="flex gap-2.5 bg-amber-50 border border-amber-200 rounded-xl p-3">
                             <span className="text-amber-700 text-xs flex-shrink-0">▸</span>
@@ -1314,11 +1314,11 @@ export default function RadioactiveSourcesPage() {
                 {activeSection === 'dosimetry' && (
                   <div className="space-y-3">
                     <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-4 shadow-2xs">
-                      <p className="text-[10px] font-bold text-purple-800 uppercase tracking-widest mb-1.5">📐 Dosimetry</p>
+                      <p className="text-xs font-bold text-purple-800 uppercase tracking-widest mb-1.5">📐 Dosimetry</p>
                       <p className="text-xs text-text-primary leading-relaxed font-medium">{active.dosimetry}</p>
                     </div>
                     <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-4 shadow-2xs">
-                      <p className="text-[10px] font-bold text-slate-600 uppercase tracking-widest mb-1.5">🛡 Shielding</p>
+                      <p className="text-xs font-bold text-slate-600 uppercase tracking-widest mb-1.5">🛡 Shielding</p>
                       <p className="text-xs text-text-primary leading-relaxed font-medium">{active.shielding}</p>
                     </div>
                   </div>
@@ -1327,7 +1327,7 @@ export default function RadioactiveSourcesPage() {
                 {/* ── PHYSICS ── */}
                 {activeSection === 'physics' && (
                   <div className="bg-bg-primary border border-[var(--border-color)] rounded-xl p-4 shadow-2xs">
-                    <p className="text-[10px] font-bold text-emerald-800 uppercase tracking-widest mb-1.5">⚛ Nuclear Physics</p>
+                    <p className="text-xs font-bold text-emerald-800 uppercase tracking-widest mb-1.5">⚛ Nuclear Physics</p>
                     <p className="text-xs text-text-primary leading-relaxed font-medium">{active.physics}</p>
                   </div>
                 )}
@@ -1335,7 +1335,7 @@ export default function RadioactiveSourcesPage() {
                 {/* ── PEARLS ── */}
                 {activeSection === 'pearls' && (
                   <div className="space-y-2">
-                    <p className="text-[10px] font-bold text-amber-800 uppercase tracking-widest">Clinical Pearls</p>
+                    <p className="text-xs font-bold text-amber-800 uppercase tracking-widest">Clinical Pearls</p>
                     {active.examPearls.map((p, i) => (
                       <div key={i} className="flex gap-2.5 bg-amber-50 border border-amber-200 rounded-xl p-3">
                         <span className="text-amber-600 text-xs flex-shrink-0 mt-0.5">★</span>
@@ -1465,7 +1465,7 @@ export default function RadioactiveSourcesPage() {
                   {s.criteria.map((c, i) => (
                     <div key={i} className="grid grid-cols-3 gap-3 py-1.5 border-b border-slate-100 last:border-0 items-start">
                       <div>
-                        <p className="text-[10px] font-bold text-text-muted uppercase">{c.label}</p>
+                        <p className="text-xs font-bold text-text-muted uppercase">{c.label}</p>
                         <p className="text-xs text-amber-800 font-mono font-bold leading-tight mt-0.5">{c.ideal}</p>
                       </div>
                       <p className="text-xs text-slate-600 col-span-2 leading-snug">{c.reason}</p>
@@ -1473,7 +1473,7 @@ export default function RadioactiveSourcesPage() {
                   ))}
                 </div>
                 <div className="rounded-xl p-3 bg-bg-secondary border border-[var(--border-color)]">
-                  <p className="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-0.5">VERDICT</p>
+                  <p className="text-xs font-bold text-text-muted uppercase tracking-widest mb-0.5">VERDICT</p>
                   <p className={`text-xs font-bold ${s.winnerColor} leading-snug`}>{s.winner}</p>
                 </div>
               </div>
@@ -1513,7 +1513,7 @@ export default function RadioactiveSourcesPage() {
                   <span className="text-xs font-bold text-amber-800">Q {qIdx + 1} of {QUIZ.length}</span>
                   <span className="text-xs font-semibold text-text-muted">Score: {qScore}</span>
                 </div>
-                <div className="w-full h-1 bg-black/5 dark:bg-white/5 rounded-full mb-4">
+                <div className="w-full h-1 bg-white rounded-full mb-4">
                   <div className="h-1 bg-sky-600 rounded-full transition-all" style={{ width: `${(qIdx / QUIZ.length) * 100}%` }}></div>
                 </div>
                 <h3 className="text-sm font-bold text-text-primary leading-relaxed mb-4">{curQ.q}</h3>
@@ -1533,7 +1533,7 @@ export default function RadioactiveSourcesPage() {
                 {showFB && (
                   <div className="mt-4 space-y-3">
                     <div className="bg-bg-secondary border border-[var(--border-color)] rounded-xl p-3.5">
-                      <p className="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-1">
+                      <p className="text-xs font-bold text-text-muted uppercase tracking-widest mb-1">
                         {selOpt === curQ.ans ? '✅ Correct' : '❌ Incorrect'} — Explanation
                       </p>
                       <p className="text-xs text-text-primary leading-relaxed font-medium">{curQ.exp}</p>
@@ -1548,7 +1548,7 @@ export default function RadioactiveSourcesPage() {
               <div className="bg-bg-primary border border-[var(--border-color)] rounded-2xl p-6 text-center shadow-xs">
                 <div className="text-4xl mb-3">{qScore >= 8 ? '🎓' : qScore >= 6 ? '📚' : '🔄'}</div>
                 <h2 className="text-lg font-bold text-text-primary">{qScore}/{QUIZ.length} · {Math.round(qScore / QUIZ.length * 100)}%</h2>
-                <div className="w-full h-2 bg-black/5 dark:bg-white/5 rounded-full my-3 overflow-hidden">
+                <div className="w-full h-2 bg-white rounded-full my-3 overflow-hidden">
                   <div className={`h-2 rounded-full ${qScore >= 8 ? 'bg-emerald-500' : qScore >= 6 ? 'bg-amber-500' : 'bg-rose-500'}`}
                     style={{ width: `${(qScore / QUIZ.length) * 100}%` }}></div>
                 </div>
@@ -1562,8 +1562,8 @@ export default function RadioactiveSourcesPage() {
         )}
 
         <div className="pt-4 pb-2 border-t border-[var(--border-color)] text-center">
-          <p className="text-[10px] text-text-muted uppercase tracking-widest font-bold">Rad-Calc Pro · Clinical Radiation Oncology &amp; Medical Physics</p>
-          <p className="text-[10px] text-text-secondary mt-0.5">AAPM TG-43 · MIRD · ICRP 103 · GEC-ESTRO · VISION · ALSYMPCA · NETTER-1 · ABS 2012</p>
+          <p className="text-xs text-text-muted uppercase tracking-widest font-bold">Rad-Calc Pro · Clinical Radiation Oncology &amp; Medical Physics</p>
+          <p className="text-xs text-text-secondary mt-0.5">AAPM TG-43 · MIRD · ICRP 103 · GEC-ESTRO · VISION · ALSYMPCA · NETTER-1 · ABS 2012</p>
         </div>
       </div>
     </div>

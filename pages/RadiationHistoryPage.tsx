@@ -5,7 +5,10 @@ import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, 
   Tooltip as RechartsTooltip, ResponsiveContainer, Legend 
 } from 'recharts';
-import { BookOpen, ChevronRight, GraduationCap } from 'lucide-react';
+import { 
+  Clock, Bookmark, Award, BookOpen, Activity, Search,
+  Beaker, Microscope, Stethoscope, Crosshair, HelpCircle, ArrowRight, XCircle, CheckCircle2, RotateCcw
+} from 'lucide-react';
 
 // ─── TYPES ───────────────────────────────────────────────────────────────────
 interface TimelineEvent {
@@ -206,7 +209,7 @@ const EVENTS: TimelineEvent[] = [
     keyRef: 'Henke L et al. SMART trial. Lancet Oncol. 2021;22:1313. Intven MPW et al. Unity bladder. Lancet Oncol. 2021;22:660.'
   },
   {
-    year: '2021', title: 'AI-Adaptive Therapy & Theranostics (Lu-177)', discoverer: 'Varian Ethos; Sartor/VISION NEJM',
+    year: '2021', title: 'AI-Adaptive Therapy & Theranostics', discoverer: 'Varian Ethos; Sartor/VISION NEJM',
     description: 'Ethos AI: auto-segmentation + reoptimisation in <10 min. VISION trial: Lu-177-PSMA-617 + SOC vs SOC in PSMA+ mCRPC (n=831).',
     clinicalImpact: 'VISION: rPFS 8.7 vs 3.4 mo (HR 0.40, p<0.001); OS 15.3 vs 11.3 mo (HR 0.62, p<0.001). Lu-177 FDA approved 2022 (Pluvicto). Ethos: H&N adaptive in 30 min; reduces parotid dose ~3–5 Gy vs non-adaptive.',
     radiobiologyNote: 'Lu-177 β−: Emax 0.497 MeV, mean range 0.67 mm. Cross-fire effect treats adjacent PSMA− cells. SPECT-based dosimetry: MIRD formalism. Absorbed dose kidney <40 Gy per cycle. Synergy with PARP inhibitors (olaparib): PSMA DSB + repair inhibition.',
@@ -297,12 +300,12 @@ const QUIZ: QuizQuestion[] = [
   }
 ];
 
-const CAT_STYLE: Record<string, { border: string; text: string; bg: string; dot: string }> = {
-  Therapeutic: { border: 'border-blue-800/40', text: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-950/30', dot: 'bg-blue-500' },
-  Diagnostic:  { border: 'border-amber-800/40', text: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-950/30', dot: 'bg-amber-500' },
-  Brachy:      { border: 'border-emerald-800/40', text: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-950/30', dot: 'bg-emerald-500' },
-  Physics:     { border: 'border-purple-800/40', text: 'text-purple-600 dark:text-purple-400', bg: 'bg-purple-950/30', dot: 'bg-purple-500' },
-  Biology:     { border: 'border-rose-800/40', text: 'text-rose-400', bg: 'bg-rose-950/30', dot: 'bg-rose-500' }
+const CAT_STYLE: Record<string, { bg: string; text: string; border: string; icon: React.ReactNode }> = {
+  Therapeutic: { bg: 'bg-sky-50 dark:bg-sky-900/20', text: 'text-sky-600 dark:text-sky-400', border: 'border-sky-200 dark:border-sky-800', icon: <Crosshair className="w-3 h-3" /> },
+  Diagnostic:  { bg: 'bg-amber-50 dark:bg-amber-900/20', text: 'text-amber-600 dark:text-amber-400', border: 'border-amber-200 dark:border-amber-800', icon: <Search className="w-3 h-3" /> },
+  Brachy:      { bg: 'bg-emerald-50 dark:bg-emerald-900/20', text: 'text-emerald-600 dark:text-emerald-400', border: 'border-emerald-200 dark:border-emerald-800', icon: <Activity className="w-3 h-3" /> },
+  Physics:     { bg: 'bg-purple-50 dark:bg-purple-900/20', text: 'text-purple-600 dark:text-purple-400', border: 'border-purple-200 dark:border-purple-800', icon: <Stethoscope className="w-3 h-3" /> },
+  Biology:     { bg: 'bg-rose-50 dark:bg-rose-900/20', text: 'text-rose-600 dark:text-rose-400', border: 'border-rose-200 dark:border-rose-800', icon: <Microscope className="w-3 h-3" /> }
 };
 
 const QUICK_REF_DATA = {
@@ -342,9 +345,9 @@ const QUICK_REF_DATA = {
     { label: '1903', value: 'Becquerel/Curies (Physics)' },
     { label: '1911', value: 'Marie Curie (Chemistry)' },
     { label: '1935', value: 'Joliot-Curies (Chemistry)' },
-    { label: '1979', value: 'Cormack/Hounsfield (Medicine)' },
+    { label: '1979', value: 'Cormack/Hounsfield (Med)' },
     { label: '2003', value: 'Lauterbur/Mansfield (MRI)' },
-    { label: '2018', value: 'Ashkin/Mourou/Strickland (Laser)' },
+    { label: '2018', value: 'Ashkin/Mourou (Laser)' },
   ]
 };
 
@@ -366,12 +369,11 @@ const RadiationHistoryPage: React.FC = () => {
   const SIDEBAR_DATA: KeyFactSection[] = Object.entries(QUICK_REF_DATA).map(([key, items]) => ({
     title: key.charAt(0).toUpperCase() + key.slice(1),
     emoji: "📌",
-    accent: "#00d4ff",
-    bg: "rgba(0, 212, 255, 0.1)",
-    border: "rgba(0, 212, 255, 0.3)",
-    rows: (items as {label: string, value: string}[]).map(item => ({ k: item.label, v: item.value }))
+    accent: "#0ea5e9",
+    bg: "rgba(14, 165, 233, 0.1)",
+    border: "rgba(14, 165, 233, 0.3)",
+    rows: (items as {label: string, value: string}[]).map(item => ({ k: item.label, v: item.value, mono: false }))
   }));
-
 
   const filteredQuiz = useMemo(() =>
     diffFilter === 'All' ? QUIZ : QUIZ.filter(q => q.difficulty === diffFilter), [diffFilter]);
@@ -396,8 +398,7 @@ const RadiationHistoryPage: React.FC = () => {
   const pct = filteredQuiz.length > 0 ? Math.round((score / filteredQuiz.length) * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100 pb-24 relative">
-      {/* Quick Reference Sidebar */}
+    <div className="max-w-6xl mx-auto space-y-8 pb-20 fade-in">
       <KeyFactsSidebar 
         isOpen={isSidebarOpen} 
         onClose={() => setIsSidebarOpen(false)} 
@@ -405,222 +406,317 @@ const RadiationHistoryPage: React.FC = () => {
         data={SIDEBAR_DATA} 
       />
 
-      
-      {/* ── STICKY HEADER ── */}
-      <div className="sticky top-0 z-20 bg-gray-950/95 backdrop-blur border-b border-[var(--border-color)] px-3 pb-2" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
-        <div className="flex items-center gap-2 mb-2">
-          <div className="w-7 h-7 rounded-lg bg-blue-900/60 flex items-center justify-center flex-shrink-0">
-            <svg className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-          </div>
-          <div>
-            <h1 className="text-[15px] font-black text-text-primary leading-tight">History of Radiation Oncology</h1>
-            <p className="text-xs text-text-muted uppercase tracking-widest">1895→2024 · {EVENTS.length} milestones · {QUIZ.length} MCQs · Guideline-referenced</p>
-          </div>
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-6">
+        <div>
+          <h1 className="text-3xl font-black text-text-primary flex items-center gap-3 tracking-tight">
+            <Clock className="w-8 h-8 text-sky-500" />
+            History of Radiation Oncology
+          </h1>
+          <p className="text-sm text-text-muted mt-2 font-medium">
+            1895 to 2024 · {EVENTS.length} milestones · {QUIZ.length} MCQs · Guideline-referenced
+          </p>
         </div>
-        <div className="flex gap-1">
+        <div className="flex bg-bg-secondary p-1 rounded-xl border border-[var(--border-color)]">
           {(['timeline','eras','quiz'] as const).map(t => (
-            <button key={t} onClick={() => setTab(t)}
-              className={`flex-1 py-1.5 text-xs font-black uppercase tracking-wider rounded transition-all ${
-                tab === t ? 'bg-blue-700 text-text-primary' : 'bg-black/10 dark:bg-white/10 text-text-muted hover:text-text-secondary'}`}>
-              {t === 'timeline' ? 'Timeline' : t === 'eras' ? 'Eras' : `Quiz·${QUIZ.length}`}
+            <button 
+              key={t} 
+              onClick={() => setTab(t)}
+              className={`px-4 py-2 text-xs font-bold rounded-lg transition-all capitalize ${
+                tab === t 
+                  ? 'bg-bg-primary text-text-primary shadow-sm border border-[var(--border-color)]' 
+                  : 'text-text-muted hover:text-text-secondary border border-transparent'
+              }`}
+            >
+              {t === 'quiz' ? `Quiz (${QUIZ.length})` : t}
             </button>
           ))}
         </div>
       </div>
 
-      <div className="px-3 pt-3 space-y-2">
-
+      <div className="space-y-6">
         {/* ══════ TIMELINE ══════ */}
         {tab === 'timeline' && (
-          <>
-            <div className="relative">
-              <svg className="w-3 h-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-              </svg>
-              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search year, discoverer, modality…"
-                className="w-full pl-7 pr-3 py-2 bg-black/10 dark:bg-white/10 border border-[var(--border-color)] rounded-lg text-sm text-text-primary placeholder-gray-600 outline-none focus:border-blue-700"/>
-            </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="lg:col-span-3 space-y-6">
+              <div className="bg-bg-primary border border-[var(--border-color)] rounded-3xl p-5 shadow-sm">
+                <div className="relative mb-6">
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+                  <input 
+                    value={search} 
+                    onChange={e => setSearch(e.target.value)} 
+                    placeholder="Search milestones…"
+                    className="w-full pl-9 pr-4 py-2.5 bg-bg-secondary border border-[var(--border-color)] rounded-xl text-sm text-text-primary placeholder-text-muted outline-none focus:border-sky-500 transition-colors"
+                  />
+                </div>
 
-            {/* Category filter */}
-            <div className="flex gap-1 overflow-x-auto no-scrollbar pb-0.5">
-              {['All','Therapeutic','Physics','Biology','Brachy','Diagnostic'].map(c => (
-                <button key={c} onClick={() => setCatFilter(c)}
-                  className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-wider border transition-all ${
-                    catFilter === c ? 'bg-blue-700 border-blue-600 text-text-primary' : 'bg-black/10 dark:bg-white/10 border-[var(--border-color)] text-text-muted'}`}>
-                  {c}
-                </button>
-              ))}
-            </div>
-
-            {/* Count pills */}
-            <div className="flex gap-1">
-              {(['Therapeutic','Physics','Biology','Brachy','Diagnostic'] as const).map(cat => {
-                const st = CAT_STYLE[cat];
-                return (
-                  <div key={cat} className={`flex-1 ${st.bg} border ${st.border} rounded-lg p-2 text-center`}>
-                    <div className={`text-sm font-black ${st.text}`}>{EVENTS.filter(e=>e.category===cat).length}</div>
-                    <div className="text-[10px] text-gray-600 leading-tight">{cat.slice(0,5)}</div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Timeline list */}
-            <div className="relative pl-4">
-              <div className="absolute left-1.5 top-0 bottom-0 w-px bg-black/10 dark:bg-white/10"></div>
-              {filtered.length === 0 && <p className="text-center text-gray-600 text-sm py-8">No results</p>}
-              {filtered.map((ev, idx) => {
-                const st = CAT_STYLE[ev.category];
-                const open = expandedIdx === idx;
-                return (
-                  <div key={idx} className="relative mb-2">
-                    <div className={`absolute -left-[10px] top-3.5 w-2 h-2 rounded-full ${st.dot} border border-gray-950`}></div>
-                    <button onClick={() => setExpandedIdx(open ? null : idx)}
-                      className={`w-full text-left bg-black/5 dark:bg-white/10 border ${open ? st.border : 'border-[var(--border-color)]'} rounded-xl overflow-hidden transition-all`}>
-                      <div className="flex items-start gap-2 p-2.5">
-                        <span className="text-xs font-black text-text-muted w-9 flex-shrink-0 pt-0.5">{ev.year}</span>
-                        <div className="flex-grow min-w-0">
-                          <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
-                            <span className={`text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded ${st.bg} ${st.text}`}>{ev.category}</span>
-                            {ev.nobelPrize && <span className="text-xs">🏆</span>}
-                          </div>
-                          <h3 className="text-sm font-bold text-text-primary leading-snug">{ev.title}</h3>
-                          <p className="text-xs text-text-muted">{ev.discoverer}</p>
+                <div className="space-y-2">
+                  <h3 className="text-[10px] font-black uppercase tracking-widest text-text-muted mb-3">Categories</h3>
+                  {['All', 'Therapeutic', 'Physics', 'Biology', 'Brachy', 'Diagnostic'].map(c => {
+                    const isAll = c === 'All';
+                    const st = isAll ? null : CAT_STYLE[c];
+                    return (
+                      <button 
+                        key={c} 
+                        onClick={() => setCatFilter(c)}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all border ${
+                          catFilter === c 
+                            ? 'bg-sky-50 dark:bg-sky-900/20 border-sky-200 dark:border-sky-800 text-sky-700 dark:text-sky-300' 
+                            : 'bg-transparent border-transparent hover:bg-bg-secondary text-text-secondary'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          {st ? st.icon : <Bookmark className="w-3 h-3" />}
+                          <span>{c}</span>
                         </div>
-                        <svg className={`w-3 h-3 text-gray-600 flex-shrink-0 mt-1 transition-transform ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7"/>
-                        </svg>
-                      </div>
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] ${
+                          catFilter === c ? 'bg-sky-100 dark:bg-sky-900/40 text-sky-600 dark:text-sky-300' : 'bg-bg-secondary text-text-muted'
+                        }`}>
+                          {isAll ? EVENTS.length : EVENTS.filter(e => e.category === c).length}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
 
-                      {open && (
-                        <div className="border-t border-[var(--border-color)] px-2.5 pb-3 pt-2 space-y-2">
-                          <div>
-                            <p className="text-[10px] font-black text-gray-600 uppercase tracking-widest mb-0.5">Description</p>
-                            <p className="text-sm text-text-secondary leading-relaxed">{ev.description}</p>
-                          </div>
-                          <div className={`${CAT_STYLE.Therapeutic.bg} border border-blue-900/30 rounded-lg p-2`}>
-                            <p className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-0.5">⚡ Clinical Impact</p>
-                            <p className="text-sm text-blue-200 leading-relaxed">{ev.clinicalImpact}</p>
-                          </div>
-                          <div className="bg-rose-950/30 border border-rose-900/30 rounded-lg p-2">
-                            <p className="text-[10px] font-black text-rose-400 uppercase tracking-widest mb-0.5">🔬 Radiobiology / Physics</p>
-                            <p className="text-sm text-rose-200 leading-relaxed">{ev.radiobiologyNote}</p>
-                          </div>
-                          {ev.nobelPrize && (
-                            <div className="bg-yellow-950/20 border border-yellow-800/20 rounded-lg p-2 flex gap-2 items-start">
-                              <span className="text-base">🏆</span>
-                              <p className="text-sm text-yellow-300 font-semibold leading-snug">{ev.nobelPrize}</p>
+            <div className="lg:col-span-9">
+              <div className="relative pl-6 lg:pl-8">
+                {/* Timeline vertical line */}
+                <div className="absolute left-1.5 lg:left-3.5 top-2 bottom-6 w-px bg-slate-200 dark:bg-slate-800"></div>
+                
+                {filtered.length === 0 && (
+                  <div className="text-center py-12 bg-bg-primary rounded-3xl border border-[var(--border-color)]">
+                    <Search className="w-8 h-8 text-text-muted mx-auto mb-3" />
+                    <p className="text-sm font-medium text-text-secondary">No milestones found.</p>
+                  </div>
+                )}
+                
+                <AnimatePresence mode="popLayout">
+                  {filtered.map((ev, idx) => {
+                    const st = CAT_STYLE[ev.category];
+                    const open = expandedIdx === idx;
+                    return (
+                      <motion.div 
+                        layout
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.95 }}
+                        key={ev.title + ev.year} 
+                        className="relative mb-4"
+                      >
+                        {/* Dot */}
+                        <div className={`absolute -left-[23px] lg:-left-[31px] top-4 w-3.5 h-3.5 rounded-full border-2 border-bg-primary bg-bg-secondary shadow-sm ring-1 ring-slate-200 dark:ring-slate-800 z-10`}>
+                          <div className={`w-full h-full rounded-full ${st.bg.replace('/20','').replace('50','400').replace('900','500')}`}></div>
+                        </div>
+
+                        <button 
+                          onClick={() => setExpandedIdx(open ? null : idx)}
+                          className={`w-full text-left bg-bg-primary border ${
+                            open ? 'border-sky-300 dark:border-sky-700 shadow-md ring-1 ring-sky-300 dark:ring-sky-700' : 'border-[var(--border-color)] hover:border-slate-300 dark:hover:border-slate-700 shadow-sm'
+                          } rounded-2xl overflow-hidden transition-all`}
+                        >
+                          <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start gap-4">
+                            <div className="w-16 flex-shrink-0 pt-0.5">
+                              <span className="text-sm font-black text-text-muted">{ev.year}</span>
                             </div>
-                          )}
-                          {ev.keyRef && (
-                            <p className="text-xs text-gray-600 italic leading-relaxed border-t border-[var(--border-color)] pt-2">{ev.keyRef}</p>
-                          )}
-                        </div>
-                      )}
-                    </button>
-                  </div>
-                );
-              })}
+                            <div className="flex-grow">
+                              <div className="flex flex-wrap items-center gap-2 mb-2">
+                                <span className={`inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md border ${st.bg} ${st.text} ${st.border}`}>
+                                  {st.icon} {ev.category}
+                                </span>
+                                {ev.nobelPrize && (
+                                  <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
+                                    <Award className="w-3 h-3" /> Nobel
+                                  </span>
+                                )}
+                              </div>
+                              <h3 className="text-base font-bold text-text-primary leading-snug mb-1">{ev.title}</h3>
+                              <p className="text-xs font-medium text-text-secondary">{ev.discoverer}</p>
+                            </div>
+                            <div className="hidden sm:block pt-2">
+                              <div className={`w-6 h-6 rounded-full flex items-center justify-center bg-bg-secondary transition-transform ${open ? 'rotate-180 bg-sky-50 dark:bg-sky-900/20 text-sky-500' : 'text-text-muted'}`}>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                              </div>
+                            </div>
+                          </div>
+
+                          <AnimatePresence>
+                            {open && (
+                              <motion.div 
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: 'auto', opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                className="border-t border-[var(--border-color)] px-4 pb-4 sm:px-5 sm:pb-5 pt-4 space-y-4"
+                              >
+                                <div>
+                                  <p className="text-[10px] font-black text-text-muted uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
+                                    <BookOpen className="w-3.5 h-3.5" /> Description
+                                  </p>
+                                  <p className="text-sm text-text-secondary leading-relaxed bg-bg-secondary p-4 rounded-xl border border-[var(--border-color)]">{ev.description}</p>
+                                </div>
+                                <div className="grid sm:grid-cols-2 gap-4">
+                                  <div>
+                                    <p className="text-[10px] font-black text-sky-500 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
+                                      <Crosshair className="w-3.5 h-3.5" /> Clinical Impact
+                                    </p>
+                                    <p className="text-xs text-text-secondary leading-relaxed bg-sky-50 dark:bg-sky-900/10 p-4 rounded-xl border border-sky-100 dark:border-sky-800 h-full">{ev.clinicalImpact}</p>
+                                  </div>
+                                  <div>
+                                    <p className="text-[10px] font-black text-rose-500 uppercase tracking-widest mb-1.5 flex items-center gap-1.5">
+                                      <Microscope className="w-3.5 h-3.5" /> Radiobiology
+                                    </p>
+                                    <p className="text-xs text-text-secondary leading-relaxed bg-rose-50 dark:bg-rose-900/10 p-4 rounded-xl border border-rose-100 dark:border-rose-800 h-full">{ev.radiobiologyNote}</p>
+                                  </div>
+                                </div>
+                                {(ev.nobelPrize || ev.keyRef) && (
+                                  <div className="pt-2 flex flex-col gap-2">
+                                    {ev.nobelPrize && (
+                                      <div className="flex items-center gap-2 bg-amber-50 dark:bg-amber-900/10 text-amber-700 dark:text-amber-400 px-3 py-2 rounded-lg border border-amber-200 dark:border-amber-800 text-xs font-bold">
+                                        <Award className="w-4 h-4" /> {ev.nobelPrize}
+                                      </div>
+                                    )}
+                                    {ev.keyRef && (
+                                      <p className="text-[10px] text-text-muted italic leading-relaxed font-medium">Ref: {ev.keyRef}</p>
+                                    )}
+                                  </div>
+                                )}
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </button>
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
+              </div>
             </div>
-          </>
+          </div>
         )}
 
         {/* ══════ ERAS ══════ */}
         {tab === 'eras' && (
-          <div className="space-y-2">
-            <div className="bg-black/5 dark:bg-white/10 border border-[var(--border-color)] rounded-xl p-3">
-              <p className="text-[10px] font-black text-text-muted uppercase tracking-widest mb-2">Era-Based Capability Index (%)</p>
-              <div className="h-44">
+          <div className="space-y-6">
+            <div className="bg-bg-primary border border-[var(--border-color)] rounded-3xl p-6 shadow-sm">
+              <h3 className="text-xs font-black text-text-secondary uppercase tracking-widest mb-4 flex items-center gap-2">
+                <Activity className="w-4 h-4 text-sky-500" /> Era-Based Capability Index
+              </h3>
+              <div className="h-64 mb-4">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={ERA_CAPABILITIES} margin={{ top:4, right:8, left:-25, bottom:0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1f2937" vertical={false}/>
-                    <XAxis dataKey="era" stroke="#374151" fontSize={10} axisLine={false} tickLine={false}/>
-                    <YAxis stroke="#374151" fontSize={10} axisLine={false} tickLine={false}/>
-                    <RechartsTooltip contentStyle={{ background:'#111827', border:'1px solid #374151', borderRadius:8, fontSize:12 }} labelStyle={{ color:'#9ca3af' }}/>
-                    <Legend wrapperStyle={{ fontSize:10, color:'#6b7280', paddingTop:4 }}/>
-                    <Line type="monotone" dataKey="precision" stroke="#3b82f6" strokeWidth={2} dot={{ r:2 }} name="Spatial Precision"/>
-                    <Line type="monotone" dataKey="depth" stroke="#10b981" strokeWidth={2} dot={{ r:2 }} name="Depth Penetration"/>
-                    <Line type="monotone" dataKey="toxicity" stroke="#ef4444" strokeWidth={2} dot={{ r:2 }} name="Collateral Toxicity"/>
+                  <LineChart data={ERA_CAPABILITIES} margin={{ top:4, right:8, left:-20, bottom:0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="text-slate-200 dark:text-slate-800" vertical={false}/>
+                    <XAxis dataKey="era" stroke="currentColor" className="text-text-muted text-xs font-bold" axisLine={false} tickLine={false}/>
+                    <YAxis stroke="currentColor" className="text-text-muted text-xs font-bold" axisLine={false} tickLine={false}/>
+                    <RechartsTooltip 
+                      contentStyle={{ background:'var(--bg-primary)', border:'1px solid var(--border-color)', borderRadius:'12px', fontSize:'12px', color:'var(--text-primary)', boxShadow:'0 4px 6px -1px rgb(0 0 0 / 0.1)' }} 
+                      itemStyle={{ fontWeight: 'bold' }}
+                    />
+                    <Legend wrapperStyle={{ fontSize:'11px', fontWeight: 'bold', color:'var(--text-secondary)', paddingTop:'16px' }}/>
+                    <Line type="monotone" dataKey="precision" stroke="#0ea5e9" strokeWidth={3} dot={{ r:4, strokeWidth: 2 }} activeDot={{ r: 6 }} name="Spatial Precision (%)"/>
+                    <Line type="monotone" dataKey="depth" stroke="#10b981" strokeWidth={3} dot={{ r:4, strokeWidth: 2 }} activeDot={{ r: 6 }} name="Depth Penetration (%)"/>
+                    <Line type="monotone" dataKey="toxicity" stroke="#f43f5e" strokeWidth={3} dot={{ r:4, strokeWidth: 2 }} activeDot={{ r: 6 }} name="Collateral Toxicity (%)"/>
                   </LineChart>
                 </ResponsiveContainer>
               </div>
-              <p className="text-[10px] text-gray-700 text-center italic mt-1">Conceptual index. Toxicity = inversely desirable (lower is better).</p>
+              <p className="text-[11px] text-text-muted text-center font-medium">Conceptual index indicating relative progression. Toxicity is inversely desirable (lower is better).</p>
             </div>
 
-            {[
-              { era:'1895–1920s', title:'Foundation Era', col:'border-amber-800/30 bg-amber-950/10',
-                physics:'Orthovoltage ≤500 kVp. Photoelectric effect dominates <100 keV. Skin Dmax=100%. Bone absorption 3–4× tissue.',
-                biology:'No radiobiology theory. Skin erythema dose as endpoint. Fractionation empirical (Regaud 1922, Coutard 1920s).',
-                tech:'Gas tube → Coolidge tube (1913). Ra-226 needles. Roentgen unit (1928). No personal dosimetry.',
-                trials:'Stenbeck BCC cure (1899). Coutard H&N fractionation (1934). Manchester Ra system (1934).',
-                limits:'Severe skin necrosis, bone radionecrosis, no depth dose, uncontrolled staff exposure.' },
-              { era:'1930s–1960s', title:'Megavoltage Birth', col:'border-purple-800/30 bg-purple-950/10',
-                physics:'Co-60 1.25 MeV: Compton dominant, tissue-independent attenuation. Dmax=0.5 cm (skin sparing). No bone differential.',
-                biology:'4 Rs formalised (Withers 1975). LQ model (Chadwick 1973). α/β concept derived. HeLa survival curve (Puck 1956).',
-                tech:'Co-60 teletherapy Johns 1951. First LINAC Hammersmith 1953. Betatron. Radon → I-125 seeds.',
-                trials:'Early Co-60 vs orthovoltage. ICRU definitions emerging. First SRS (Leksell 1968).',
-                limits:'2D planning only. No volumetric imaging. Fixed field geometries. Large setup uncertainty.' },
-              { era:'1970s–1990s', title:'CT & Volumetric Revolution', col:'border-blue-800/30 bg-blue-950/10',
-                physics:'CT HU → electron density. Pencil beam/convolution algorithms. MLC development (1980s). Dose-volume histograms.',
-                biology:'NTCP/TCP modelling (Lyman-Kutcher-Burman). DVH → Vx/Dx parameters. QUANTEC precursor data.',
-                tech:'CT simulator. 3D-CRT. HDR remote afterloading (Nucletron Ir-192). First proton hospital LLUMC 1991.',
-                trials:'ICRU-50 (1993): GTV/CTV/PTV. Early RTOG prostate/lung trials. LDR BT cervix standardisation.',
-                limits:'No IGRT. Large margins (1–2 cm PTV). Organ motion unaccounted. IMRT not yet available.' },
-              { era:'2000s–2010s', title:'IMRT/IGRT/SBRT Era', col:'border-emerald-800/30 bg-emerald-950/10',
-                physics:'DMLC/VMAT. CBCT onboard kV imaging. 4DCT motion management. TomoTherapy helical delivery.',
-                biology:'SBRT BED >100 Gy₁₀: endothelial apoptosis, immunomodulation (cGAS-STING). Oligometastasis hypothesis. Hypofractionation α/β exploitation.',
-                tech:'OBI/XVI CBCT. CyberKnife 2001. Tomo 2003. VMAT (Otto 2008). Elekta Unity 1.5T MRgRT 2018.',
-                trials:'PARSPORT 2011. RTOG 0236 SBRT. CHHiP 2016. FAST-Forward 2020. SABR-COMET 2019.',
-                limits:'CBCT: limited soft-tissue contrast. No real-time plan adaptation. High integral dose (IMRT). SBRT: early dosimetry challenges.' },
-              { era:'2015–Present', title:'AI-Adaptive & Theranostics', col:'border-rose-800/30 bg-rose-950/10',
-                physics:'MR-LINAC: B-field secondary electron correction. Monte Carlo dose engines. AI auto-segmentation (nnU-Net). Daily deformable registration.',
-                biology:'FLASH (>40 Gy/s): O₂ depletion hypothesis. Variable proton RBE at Bragg peak (1.1–1.7). Lu-177/Ac-225 dosimetry (MIRD). DNA damage + PARP synergy.',
-                tech:'Ethos AI adaptive. ViewRay MRIdian. Varian Halcyon/Ethos. Lu-177-PSMA (Pluvicto). Carbon ion (HIMAC/CNAO/HIT). Ac-225 emerging.',
-                trials:'VISION 2021 (Lu-177). SMART pancreas 2021. NRG CC001 HA-WBRT. FAST-01 FLASH proton. EMBRACE-II MRgBT.',
-                limits:'FLASH: dosimetry unsolved, delivery systems immature. Proton RBE uncertainty. AI contouring QA. Cost and access barriers.' }
-            ].map((era, i) => (
-              <div key={i} className={`border ${era.col} rounded-xl overflow-hidden`}>
-                <button onClick={() => setExpandedEras(p => p.includes(era.era) ? p.filter(x=>x!==era.era) : [...p, era.era])}
-                  className="w-full flex items-center justify-between p-3 hover:bg-black/5 dark:bg-white/5 transition-all">
-                  <div>
-                    <p className="text-[10px] text-gray-600 uppercase tracking-widest">{era.era}</p>
-                    <h4 className="text-sm font-bold text-text-primary">{era.title}</h4>
-                  </div>
-                  <svg className={`w-3 h-3 text-gray-600 transition-transform ${expandedEras.includes(era.era) ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7"/>
-                  </svg>
-                </button>
-                {expandedEras.includes(era.era) && (
-                  <div className="border-t border-[var(--border-color)] p-3 space-y-2">
-                    {[['⚛️ Physics', era.physics],['🔬 Biology/Dosimetry', era.biology],['🛠️ Technology', era.tech],['📋 Key Trials/Guidelines', era.trials],['⚠️ Limitations', era.limits]].map(([label, val]) => (
-                      <div key={label as string}>
-                        <p className="text-[10px] font-black text-gray-600 uppercase tracking-widest">{label}</p>
-                        <p className="text-xs text-text-secondary leading-relaxed">{val}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[
+                { era:'1895–1920s', title:'Foundation Era', col:'border-amber-200 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-900/10', text:'text-amber-600 dark:text-amber-400',
+                  physics:'Orthovoltage ≤500 kVp. Photoelectric effect dominates <100 keV. Skin Dmax=100%. Bone absorption 3–4× tissue.',
+                  biology:'No radiobiology theory. Skin erythema dose as endpoint. Fractionation empirical (Regaud 1922, Coutard 1920s).',
+                  tech:'Gas tube → Coolidge tube (1913). Ra-226 needles. Roentgen unit (1928). No personal dosimetry.',
+                  trials:'Stenbeck BCC cure (1899). Coutard H&N fractionation (1934). Manchester Ra system (1934).',
+                  limits:'Severe skin necrosis, bone radionecrosis, no depth dose, uncontrolled staff exposure.' },
+                { era:'1930s–1960s', title:'Megavoltage Birth', col:'border-purple-200 dark:border-purple-800 bg-purple-50/50 dark:bg-purple-900/10', text:'text-purple-600 dark:text-purple-400',
+                  physics:'Co-60 1.25 MeV: Compton dominant, tissue-independent attenuation. Dmax=0.5 cm (skin sparing). No bone differential.',
+                  biology:'4 Rs formalised (Withers 1975). LQ model (Chadwick 1973). α/β concept derived. HeLa survival curve (Puck 1956).',
+                  tech:'Co-60 teletherapy Johns 1951. First LINAC Hammersmith 1953. Betatron. Radon → I-125 seeds.',
+                  trials:'Early Co-60 vs orthovoltage. ICRU definitions emerging. First SRS (Leksell 1968).',
+                  limits:'2D planning only. No volumetric imaging. Fixed field geometries. Large setup uncertainty.' },
+                { era:'1970s–1990s', title:'CT & Volumetric Revolution', col:'border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-900/10', text:'text-blue-600 dark:text-blue-400',
+                  physics:'CT HU → electron density. Pencil beam/convolution algorithms. MLC development (1980s). Dose-volume histograms.',
+                  biology:'NTCP/TCP modelling (Lyman-Kutcher-Burman). DVH → Vx/Dx parameters. QUANTEC precursor data.',
+                  tech:'CT simulator. 3D-CRT. HDR remote afterloading (Nucletron Ir-192). First proton hospital LLUMC 1991.',
+                  trials:'ICRU-50 (1993): GTV/CTV/PTV. Early RTOG prostate/lung trials. LDR BT cervix standardisation.',
+                  limits:'No IGRT. Large margins (1–2 cm PTV). Organ motion unaccounted. IMRT not yet available.' },
+                { era:'2000s–2010s', title:'IMRT/IGRT/SBRT Era', col:'border-emerald-200 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-900/10', text:'text-emerald-600 dark:text-emerald-400',
+                  physics:'DMLC/VMAT. CBCT onboard kV imaging. 4DCT motion management. TomoTherapy helical delivery.',
+                  biology:'SBRT BED >100 Gy₁₀: endothelial apoptosis, immunomodulation (cGAS-STING). Oligometastasis hypothesis. Hypofractionation α/β exploitation.',
+                  tech:'OBI/XVI CBCT. CyberKnife 2001. Tomo 2003. VMAT (Otto 2008). Elekta Unity 1.5T MRgRT 2018.',
+                  trials:'PARSPORT 2011. RTOG 0236 SBRT. CHHiP 2016. FAST-Forward 2020. SABR-COMET 2019.',
+                  limits:'CBCT: limited soft-tissue contrast. No real-time plan adaptation. High integral dose (IMRT). SBRT: early dosimetry challenges.' },
+                { era:'2015–Present', title:'AI-Adaptive & Theranostics', col:'border-rose-200 dark:border-rose-800 bg-rose-50/50 dark:bg-rose-900/10', text:'text-rose-600 dark:text-rose-400',
+                  physics:'MR-LINAC: B-field secondary electron correction. Monte Carlo dose engines. AI auto-segmentation (nnU-Net). Daily deformable registration.',
+                  biology:'FLASH (>40 Gy/s): O₂ depletion hypothesis. Variable proton RBE at Bragg peak (1.1–1.7). Lu-177/Ac-225 dosimetry (MIRD). DNA damage + PARP synergy.',
+                  tech:'Ethos AI adaptive. ViewRay MRIdian. Varian Halcyon/Ethos. Lu-177-PSMA (Pluvicto). Carbon ion (HIMAC/CNAO/HIT). Ac-225 emerging.',
+                  trials:'VISION 2021 (Lu-177). SMART pancreas 2021. NRG CC001 HA-WBRT. FAST-01 FLASH proton. EMBRACE-II MRgBT.',
+                  limits:'FLASH: dosimetry unsolved, delivery systems immature. Proton RBE uncertainty. AI contouring QA. Cost and access barriers.' }
+              ].map((era, i) => (
+                <div key={i} className={`border ${era.col} rounded-3xl overflow-hidden`}>
+                  <button 
+                    onClick={() => setExpandedEras(p => p.includes(era.era) ? p.filter(x=>x!==era.era) : [...p, era.era])}
+                    className="w-full flex items-center justify-between p-5 hover:bg-bg-primary/50 transition-colors focus:outline-none"
+                  >
+                    <div className="text-left">
+                      <p className={`text-[10px] font-black uppercase tracking-widest ${era.text} mb-1`}>{era.era}</p>
+                      <h4 className="text-base font-bold text-text-primary">{era.title}</h4>
+                    </div>
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center bg-bg-primary border border-[var(--border-color)] transition-transform ${expandedEras.includes(era.era) ? 'rotate-180 shadow-sm' : ''}`}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="text-text-muted"><path d="m6 9 6 6 6-6"/></svg>
+                    </div>
+                  </button>
+                  <AnimatePresence>
+                    {expandedEras.includes(era.era) && (
+                      <motion.div 
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        className="border-t border-[var(--border-color)] bg-bg-primary"
+                      >
+                        <div className="p-5 space-y-4">
+                          {[
+                            ['⚛️ Physics', era.physics, 'text-sky-600 dark:text-sky-400', 'bg-sky-50 dark:bg-sky-900/10', 'border-sky-100 dark:border-sky-800'],
+                            ['🔬 Biology/Dosimetry', era.biology, 'text-rose-600 dark:text-rose-400', 'bg-rose-50 dark:bg-rose-900/10', 'border-rose-100 dark:border-rose-800'],
+                            ['🛠️ Technology', era.tech, 'text-purple-600 dark:text-purple-400', 'bg-purple-50 dark:bg-purple-900/10', 'border-purple-100 dark:border-purple-800'],
+                            ['📋 Trials/Guidelines', era.trials, 'text-emerald-600 dark:text-emerald-400', 'bg-emerald-50 dark:bg-emerald-900/10', 'border-emerald-100 dark:border-emerald-800'],
+                            ['⚠️ Limitations', era.limits, 'text-amber-600 dark:text-amber-400', 'bg-amber-50 dark:bg-amber-900/10', 'border-amber-100 dark:border-amber-800']
+                          ].map(([label, val, textColor, bgColor, borderColor]) => (
+                            <div key={label as string} className={`${bgColor} border ${borderColor} rounded-xl p-3`}>
+                              <p className={`text-[10px] font-black uppercase tracking-widest ${textColor} mb-1.5`}>{label}</p>
+                              <p className="text-xs font-medium text-text-secondary leading-relaxed">{val}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
         {/* ══════ QUIZ ══════ */}
         {tab === 'quiz' && (
-          <div className="space-y-2">
+          <div className="max-w-2xl mx-auto space-y-6">
             {!finished && (
-              <div className="flex gap-1">
+              <div className="flex bg-bg-secondary p-1 rounded-xl border border-[var(--border-color)]">
                 {['All','Basic','Intermediate','Advanced'].map(d => (
-                  <button key={d} onClick={() => { setDiffFilter(d); resetQuiz(); }}
-                    className={`flex-1 py-1.5 text-xs font-black uppercase tracking-wider rounded-lg border transition-all ${
+                  <button 
+                    key={d} 
+                    onClick={() => { setDiffFilter(d); resetQuiz(); }}
+                    className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all capitalize ${
                       diffFilter === d
-                        ? d==='Advanced' ? 'bg-red-900 border-red-700 text-text-primary'
-                          : d==='Intermediate' ? 'bg-yellow-900 border-yellow-700 text-text-primary'
-                          : d==='Basic' ? 'bg-green-900 border-green-700 text-text-primary'
-                          : 'bg-blue-900 border-blue-700 text-text-primary'
-                        : 'bg-black/10 dark:bg-white/10 border-[var(--border-color)] text-text-muted'}`}>
+                        ? d === 'Advanced' ? 'bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800 shadow-sm border'
+                          : d === 'Intermediate' ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800 shadow-sm border'
+                          : d === 'Basic' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 shadow-sm border'
+                          : 'bg-bg-primary text-text-primary shadow-sm border border-[var(--border-color)]'
+                        : 'text-text-muted hover:text-text-secondary border border-transparent'
+                    }`}
+                  >
                     {d}
                   </button>
                 ))}
@@ -628,70 +724,146 @@ const RadiationHistoryPage: React.FC = () => {
             )}
 
             {!finished ? (
-              <div className="bg-black/5 dark:bg-white/10 border border-[var(--border-color)] rounded-xl p-3">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-1.5">
-                    <span className={`text-[10px] font-black px-2 py-0.5 rounded uppercase ${
-                      currentQ.difficulty==='Advanced' ? 'bg-red-900/60 text-red-400'
-                      : currentQ.difficulty==='Intermediate' ? 'bg-yellow-900/60 text-yellow-400'
-                      : 'bg-green-900/60 text-green-400'}`}>{currentQ.difficulty}</span>
-                    <span className="text-[10px] text-gray-600">{currentQ.topic}</span>
+              <div className="bg-bg-primary border border-[var(--border-color)] rounded-3xl p-6 sm:p-8 shadow-sm">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <span className={`text-[10px] font-black px-2.5 py-1 rounded-md uppercase tracking-widest border ${
+                      currentQ.difficulty==='Advanced' ? 'bg-rose-50 dark:bg-rose-900/20 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800'
+                      : currentQ.difficulty==='Intermediate' ? 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800'
+                      : 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
+                    }`}>
+                      {currentQ.difficulty}
+                    </span>
+                    <span className="text-[10px] font-bold text-text-muted uppercase tracking-widest bg-bg-secondary px-2.5 py-1 rounded-md border border-[var(--border-color)]">{currentQ.topic}</span>
                   </div>
-                  <span className="text-xs text-gray-600 font-bold">{qIdx+1}/{filteredQuiz.length} · ✓{score}</span>
+                  <span className="text-xs font-black text-text-muted tracking-widest">
+                    <span className="text-text-primary">{qIdx+1}</span> / {filteredQuiz.length} · <span className="text-emerald-500">✓ {score}</span>
+                  </span>
                 </div>
-                <div className="w-full h-0.5 bg-gray-700 rounded-full mb-3">
-                  <div className="h-0.5 bg-blue-600 rounded-full" style={{ width: `${(qIdx/filteredQuiz.length)*100}%` }}></div>
+                
+                <div className="w-full h-1.5 bg-bg-secondary rounded-full mb-6 border border-[var(--border-color)] overflow-hidden">
+                  <motion.div 
+                    initial={{ width: 0 }}
+                    animate={{ width: `${(qIdx / filteredQuiz.length) * 100}%` }}
+                    className="h-full bg-sky-500 rounded-full"
+                  />
                 </div>
-                <h3 className="text-sm font-bold text-text-primary leading-snug mb-3">{currentQ.question}</h3>
-                <div className="space-y-1.5">
-                  {currentQ.options.map((opt, i) => (
-                    <button key={i} disabled={showFB} onClick={() => handleAnswer(i)}
-                      className={`w-full text-left px-3 pb-2.5 rounded-lg border text-sm font-medium transition-all ${
-                        showFB
-                          ? i===currentQ.correctIndex ? 'bg-green-900/40 border-green-700 text-green-300'
-                            : i===selected ? 'bg-red-900/40 border-red-700 text-red-300'
-                            : 'bg-gray-700/30 border-[var(--border-color)] text-gray-600'
-                          : 'bg-gray-700/40 border-gray-600/60 text-gray-200 hover:border-blue-700 hover:bg-gray-700 active:scale-[0.99]'}`}>
-                      <span className="font-black text-gray-600 mr-2">{String.fromCharCode(65+i)}.</span>{opt}
-                    </button>
-                  ))}
+                
+                <h3 className="text-lg font-bold text-text-primary leading-snug mb-6">{currentQ.question}</h3>
+                
+                <div className="space-y-3">
+                  {currentQ.options.map((opt, i) => {
+                    const isSelected = selected === i;
+                    const isCorrect = i === currentQ.correctIndex;
+                    const showSuccess = showFB && isCorrect;
+                    const showError = showFB && isSelected && !isCorrect;
+                    
+                    return (
+                      <button 
+                        key={i} 
+                        disabled={showFB} 
+                        onClick={() => handleAnswer(i)}
+                        className={`w-full flex items-start p-4 rounded-2xl border text-left transition-all ${
+                          showFB
+                            ? showSuccess ? 'bg-emerald-50 dark:bg-emerald-900/10 border-emerald-200 dark:border-emerald-800 ring-1 ring-emerald-200 dark:ring-emerald-800'
+                              : showError ? 'bg-rose-50 dark:bg-rose-900/10 border-rose-200 dark:border-rose-800'
+                              : 'bg-bg-secondary/50 border-transparent opacity-50'
+                            : 'bg-bg-secondary border-[var(--border-color)] hover:border-sky-300 dark:hover:border-sky-700 hover:shadow-sm'
+                        }`}
+                      >
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mr-3 mt-0.5 border ${
+                          showSuccess ? 'bg-emerald-500 border-emerald-600 text-white' : 
+                          showError ? 'bg-rose-500 border-rose-600 text-white' :
+                          'bg-bg-primary border-[var(--border-color)] text-text-muted'
+                        }`}>
+                          {showSuccess ? <CheckCircle2 className="w-4 h-4" /> : 
+                           showError ? <XCircle className="w-4 h-4" /> : 
+                           <span className="text-[10px] font-black">{String.fromCharCode(65+i)}</span>}
+                        </div>
+                        <span className={`text-sm font-medium pt-0.5 ${
+                          showSuccess ? 'text-emerald-900 dark:text-emerald-100 font-bold' : 
+                          showError ? 'text-rose-900 dark:text-rose-100 font-bold' : 
+                          'text-text-primary'
+                        }`}>
+                          {opt}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
-                {showFB && (
-                  <div className="mt-3 space-y-2">
-                    <div className="bg-bg-secondary border border-[var(--border-color)] rounded-lg p-2.5">
-                      <p className="text-[10px] font-black text-gray-600 uppercase tracking-widest mb-1">
-                        {selected===currentQ.correctIndex ? '✅ Correct' : '❌ Incorrect'} — Expert Explanation
-                      </p>
-                      <p className="text-xs text-text-secondary leading-relaxed">{currentQ.explanation}</p>
-                    </div>
-                    <button onClick={nextQ} className="w-full py-2.5 bg-blue-700 hover:bg-blue-600 text-text-primary text-sm font-bold rounded-lg transition-all">
-                      {qIdx===filteredQuiz.length-1 ? 'Finish Quiz →' : 'Next →'}
-                    </button>
-                  </div>
-                )}
+                
+                <AnimatePresence>
+                  {showFB && (
+                    <motion.div 
+                      initial={{ opacity: 0, y: 10, height: 0 }}
+                      animate={{ opacity: 1, y: 0, height: 'auto' }}
+                      className="mt-6"
+                    >
+                      <div className="bg-sky-50 dark:bg-sky-900/10 border border-sky-100 dark:border-sky-800 rounded-2xl p-5 mb-4">
+                        <p className="text-[10px] font-black text-sky-600 dark:text-sky-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                          <HelpCircle className="w-3.5 h-3.5" /> Expert Explanation
+                        </p>
+                        <p className="text-sm font-medium text-sky-900 dark:text-sky-200 leading-relaxed">{currentQ.explanation}</p>
+                      </div>
+                      
+                      <button 
+                        onClick={nextQ} 
+                        className="w-full py-4 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm font-bold rounded-2xl transition-colors flex items-center justify-center gap-2 shadow-sm"
+                      >
+                        {qIdx === filteredQuiz.length - 1 ? 'Complete Assessment' : 'Next Question'} 
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             ) : (
-              <div className="bg-black/5 dark:bg-white/10 border border-[var(--border-color)] rounded-xl p-5 text-center">
-                <div className="text-3xl mb-2">{pct>=80?'🎓':pct>=60?'📚':'🔄'}</div>
-                <h2 className="text-base font-black text-text-primary">{score}/{filteredQuiz.length} · {pct}%</h2>
-                <div className="w-full h-2 bg-gray-700 rounded-full my-2 overflow-hidden">
-                  <div className={`h-2 rounded-full ${pct>=80?'bg-green-500':pct>=60?'bg-yellow-500':'bg-red-500'}`} style={{ width:`${pct}%` }}></div>
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="bg-bg-primary border border-[var(--border-color)] rounded-3xl p-8 sm:p-12 text-center shadow-sm"
+              >
+                <div className="w-20 h-20 mx-auto bg-sky-50 dark:bg-sky-900/20 rounded-full flex items-center justify-center mb-6">
+                  {pct >= 80 ? <Award className="w-10 h-10 text-sky-500" /> : 
+                   pct >= 60 ? <BookOpen className="w-10 h-10 text-emerald-500" /> : 
+                   <RotateCcw className="w-10 h-10 text-amber-500" />}
                 </div>
-                <p className="text-xs text-text-muted mb-4">{pct>=80?'Excellent — Senior Resident / Fellow Level':pct>=60?'Good — Junior Resident Level':'Review: ICRU/QUANTEC/GEC-ESTRO guidelines recommended'}</p>
-                <div className="flex gap-2">
-                  <button onClick={resetQuiz} className="flex-1 py-2 bg-blue-700 text-text-primary text-sm font-bold rounded-lg hover:bg-blue-600 transition">Retry</button>
-                  <button onClick={() => { resetQuiz(); setTab('timeline'); }} className="flex-1 py-2 bg-gray-700 text-text-secondary text-sm font-bold rounded-lg hover:bg-gray-600 transition">Timeline</button>
+                
+                <h2 className="text-3xl font-black text-text-primary mb-2">{score} / {filteredQuiz.length}</h2>
+                <p className="text-lg font-bold text-sky-600 dark:text-sky-400 mb-8">{pct}% Accuracy</p>
+                
+                <div className="w-full max-w-xs mx-auto h-2 bg-bg-secondary rounded-full mb-6 border border-[var(--border-color)] overflow-hidden">
+                  <motion.div 
+                    initial={{ width: 0 }}
+                    animate={{ width: `${pct}%` }}
+                    className={`h-full rounded-full ${pct >= 80 ? 'bg-sky-500' : pct >= 60 ? 'bg-emerald-500' : 'bg-amber-500'}`}
+                  />
                 </div>
-              </div>
+                
+                <p className="text-sm font-medium text-text-secondary mb-8">
+                  {pct >= 80 ? 'Excellent performance — Senior Resident / Fellow level mastery of radiobiology and trials.' : 
+                   pct >= 60 ? 'Good understanding — Junior Resident level. Review specific trials and BED concepts.' : 
+                   'Review recommended — Consult ICRU, QUANTEC, and GEC-ESTRO fundamental guidelines.'}
+                </p>
+                
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  <button 
+                    onClick={resetQuiz} 
+                    className="px-6 py-3 bg-bg-secondary border border-[var(--border-color)] text-text-primary text-sm font-bold rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-2"
+                  >
+                    <RotateCcw className="w-4 h-4" /> Retry Assessment
+                  </button>
+                  <button 
+                    onClick={() => { resetQuiz(); setTab('timeline'); }} 
+                    className="px-6 py-3 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 text-sm font-bold rounded-xl transition-colors flex items-center justify-center gap-2 shadow-sm"
+                  >
+                    Back to Timeline <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </motion.div>
             )}
           </div>
         )}
-
-        {/* FOOTER */}
-        <div className="pt-3 pb-2 border-t border-[var(--border-color)] text-center">
-          <p className="text-[10px] text-gray-700 uppercase tracking-widest font-bold">Rad-Calc Pro · RNT Medical College · Dr. Narendra Rathore</p>
-          <p className="text-[10px] text-gray-700 mt-0.5">ICRU 50/62/83 · QUANTEC 2010 · GEC-ESTRO · ASTRO · NCCN</p>
-        </div>
       </div>
     </div>
   );

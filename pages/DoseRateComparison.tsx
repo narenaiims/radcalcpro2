@@ -677,7 +677,7 @@ function BEDCalculator() {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "10px", marginBottom: "16px" }}>
             {[
               { label: "Fractions (n)", val: nFx, set: setNFx, min: 1, max: 20, step: 1 },
-              { label: "Dose/fx (Gy)", val: dFx, set: setDFx, min: 1, max: 20, step: 0.5 },
+              { label: "DOSE / FR (GY)", val: dFx, set: setDFx, min: 1, max: 20, step: 0.5 },
               { label: "α/β (Gy)", val: ab, set: setAb, min: 1, max: 15, step: 0.5 },
             ].map(f => (
               <div key={f.label}>
@@ -852,7 +852,7 @@ export default function DoseRateComparison() {
           <ExportButton report={reportData} />
           <button
             onClick={() => { setActiveModality('hdr'); setMainTab('detail'); }}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-black/10 text-text-primary text-xs font-semibold rounded-lg transition"
             title="Reset to defaults"
           >
             <RotateCcw className="w-3.5 h-3.5" />

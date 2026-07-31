@@ -504,7 +504,7 @@ function EnergyScale({ activeId }: { activeId: string }) {
       {marks.map(m => (
         <div key={m.label} className="absolute bottom-3" style={{ left: `${m.x}%` }}>
           <div className="h-2 w-px bg-slate-400 mx-auto mb-1" />
-          <span className="text-[9px] text-text-secondary font-mono whitespace-nowrap -ml-3">{m.label}</span>
+          <span className="text-[11px] text-text-secondary font-mono whitespace-nowrap -ml-3">{m.label}</span>
         </div>
       ))}
     </div>
@@ -570,7 +570,7 @@ export default function RadiationMechanismPage() {
               <div style={{ color: m.color, fontSize: "9px", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: "900" }}>{m.subtitle}</div>
               <div className="text-text-primary font-bold text-lg">{m.name}</div>
             </div>
-            <button onClick={() => setAnimating(!animating)} className="px-3 py-1.5 rounded-xl bg-black/5 dark:bg-white/5 text-xs font-mono text-slate-600 hover:bg-black/10 dark:hover:bg-white/10 transition">
+            <button onClick={() => setAnimating(!animating)} className="px-3 py-1.5 rounded-xl bg-white text-xs font-mono text-slate-600 hover:bg-black/10 transition">
               {animating ? "Pause" : "Play"}
             </button>
           </div>
@@ -671,17 +671,17 @@ export default function RadiationMechanismPage() {
         <div className="rounded-3xl overflow-hidden bg-bg-primary border border-[var(--border-color)] shadow-2xs">
           <div className="px-6 py-4 border-b border-slate-100 bg-bg-secondary/50">
             <h2 className="font-bold text-text-primary text-sm">Cell Cycle Radiosensitivity</h2>
-            <p className="text-text-muted text-[10px] font-mono font-medium tracking-tight">Phase-specific response (Law of Bergonie & Tribondeau)</p>
+            <p className="text-text-muted text-xs font-mono font-medium tracking-tight">Phase-specific response (Law of Bergonie & Tribondeau)</p>
           </div>
           <div className="p-6">
             <div className="space-y-4">
               {cellCycleData.map((phase, i) => (
                 <div key={i} className="grid gap-4 items-center" style={{ gridTemplateColumns: "80px 1fr 180px" }}>
                   <span className="font-bold text-xs text-right text-rose-600 font-mono tracking-tight">{phase.phase}</span>
-                  <div className="h-4 rounded-full overflow-hidden bg-black/5 dark:bg-white/5 relative border border-[var(--border-color)]/50 shadow-inner">
+                  <div className="h-4 rounded-full overflow-hidden bg-white relative border border-[var(--border-color)]/50 shadow-inner">
                     <div className="h-full rounded-full bg-gradient-to-r from-rose-400 to-rose-600 shadow-sm" style={{ width: `${phase.sensitivity}%` }} />
                   </div>
-                  <p className="text-text-muted text-[10px] leading-tight font-medium">{phase.reason}</p>
+                  <p className="text-text-muted text-xs leading-tight font-medium">{phase.reason}</p>
                 </div>
               ))}
             </div>
@@ -695,7 +695,7 @@ export default function RadiationMechanismPage() {
           <div className="px-6 py-4 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-bg-secondary/50">
             <div>
               <h2 className="font-bold text-text-primary text-sm">DNA Repair Pathways</h2>
-              <p className="text-text-muted text-[10px] font-mono font-medium tracking-tight">Molecular mechanisms of survival</p>
+              <p className="text-text-muted text-xs font-mono font-medium tracking-tight">Molecular mechanisms of survival</p>
             </div>
             <div className="flex gap-2 overflow-x-auto no-scrollbar">
               {repairPathways.map((rp, i) => (
@@ -715,7 +715,7 @@ export default function RadiationMechanismPage() {
                   { label: "Accuracy", val: repairPathways[repairTab].accuracy, accent: "text-emerald-600" }
                 ].map((k, idx) => (
                   <div key={idx} className="flex-1 rounded-2xl p-3 text-center bg-bg-primary border border-slate-100 shadow-3xs">
-                    <div className="text-[8px] uppercase font-black text-text-secondary tracking-widest">{k.label}</div>
+                    <div className="text-[11px] uppercase font-black text-text-secondary tracking-widest">{k.label}</div>
                     <div className={`font-black mt-0.5 text-sm ${k.accent}`}>{k.val}</div>
                   </div>
                 ))}
@@ -731,7 +731,7 @@ export default function RadiationMechanismPage() {
                 <p className="text-text-primary text-xs leading-relaxed font-medium">{repairPathways[repairTab].clinical}</p>
               </div>
               <div className="rounded-2xl p-4 bg-rose-50 border border-rose-100">
-                <div className="text-[10px] font-black uppercase tracking-widest mb-1 text-rose-600">Targeted Therapy</div>
+                <div className="text-xs font-black uppercase tracking-widest mb-1 text-rose-600">Targeted Therapy</div>
                 <p className="text-rose-900 text-xs leading-relaxed font-bold italic">{repairPathways[repairTab].drugs}</p>
               </div>
             </div>
@@ -746,7 +746,7 @@ export default function RadiationMechanismPage() {
         onOpen={() => setIsSidebarOpen(true)}
         data={SIDEBAR_DATA}
       >
-        <div className="mt-6 p-4 bg-black/5 dark:bg-white/10 rounded-lg border border-[var(--border-color)]">
+        <div className="mt-6 p-4 bg-white rounded-lg border border-[var(--border-color)]">
           <p className="text-xs text-text-muted leading-relaxed italic">
             *Physics constants based on standard water phantom interactions.
           </p>
@@ -755,7 +755,7 @@ export default function RadiationMechanismPage() {
 
       {/* FOOTER */}
       <div className="px-5 max-w-6xl mx-auto mt-6 text-center pb-8">
-        <p className="text-slate-600 text-[10px] font-mono tracking-wide">
+        <p className="text-slate-600 text-xs font-mono tracking-wide">
           References: Khan's Physics of Radiation Therapy (5th ed.) · Hall & Giaccia Radiobiology
           <br />For resident training only · Not for direct clinical decision-making
         </p>

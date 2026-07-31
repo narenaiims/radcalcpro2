@@ -127,7 +127,7 @@ export default function BrachytherapyReference() {
               }}
             >
               <span className="text-2xl mb-1">{cfg.icon}</span>
-              <span className={`text-[10px] font-black uppercase tracking-widest ${activeSite === id ? "" : "text-text-secondary"}`} style={{ color: activeSite === id ? cfg.primary : undefined }}>
+              <span className={`text-xs font-black uppercase tracking-widest ${activeSite === id ? "" : "text-text-secondary"}`} style={{ color: activeSite === id ? cfg.primary : undefined }}>
                 {cfg.label}
               </span>
             </button>
@@ -147,7 +147,7 @@ export default function BrachytherapyReference() {
             />
           </div>
 
-          <div className="flex bg-black/5 dark:bg-white/5 p-1 rounded-2xl border border-[var(--border-color)] shadow-inner">
+          <div className="flex bg-white p-1 rounded-2xl border border-[var(--border-color)] shadow-inner">
             {[
               { id: "content", label: "Content", icon: FileText },
               { id: "diagram", label: "Diagrams", icon: ImageIcon },
@@ -214,7 +214,7 @@ export default function BrachytherapyReference() {
                     <div className="p-2 rounded-lg" style={{ backgroundColor: site.primary + '15' }}>
                       <ImageIcon size={20} style={{ color: site.primary }} />
                     </div>
-                    <div className="text-[10px] font-black uppercase tracking-widest font-mono" style={{ color: site.primary }}>
+                    <div className="text-xs font-black uppercase tracking-widest font-mono" style={{ color: site.primary }}>
                       {activeSite.toUpperCase()} APPLICATOR / GEOMETRY DIAGRAM
                     </div>
                   </div>
@@ -237,7 +237,7 @@ export default function BrachytherapyReference() {
         <div className="mt-8 p-6 rounded-3xl border border-[var(--border-color)] bg-bg-primary shadow-2xs">
           <div className="flex items-center gap-3 mb-3">
              <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: site.primary }}></div>
-             <div className="text-[10px] font-black uppercase tracking-widest font-mono text-text-secondary">
+             <div className="text-xs font-black uppercase tracking-widest font-mono text-text-secondary">
                CLINICAL DISCLAIMER
              </div>
           </div>
@@ -274,7 +274,7 @@ export default function BrachytherapyReference() {
               
               <div className="flex-1 overflow-y-auto p-6">
                 <div className="flex items-center gap-2 mb-6">
-                  <div className="text-[10px] font-black text-sky-600 uppercase tracking-widest bg-sky-50 px-2 py-1 rounded-md">
+                  <div className="text-xs font-black text-sky-600 uppercase tracking-widest bg-sky-50 px-2 py-1 rounded-md">
                     ⚡ {site.label}
                   </div>
                 </div>

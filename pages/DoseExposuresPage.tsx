@@ -220,12 +220,12 @@ const RTvsDiagWidget = () => {
   return (
     <div className="bg-bg-primary rounded-3xl p-6 border border-slate-100 shadow-sm overflow-hidden">
       <div className="flex items-center gap-2 mb-6">
-        <Zap className="w-4 h-4 text-amber-600 dark:text-amber-500" />
+        <Zap className="w-4 h-4 text-amber-600" />
         <h3 className="text-xs font-black text-text-secondary uppercase tracking-widest">RT vs Diagnostic Dose Magnitude</h3>
       </div>
       <div className="relative h-24 mt-12 mb-8 mx-4">
         {/* Log Scale Bar */}
-        <div className="absolute top-1/2 left-0 right-0 h-1.5 bg-black/5 dark:bg-white/5 rounded-full -translate-y-1/2" />
+        <div className="absolute top-1/2 left-0 right-0 h-1.5 bg-white rounded-full -translate-y-1/2" />
         
         {/* Ticks */}
         {[-3, -2, -1, 0, 1, 2, 3, 4, 5].map(tick => (
@@ -234,7 +234,7 @@ const RTvsDiagWidget = () => {
             className="absolute top-1/2 h-4 w-px bg-slate-200 -translate-y-1/2"
             style={{ left: `${((tick - minLog) / (maxLog - minLog)) * 100}%` }}
           >
-            <span className="absolute top-full mt-2 left-1/2 -translate-x-1/2 text-[8px] font-mono text-text-secondary">
+            <span className="absolute top-full mt-2 left-1/2 -translate-x-1/2 text-[11px] font-mono text-text-secondary">
               10<sup>{tick}</sup>
             </span>
           </div>
@@ -249,7 +249,7 @@ const RTvsDiagWidget = () => {
           >
             <div className="w-3 h-3 bg-rose-600 rounded-full border-2 border-white shadow-sm cursor-help" />
             <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-10">
-              <div className="bg-bg-secondary text-text-primary text-[9px] px-2 py-1 rounded-lg shadow-xl">
+              <div className="bg-bg-secondary text-text-primary text-[11px] px-2 py-1 rounded-lg shadow-xl">
                 <p className="font-bold">{m.label}</p>
                 <p className="text-text-secondary">{m.dose.toLocaleString()} mSv</p>
                 <p className="text-rose-400 italic">{m.context}</p>
@@ -257,14 +257,14 @@ const RTvsDiagWidget = () => {
             </div>
             {/* Static Labels for key ones */}
             {(m.label === 'Dental X-ray' || m.label === 'Chest RT (50 Gy)' || m.label === 'Annual Background') && (
-              <div className={`absolute ${m.label === 'Chest RT (50 Gy)' ? 'top-full mt-6' : 'bottom-full mb-6'} left-1/2 -translate-x-1/2 whitespace-nowrap text-[8px] font-bold text-text-muted text-center`}>
+              <div className={`absolute ${m.label === 'Chest RT (50 Gy)' ? 'top-full mt-6' : 'bottom-full mb-6'} left-1/2 -translate-x-1/2 whitespace-nowrap text-[11px] font-bold text-text-muted text-center`}>
                 {m.label}<br/>{m.dose} mSv
               </div>
             )}
           </div>
         ))}
       </div>
-      <p className="text-[9px] text-text-secondary text-center italic">Logarithmic scale highlighting the 6-log-order difference between diagnostic and therapeutic radiation.</p>
+      <p className="text-[11px] text-text-secondary text-center italic">Logarithmic scale highlighting the 6-log-order difference between diagnostic and therapeutic radiation.</p>
     </div>
   );
 };
@@ -456,7 +456,7 @@ const DoseExposuresPage: React.FC = () => {
           {reportData && <ExportButton report={reportData} />}
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-black/10 text-text-primary text-xs font-semibold rounded-lg transition"
             title="Reset all inputs"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -474,11 +474,11 @@ const DoseExposuresPage: React.FC = () => {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <GraduationCap className="w-4 h-4 text-sky-600" />
-              <span className="text-[10px] font-black uppercase tracking-widest text-sky-600">Clinical Case Analysis</span>
+              <span className="text-xs font-black uppercase tracking-widest text-sky-600">Clinical Case Analysis</span>
             </div>
             <div className="flex gap-1">
-              <button onClick={() => setCaseIdx(i => (i - 1 + CLINICAL_CASES.length) % CLINICAL_CASES.length)} className="p-1 hover:bg-black/5 dark:bg-white/5 rounded-lg transition text-text-secondary hover:text-slate-600"><ChevronLeft className="w-4 h-4" /></button>
-              <button onClick={() => setCaseIdx(i => (i + 1) % CLINICAL_CASES.length)} className="p-1 hover:bg-black/5 dark:bg-white/5 rounded-lg transition text-text-secondary hover:text-slate-600"><ChevronRight className="w-4 h-4" /></button>
+              <button onClick={() => setCaseIdx(i => (i - 1 + CLINICAL_CASES.length) % CLINICAL_CASES.length)} className="p-1 hover:bg-white rounded-lg transition text-text-secondary hover:text-slate-600"><ChevronLeft className="w-4 h-4" /></button>
+              <button onClick={() => setCaseIdx(i => (i + 1) % CLINICAL_CASES.length)} className="p-1 hover:bg-white rounded-lg transition text-text-secondary hover:text-slate-600"><ChevronRight className="w-4 h-4" /></button>
             </div>
           </div>
           <div className="space-y-4">
@@ -487,12 +487,12 @@ const DoseExposuresPage: React.FC = () => {
               <p className="text-xs font-black text-sky-700 uppercase mb-2">Question:</p>
               <p className="text-xs text-slate-600 font-medium">{CLINICAL_CASES[caseIdx].question}</p>
               <details className="mt-4 group">
-                <summary className="text-[10px] font-black uppercase tracking-widest text-sky-600 cursor-pointer hover:text-sky-700 transition list-none flex items-center gap-1">
+                <summary className="text-xs font-black uppercase tracking-widest text-sky-600 cursor-pointer hover:text-sky-700 transition list-none flex items-center gap-1">
                   View Teaching Answer <ChevronRight className="w-3 h-3 group-open:rotate-90 transition" />
                 </summary>
                 <div className="mt-3 text-xs text-slate-600 leading-relaxed border-t border-[var(--border-color)] pt-3 font-medium">
                   {CLINICAL_CASES[caseIdx].teachingAnswer}
-                  <p className="mt-2 text-[10px] text-sky-600 italic font-bold">Ref: {CLINICAL_CASES[caseIdx].reference}</p>
+                  <p className="mt-2 text-xs text-sky-600 italic font-bold">Ref: {CLINICAL_CASES[caseIdx].reference}</p>
                 </div>
               </details>
             </div>
@@ -518,7 +518,7 @@ const DoseExposuresPage: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex bg-black/5 dark:bg-white/5 p-1.5 rounded-3xl overflow-x-auto no-scrollbar gap-1">
+      <div className="flex bg-white p-1.5 rounded-3xl overflow-x-auto no-scrollbar gap-1">
         {[
           { id: 'table', label: 'Procedures', icon: Search },
           { id: 'calculator', label: 'Calculator', icon: Calculator },
@@ -558,7 +558,7 @@ const DoseExposuresPage: React.FC = () => {
                       <button
                         key={cat}
                         onClick={() => setCategoryFilter(cat)}
-                        className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border transition-all ${
+                        className={`px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest border transition-all ${
                           categoryFilter === cat 
                           ? 'bg-rose-600 text-text-primary border-rose-600' 
                           : 'bg-bg-primary text-text-muted border-[var(--border-color)] hover:border-rose-300'
@@ -582,7 +582,7 @@ const DoseExposuresPage: React.FC = () => {
 
                 <div className="mt-6 overflow-x-auto rounded-2xl border border-slate-50">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-bg-secondary text-[10px] font-black text-text-secondary uppercase tracking-widest">
+                    <thead className="bg-bg-secondary text-xs font-black text-text-secondary uppercase tracking-widest">
                       <tr>
                         <th className="px-6 py-4">Procedure</th>
                         <th className="px-6 py-4">Effective Dose</th>
@@ -599,7 +599,7 @@ const DoseExposuresPage: React.FC = () => {
                               {(p.organDoses || p.clinicalContext) && (
                                 <div className="relative group/popover">
                                   <Info className="w-3 h-3 text-text-secondary cursor-help" />
-                                  <div className="absolute bottom-full left-0 mb-2 w-64 p-4 bg-bg-secondary text-text-primary text-[10px] rounded-2xl shadow-2xl opacity-0 invisible group-hover/popover:opacity-100 group-hover/popover:visible transition-all z-50">
+                                  <div className="absolute bottom-full left-0 mb-2 w-64 p-4 bg-bg-secondary text-text-primary text-xs rounded-2xl shadow-2xl opacity-0 invisible group-hover/popover:opacity-100 group-hover/popover:visible transition-all z-50">
                                     {p.clinicalContext && <p className="mb-2 font-bold text-rose-400 uppercase tracking-widest">Context: {p.clinicalContext}</p>}
                                     {p.organDoses && (
                                       <div className="space-y-1">
@@ -616,15 +616,15 @@ const DoseExposuresPage: React.FC = () => {
                                 </div>
                               )}
                             </div>
-                            <div className="text-[10px] text-text-secondary font-medium">{p.category}</div>
+                            <div className="text-xs text-text-secondary font-medium">{p.category}</div>
                           </td>
                           <td className={`px-6 py-4 font-mono font-black ${getDoseColor(p.effectiveDose)}`}>
                             {p.effectiveDose > 0 ? `${p.effectiveDose.toFixed(2)} mSv` : 'Special Case'}
                           </td>
-                          <td className="px-6 py-4 text-[10px] text-text-muted italic">
+                          <td className="px-6 py-4 text-xs text-text-muted italic">
                             {p.alternativeNoRadiation || '—'}
                           </td>
-                          <td className="px-6 py-4 text-right text-[10px] font-bold text-text-secondary">
+                          <td className="px-6 py-4 text-right text-xs font-bold text-text-secondary">
                             {p.icrpRef || '—'}
                           </td>
                         </tr>
@@ -663,13 +663,13 @@ const DoseExposuresPage: React.FC = () => {
                   <h3 className="text-xs font-black text-text-secondary uppercase tracking-widest">Patient Profile</h3>
                   <div className="space-y-4">
                     <div>
-                      <div className="flex justify-between text-[10px] font-bold text-text-muted uppercase mb-2">
+                      <div className="flex justify-between text-xs font-bold text-text-muted uppercase mb-2">
                         <span>Age: {patientAge} years</span>
                       </div>
                       <input 
                         type="range" min="0" max="80" value={patientAge} 
                         onChange={(e) => setPatientAge(parseInt(e.target.value))}
-                        className="w-full h-1.5 bg-black/5 dark:bg-white/5 rounded-lg appearance-none cursor-pointer accent-rose-600"
+                        className="w-full h-1.5 bg-white rounded-lg appearance-none cursor-pointer accent-rose-600"
                       />
                     </div>
                     <div className="flex gap-2">
@@ -700,8 +700,8 @@ const DoseExposuresPage: React.FC = () => {
                           selectedProcedures.includes(p.id) ? 'bg-rose-50 border-rose-200' : 'bg-bg-primary border-slate-100'
                         }`}
                       >
-                        <span className="text-[10px] font-bold text-text-primary">{p.name}</span>
-                        <span className="text-[10px] font-mono font-bold text-text-secondary">{p.effectiveDose} mSv</span>
+                        <span className="text-xs font-bold text-text-primary">{p.name}</span>
+                        <span className="text-xs font-mono font-bold text-text-secondary">{p.effectiveDose} mSv</span>
                       </button>
                     ))}
                   </div>
@@ -711,14 +711,14 @@ const DoseExposuresPage: React.FC = () => {
               <div className="lg:col-span-2 space-y-6">
                 <div className="bg-rose-600 rounded-3xl p-8 text-text-primary shadow-xl relative overflow-hidden">
                   <div className="relative z-10">
-                    <p className="text-[10px] font-black uppercase tracking-widest opacity-70 mb-2">Total Effective Dose</p>
+                    <p className="text-xs font-black uppercase tracking-widest opacity-70 mb-2">Total Effective Dose</p>
                     <div className="flex items-baseline gap-2">
                       <span className="text-6xl font-black">{cumulativeDose.toFixed(2)}</span>
                       <span className="text-xl font-bold opacity-70">mSv</span>
                     </div>
                     
                     <div className="mt-8 space-y-4">
-                      <div className="flex justify-between text-[10px] font-bold uppercase opacity-70">
+                      <div className="flex justify-between text-xs font-bold uppercase opacity-70">
                         <span>vs Annual Background (3 mSv)</span>
                         <span>{((cumulativeDose / 3) * 100).toFixed(0)}%</span>
                       </div>
@@ -734,14 +734,14 @@ const DoseExposuresPage: React.FC = () => {
 
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="bg-bg-primary rounded-3xl p-6 border border-slate-100 shadow-sm">
-                    <p className="text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">LNT Model Risk (ICRP 103)</p>
+                    <p className="text-xs font-black text-text-secondary uppercase tracking-widest mb-2">LNT Model Risk (ICRP 103)</p>
                     <p className="text-2xl font-black text-rose-600">{lntRisk.riskIncrease}</p>
-                    <p className="text-[10px] text-text-muted mt-1">Nominal cancer detriment (5.5% per Sv)</p>
+                    <p className="text-xs text-text-muted mt-1">Nominal cancer detriment (5.5% per Sv)</p>
                   </div>
                   <div className="bg-bg-primary rounded-3xl p-6 border border-slate-100 shadow-sm">
-                    <p className="text-[10px] font-black text-text-secondary uppercase tracking-widest mb-2">BEIR VII Adjusted</p>
+                    <p className="text-xs font-black text-text-secondary uppercase tracking-widest mb-2">BEIR VII Adjusted</p>
                     <p className="text-2xl font-black text-indigo-600">{beirRisk.riskIncrease}</p>
-                    <p className="text-[10px] text-text-muted mt-1">Age/Sex adjusted (Low-LET only)</p>
+                    <p className="text-xs text-text-muted mt-1">Age/Sex adjusted (Low-LET only)</p>
                   </div>
                 </div>
 
@@ -754,9 +754,9 @@ const DoseExposuresPage: React.FC = () => {
                       { label: 'Driving 1000 Miles (Fatal)', val: '1 in 10,000', color: 'bg-slate-700' },
                       { label: 'Smoking 1 Cigarette (Risk)', val: '1 in 1,000,000', color: 'bg-slate-700' },
                     ].map((item, i) => (
-                      <div key={i} className="flex items-center justify-between p-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)]">
+                      <div key={i} className="flex items-center justify-between p-3 rounded-2xl bg-white border border-[var(--border-color)]">
                         <span className="text-xs font-medium text-text-secondary">{item.label}</span>
-                        <span className={`px-3 py-1 rounded-lg text-[10px] font-black ${item.color}`}>{item.val}</span>
+                        <span className={`px-3 py-1 rounded-lg text-xs font-black ${item.color}`}>{item.val}</span>
                       </div>
                     ))}
                   </div>
@@ -782,15 +782,15 @@ const DoseExposuresPage: React.FC = () => {
                 <div className="grid gap-4 md:grid-cols-3">
                   {PROCEDURES.filter(p => p.category === 'CT').slice(0, 6).map(p => (
                     <div key={p.id} className="p-4 rounded-2xl border border-slate-50 bg-bg-secondary/50">
-                      <p className="text-[10px] font-bold text-text-primary mb-2">{p.name}</p>
+                      <p className="text-xs font-bold text-text-primary mb-2">{p.name}</p>
                       <div className="flex justify-between items-end">
                         <div>
-                          <p className="text-[8px] text-text-secondary uppercase">Adult</p>
+                          <p className="text-[11px] text-text-secondary uppercase">Adult</p>
                           <p className="text-sm font-bold text-text-secondary">{p.effectiveDose} mSv</p>
                         </div>
                         <ArrowRight className="w-4 h-4 text-rose-300 mb-1" />
                         <div className="text-right">
-                          <p className="text-[8px] text-rose-400 uppercase">Pediatric (3x)</p>
+                          <p className="text-[11px] text-rose-400 uppercase">Pediatric (3x)</p>
                           <p className="text-lg font-black text-rose-600">{(p.effectiveDose * 3).toFixed(1)} mSv</p>
                         </div>
                       </div>
@@ -809,7 +809,7 @@ const DoseExposuresPage: React.FC = () => {
                   <h3 className="text-xs font-black text-text-secondary uppercase tracking-widest">Staff Profile</h3>
                   <div className="space-y-4">
                     <div>
-                      <label className="block text-[10px] font-bold text-text-muted uppercase mb-2">Role</label>
+                      <label className="block text-xs font-bold text-text-muted uppercase mb-2">Role</label>
                       <select 
                         value={occRole} 
                         onChange={(e) => setOccRole(e.target.value)}
@@ -821,7 +821,7 @@ const DoseExposuresPage: React.FC = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[10px] font-bold text-text-muted uppercase mb-2">Annual Dose (mSv)</label>
+                      <label className="block text-xs font-bold text-text-muted uppercase mb-2">Annual Dose (mSv)</label>
                       <NumberInput 
                          value={occDose} 
                         onChange={(e) => setOccDose(parseFloat(e.target.value))}
@@ -853,19 +853,19 @@ const DoseExposuresPage: React.FC = () => {
                     </ResponsiveContainer>
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
                       <span className="text-2xl font-black text-text-primary">{((occDose / (occRole === 'Public' || occRole === 'Pregnant Worker' ? 1 : 20)) * 100).toFixed(0)}%</span>
-                      <span className="text-[8px] font-bold text-text-secondary uppercase">of limit</span>
+                      <span className="text-[11px] font-bold text-text-secondary uppercase">of limit</span>
                     </div>
                   </div>
                   <div className="flex-1 space-y-4">
                     <div className="flex items-center justify-between">
                       <h3 className="text-lg font-black text-text-primary">Dose Status</h3>
-                      <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${
+                      <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest ${
                         occDose <= (occRole === 'Public' || occRole === 'Pregnant Worker' ? 1 : 20) ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
                       }`}>
                         {occDose <= (occRole === 'Public' || occRole === 'Pregnant Worker' ? 1 : 20) ? 'Safe' : 'Exceeded'}
                       </span>
                     </div>
-                    <p className="text-[10px] text-text-muted italic leading-relaxed pt-2 border-t border-slate-50">
+                    <p className="text-xs text-text-muted italic leading-relaxed pt-2 border-t border-slate-50">
                       <strong>ICRP 103 Table B.12:</strong> Occupational limit is 20 mSv/yr averaged over 5 years, with no single year exceeding 50 mSv. Public and fetal limits are 1 mSv/year.
                     </p>
                   </div>
@@ -886,10 +886,10 @@ const DoseExposuresPage: React.FC = () => {
                       </div>
                       <h3 className="text-sm font-black text-text-primary uppercase tracking-widest">Resident Assessment</h3>
                     </div>
-                    <span className="text-[10px] font-bold text-text-secondary uppercase">Question {currentQuestionIdx + 1} of {QUIZ_QUESTIONS.length}</span>
+                    <span className="text-xs font-bold text-text-secondary uppercase">Question {currentQuestionIdx + 1} of {QUIZ_QUESTIONS.length}</span>
                   </div>
 
-                  <div className="w-full h-1.5 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-white rounded-full overflow-hidden">
                     <div 
                       className="h-full bg-indigo-600 transition-all duration-500"
                       style={{ width: `${((currentQuestionIdx + 1) / QUIZ_QUESTIONS.length) * 100}%` }}
@@ -929,9 +929,9 @@ const DoseExposuresPage: React.FC = () => {
                       <div
                         className="p-6 bg-bg-secondary rounded-2xl border border-slate-100 space-y-3"
                       >
-                        <p className="text-[10px] font-black text-text-secondary uppercase tracking-widest">Teaching Point</p>
+                        <p className="text-xs font-black text-text-secondary uppercase tracking-widest">Teaching Point</p>
                         <p className="text-xs text-text-primary leading-relaxed">{QUIZ_QUESTIONS[currentQuestionIdx].explanation}</p>
-                        <p className="text-[10px] text-indigo-600 font-bold italic">Ref: {QUIZ_QUESTIONS[currentQuestionIdx].reference}</p>
+                        <p className="text-xs text-indigo-600 font-bold italic">Ref: {QUIZ_QUESTIONS[currentQuestionIdx].reference}</p>
                         <button 
                           onClick={() => {
                             if (currentQuestionIdx < QUIZ_QUESTIONS.length - 1) {
@@ -942,7 +942,7 @@ const DoseExposuresPage: React.FC = () => {
                               setQuizFinished(true);
                             }
                           }}
-                          className="w-full mt-4 py-3 bg-bg-secondary text-text-primary rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-black/10 dark:bg-white/10 transition-colors"
+                          className="w-full mt-4 py-3 bg-bg-secondary text-text-primary rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-black/10 transition-colors"
                         >
                           {currentQuestionIdx < QUIZ_QUESTIONS.length - 1 ? 'Next Question' : 'Finish Quiz'}
                         </button>
@@ -968,7 +968,7 @@ const DoseExposuresPage: React.FC = () => {
                       setSelectedOption(null);
                       setQuizFinished(false);
                     }}
-                    className="px-8 py-3 bg-bg-secondary text-text-primary rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-black/10 dark:bg-white/10 transition-colors"
+                    className="px-8 py-3 bg-bg-secondary text-text-primary rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-black/10 transition-colors"
                   >
                     Restart Quiz
                   </button>
@@ -994,7 +994,7 @@ const DoseExposuresPage: React.FC = () => {
                   ].map((item, i) => (
                     <div key={i} className="p-4 rounded-2xl bg-bg-secondary border border-slate-100">
                       <p className="text-xs font-bold text-text-primary mb-1">{item.title}</p>
-                      <p className="text-[10px] text-text-muted leading-relaxed">{item.desc}</p>
+                      <p className="text-xs text-text-muted leading-relaxed">{item.desc}</p>
                     </div>
                   ))}
                 </div>
@@ -1007,7 +1007,7 @@ const DoseExposuresPage: React.FC = () => {
                 </h3>
                 <div className="space-y-6">
                   <div>
-                    <p className="text-[10px] font-black text-rose-400 uppercase tracking-widest mb-3">Primary References</p>
+                    <p className="text-xs font-black text-rose-400 uppercase tracking-widest mb-3">Primary References</p>
                     <ul className="space-y-4">
                       {[
                         'ICRP Publication 103: 2007 Recommendations',

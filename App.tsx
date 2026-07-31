@@ -18,7 +18,7 @@ const TDFPage             = lazy(() => import('./pages/TDFPage'));
 const RadiationUnitsPage  = lazy(() => import('./pages/RadiationUnitsPage'));
 const DoseExposuresPage   = lazy(() => import('./pages/DoseExposuresPage'));
 const RadiationHistoryPage= lazy(() => import('./pages/RadiationHistoryPage'));
-const OARReferencePage    = lazy(() => import('./pages/OARReferencePage'));
+const OARDoseLimitsPage   = lazy(() => import('./pages/OARDoseLimitsPage'));
 const ReirradiationCalcPage = lazy(() => import('./pages/ReirradiationCalcPage'));
 const ClinicalGuidelinesPage = lazy(() => import('./pages/ClinicalGuidelinesPage'));
 const SBRTConstraintsPage   = lazy(() => import('./pages/SBRTConstraintsPage'));
@@ -46,6 +46,7 @@ const LDRBrachyPage              = lazy(() => import('./pages/LDRBrachyPage'));
 const IsoeffectChartPage         = lazy(() => import('./pages/IsoeffectChartPage'));
 const RepairKineticsPage         = lazy(() => import('./pages/RepairKineticsPage'));
 const ProtonTherapyPage          = lazy(() => import('./pages/ProtonTherapyPage'));
+const VivaDefinitionsPage        = lazy(() => import('./pages/VivaDefinitionsPage'));
 
 // ── Minimal inline spinner — no external deps ─────────────────────────────
 const PageLoader: React.FC = () => {
@@ -101,7 +102,7 @@ const Layout: React.FC = () => {
   const isImmersive = !isHome && !isAbout;
 
   return (
-    <div className="flex flex-col min-h-screen transition-colors duration-500 bg-zinc-50 lg:pl-[310px]">
+    <div className="flex flex-col min-h-screen transition-colors duration-500 bg-slate-50 lg:pl-[310px]">
       <Header />
       <PWAInstallPrompt />
       <UpdateNotification />
@@ -121,7 +122,7 @@ const Layout: React.FC = () => {
                   <Route path="/radiation-units" element={<RadiationUnitsPage />} />
                   <Route path="/dose-exposures" element={<DoseExposuresPage />} />
                   <Route path="/radiation-history" element={<RadiationHistoryPage />} />
-                  <Route path="/oar-limits"    element={<OARReferencePage />} />
+                  <Route path="/oar-limits"    element={<OARDoseLimitsPage />} />
                   <Route path="/reirradiation" element={<ReirradiationCalcPage />} />
                   <Route path="/guidelines"    element={<ClinicalGuidelinesPage />} />
                   <Route path="/sbrt"          element={<SBRTConstraintsPage />} />
@@ -149,6 +150,7 @@ const Layout: React.FC = () => {
                   <Route path="/isoeffect-chart"       element={<IsoeffectChartPage />} />
                   <Route path="/repair-kinetics"       element={<RepairKineticsPage />} />
                   <Route path="/proton-therapy"        element={<ProtonTherapyPage />} />
+                  <Route path="/viva-definitions"      element={<VivaDefinitionsPage />} />
                 </Routes>
             </div>
           </Suspense>

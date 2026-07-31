@@ -368,7 +368,7 @@ const FIVE_RS = [
     desc: 'Reassortment of cells in cell cycle',
     mechanism: 'RT kills cells in sensitive phases (G2/M). Surviving cells in resistant phases (late S) progress into sensitive phases before next fraction.',
     clinical: 'Increases tumour cell kill with fractionated RT. Rationale for daily fractionation.',
-    icon: <RefreshCw className="w-5 h-5 text-amber-600 dark:text-amber-500" />
+    icon: <RefreshCw className="w-5 h-5 text-amber-600" />
   },
   {
     r: 'Reoxygenation',
@@ -648,15 +648,15 @@ const IonizingRadiationEffectsPage: React.FC = () => {
         <div className="flex items-start justify-between gap-2">
           <div>
             <h1 className="text-sm font-extrabold tracking-tight">Ionizing Radiation Effects</h1>
-            <p className="text-[10px] text-blue-200/70">Deterministic & Stochastic Radiobiology</p>
-            <p className="text-[9px] text-blue-200/40 mt-0.5">ICRP 103/118 · UNSCEAR · NCRP</p>
+            <p className="text-xs text-blue-200/70">Deterministic & Stochastic Radiobiology</p>
+            <p className="text-[11px] text-blue-200/40 mt-0.5">ICRP 103/118 · UNSCEAR · NCRP</p>
           </div>
           <div className="flex flex-col items-end gap-1">
-            <div className="flex gap-1.5 text-[9px]">
+            <div className="flex gap-1.5 text-[11px]">
               <span className="bg-blue-500/30 text-blue-200 px-2 py-0.5 rounded-full font-bold">5 Rs</span>
               <span className="bg-emerald-500/30 text-emerald-200 px-2 py-0.5 rounded-full font-bold">LNT</span>
             </div>
-            <p className="text-[9px] text-blue-200/40">Clinical & Physics Reference</p>
+            <p className="text-[11px] text-blue-200/40">Clinical & Physics Reference</p>
           </div>
         </div>
       </div>
@@ -665,7 +665,7 @@ const IonizingRadiationEffectsPage: React.FC = () => {
       <div className="flex border-b border-[var(--border-color)] overflow-x-auto no-scrollbar">
         {(['Deterministic', 'Stochastic', '5 Rs', 'Modifiers', 'Special', 'Quiz'] as (TabType | '5 Rs')[]).map(t => (
           <button key={t} onClick={() => setTab(t as TabType)}
-            className={`flex-shrink-0 px-3 py-2 text-[10px] font-bold uppercase tracking-wider border-b-2 transition
+            className={`flex-shrink-0 px-3 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition
               ${tab === t ? 'border-blue-700 text-blue-700' : 'border-transparent text-text-secondary hover:text-slate-600'}`}
           >
             {t}
@@ -678,7 +678,7 @@ const IonizingRadiationEffectsPage: React.FC = () => {
       ════════════════════════════════════════════════════════ */}
       {tab === 'Deterministic' && (
         <div className="space-y-3">
-          <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 text-[10px] text-blue-800">
+          <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-800">
             <p className="font-bold mb-1">Deterministic Effects (Tissue Reactions)</p>
             <p>Characterised by a <strong>threshold dose</strong> below which the effect does not occur. Above the threshold, the <strong>severity</strong> of the effect increases with dose. Caused by cell killing/depletion.</p>
           </div>
@@ -749,7 +749,7 @@ const IonizingRadiationEffectsPage: React.FC = () => {
                                   <span className="font-bold text-blue-800">Clinical Pearl: </span>
                                   <span className="text-blue-700">{item.notes}</span>
                                 </div>
-                                <div className="text-[9px] text-text-secondary text-right pt-1">
+                                <div className="text-[11px] text-text-secondary text-right pt-1">
                                   Source: {item.source}
                                 </div>
                               </div>
@@ -771,7 +771,7 @@ const IonizingRadiationEffectsPage: React.FC = () => {
       ════════════════════════════════════════════════════════ */}
       {tab === 'Stochastic' && (
         <div className="space-y-3">
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[10px] text-amber-800">
+          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
             <p className="font-bold mb-1">Stochastic Effects</p>
             <p>Characterised by <strong>no threshold dose</strong> (Linear Non-Threshold model). The <strong>probability</strong> of occurrence increases with dose, but the <strong>severity</strong> is independent of dose. Caused by DNA mutation.</p>
           </div>
@@ -790,7 +790,7 @@ const IonizingRadiationEffectsPage: React.FC = () => {
                       <p className="text-[11px] text-text-muted mt-0.5">{item.nominalnominalRisk}</p>
                     </div>
                     <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                      <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded ${
+                      <span className={`text-xs font-black uppercase tracking-widest px-2 py-0.5 rounded ${
                         item.type === 'cancer' ? 'bg-red-50 text-red-600' : 'bg-purple-50 text-purple-600'
                       }`}>
                         {item.type}
@@ -828,7 +828,7 @@ const IonizingRadiationEffectsPage: React.FC = () => {
                             <span className="font-bold text-amber-800">Clinical Pearl: </span>
                             <span className="text-amber-700">{item.notes}</span>
                           </div>
-                          <div className="text-[9px] text-text-secondary text-right pt-1">
+                          <div className="text-[11px] text-text-secondary text-right pt-1">
                             Source: {item.source}
                           </div>
                         </div>
@@ -847,7 +847,7 @@ const IonizingRadiationEffectsPage: React.FC = () => {
       ════════════════════════════════════════════════════════ */}
       {tab === '5 Rs' && (
         <div className="space-y-3">
-          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-[10px] text-emerald-800">
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-800">
             <p className="font-bold mb-1">The 5 Rs of Radiobiology</p>
             <p>The biological rationale for fractionated radiotherapy. Fractionation spares normal tissue (repair, repopulation) while increasing damage to the tumour (redistribution, reoxygenation).</p>
           </div>
@@ -877,7 +877,7 @@ const IonizingRadiationEffectsPage: React.FC = () => {
       ════════════════════════════════════════════════════════ */}
       {tab === 'Modifiers' && (
         <div className="space-y-3">
-          <div className="bg-violet-50 border border-violet-200 rounded-xl p-3 text-[10px] text-violet-800">
+          <div className="bg-violet-50 border border-violet-200 rounded-xl p-3 text-xs text-violet-800">
             <p className="font-bold mb-1">Radiation Modifiers</p>
             <p>Chemical or physical agents that alter the biological response to radiation. Sensitisers shift the survival curve to the left; protectors shift it to the right.</p>
           </div>
@@ -887,7 +887,7 @@ const IonizingRadiationEffectsPage: React.FC = () => {
               <div key={item.id} className="bg-bg-primary border border-[var(--border-color)] rounded-xl overflow-hidden">
                 <div className="bg-bg-secondary px-3 py-2 border-b border-[var(--border-color)] flex justify-between items-center">
                   <h3 className="text-xs font-bold text-text-primary">{item.name}</h3>
-                  <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded ${
+                  <span className={`text-[11px] font-black uppercase tracking-widest px-2 py-0.5 rounded ${
                     item.category === 'sensitiser' ? 'bg-red-50 text-red-600' :
                     item.category === 'protector' ? 'bg-emerald-50 text-emerald-600' :
                     'bg-blue-50 text-blue-600'
@@ -956,7 +956,7 @@ const IonizingRadiationEffectsPage: React.FC = () => {
           {/* Quiz Header */}
           <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-3 flex items-center justify-between">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-widest text-text-secondary">Radiobiology Quiz</p>
+              <p className="text-xs font-black uppercase tracking-widest text-text-secondary">Radiobiology Quiz</p>
               <p className="text-xs font-bold text-text-primary mt-0.5">
                 {qDone ? 'Quiz Complete' : `Question ${qIdx + 1} of ${filteredQ.length}`}
               </p>
@@ -968,7 +968,7 @@ const IonizingRadiationEffectsPage: React.FC = () => {
                   setQDiff(e.target.value as 'all' | 'basic' | 'intermediate' | 'advanced');
                   setQIdx(0); setQAnswered(null); setQScore(0); setQDone(false);
                 }}
-                className="text-[10px] border border-[var(--border-color)] rounded px-2 py-1 bg-bg-secondary outline-none"
+                className="text-xs border border-[var(--border-color)] rounded px-2 py-1 bg-bg-secondary outline-none"
               >
                 <option value="all">All Levels</option>
                 <option value="basic">Basic</option>
@@ -986,7 +986,7 @@ const IonizingRadiationEffectsPage: React.FC = () => {
             <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] overflow-hidden">
               <div className="p-4">
                 <div className="flex gap-2 mb-3">
-                  <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded ${DIFF_C[curQ.difficulty]}`}>
+                  <span className={`text-[11px] font-black uppercase tracking-widest px-2 py-0.5 rounded ${DIFF_C[curQ.difficulty]}`}>
                     {curQ.difficulty}
                   </span>
                 </div>
@@ -999,7 +999,7 @@ const IonizingRadiationEffectsPage: React.FC = () => {
                   const isCorrect = curQ.correct === i;
                   const showStatus = qAnswered !== null;
                   
-                  let btnClass = 'bg-bg-secondary border-[var(--border-color)] text-text-primary hover:bg-black/5 dark:bg-white/5';
+                  let btnClass = 'bg-bg-secondary border-[var(--border-color)] text-text-primary hover:bg-white';
                   if (showStatus) {
                     if (isCorrect) btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-800';
                     else if (isSelected) btnClass = 'bg-red-50 border-red-500 text-red-800';
@@ -1039,7 +1039,7 @@ const IonizingRadiationEffectsPage: React.FC = () => {
                         <span className="text-blue-700 text-[11px]">{curQ.pearl}</span>
                       </div>
                       <div className="flex justify-between items-center pt-2">
-                        <span className="text-[9px] text-text-secondary">Source: {curQ.source}</span>
+                        <span className="text-[11px] text-text-secondary">Source: {curQ.source}</span>
                         <button
                           onClick={() => {
                             if (qIdx < filteredQ.length - 1) {
@@ -1075,7 +1075,7 @@ const IonizingRadiationEffectsPage: React.FC = () => {
                 onClick={() => {
                   setQIdx(0); setQAnswered(null); setQScore(0); setQDone(false);
                 }}
-                className="bg-black/5 dark:bg-white/5 text-text-primary text-xs font-bold px-4 py-2 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 transition"
+                className="bg-white text-text-primary text-xs font-bold px-4 py-2 rounded-lg hover:bg-black/10 transition"
               >
                 Restart Quiz
               </button>

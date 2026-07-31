@@ -237,7 +237,7 @@ const FracAdjustPage: React.FC = () => {
           {valid && <ExportButton report={reportData} />}
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-black/10 text-text-primary text-xs font-semibold rounded-lg transition"
             title="Reset inputs"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -259,21 +259,21 @@ const FracAdjustPage: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">Total Dose (Gy)</label>
+                <label className="block label-micro mb-2">Total Dose (Gy)</label>
                 <NumberInput
                   step="0.5"
                   value={origDose}
                   onChange={e => setOrigDose(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                  className="input-premium w-full !text-base !px-4 !py-3"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">Dose/Fx (Gy)</label>
+                <label className="block label-micro mb-2">DOSE / FR (GY)</label>
                 <NumberInput
                   step="0.1"
                   value={origDpf}
                   onChange={e => setOrigDpf(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                  className="input-premium w-full !text-base !px-4 !py-3"
                 />
               </div>
             </div>
@@ -292,17 +292,28 @@ const FracAdjustPage: React.FC = () => {
             </h2>
 
             <div>
-              <label className="block text-[11px] font-semibold text-slate-600 mb-1">Target Dose per Fraction (Gy)</label>
+              <label className="block label-micro mb-2">TARGET DOSE / FR (GY)</label>
               <NumberInput
                 step="0.1"
                 value={newDpf}
                 onChange={e => setNewDpf(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                className="input-premium w-full !text-base !px-4 !py-3"
               />
+              <div className="flex flex-wrap gap-2 mt-2">
+                {[2, 2.67, 3, 5, 8, 18].map(d => (
+                  <button
+                    key={d}
+                    className="px-2.5 py-1 bg-bg-secondary border border-[var(--border-color)] text-text-muted hover:text-sky-600 hover:border-sky-300 hover:bg-sky-50/50 text-[10px] font-bold rounded-md transition-all shadow-sm"
+                    onClick={() => setNewDpf(d.toString())}
+                  >
+                    {d} Gy
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="pt-2 border-t border-slate-100 space-y-3">
-              <label className="block text-[11px] font-semibold text-slate-600">Tumour Site &amp; α/β Ratio</label>
+              <label className="block label-micro mb-2">Tumour Site &amp; α/β Ratio</label>
               <TumourSelector
                 selectedEntry={selectedTumour}
                 onSelect={(entry) => {
@@ -314,12 +325,12 @@ const FracAdjustPage: React.FC = () => {
 
               {!selectedTumour && (
                 <div>
-                  <label className="block text-[10px] font-semibold text-text-muted uppercase mb-1">Manual α/β Ratio (Gy)</label>
+                  <label className="block label-micro mb-2">Manual α/β Ratio (Gy)</label>
                   <NumberInput
                     step="0.5"
                     value={ab}
                     onChange={e => setAb(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-[var(--border-color)] text-sm font-mono font-semibold focus:border-sky-500 focus:outline-none"
+                    className="input-premium w-full !text-base !px-4 !py-3"
                   />
                 </div>
               )}
@@ -376,15 +387,15 @@ const FracAdjustPage: React.FC = () => {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-4 bg-sky-50/60 border border-sky-100 rounded-xl text-center">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-sky-800">New Total Dose</span>
-                    <p className="text-3xl font-extrabold font-mono text-sky-950 mt-1">{newTotal.toFixed(1)} <span className="text-xs font-sans text-sky-700">Gy</span></p>
-                    <p className="text-[10px] text-sky-700 mt-1">Target BED: {baseBED.toFixed(1)} Gy</p>
+                    <span className="label-micro text-sky-800">New Total Dose</span>
+                    <p className="text-5xl font-black font-mono text-sky-950 mt-3 mb-2">{newTotal.toFixed(1)} <span className="text-lg font-sans font-bold text-sky-700">Gy</span></p>
+                    <p className="text-xs text-sky-700 mt-1">Target BED: {baseBED.toFixed(1)} Gy</p>
                   </div>
 
                   <div className="p-4 bg-bg-secondary border border-[var(--border-color)] rounded-xl text-center">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Calculated Fractions</span>
-                    <p className="text-3xl font-extrabold font-mono text-text-primary mt-1">{newFx.toFixed(2)} <span className="text-xs font-sans text-text-muted">fx</span></p>
-                    <p className="text-[10px] text-text-muted mt-1">@ {nNewDpf} Gy / fraction</p>
+                    <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Calculated Fractions</span>
+                    <p className="text-5xl font-black font-mono text-text-primary mt-3 mb-2">{newFx.toFixed(2)} <span className="text-lg font-sans font-bold text-text-muted">fx</span></p>
+                    <p className="text-xs text-text-muted mt-1">@ {nNewDpf} Gy / fraction</p>
                   </div>
                 </div>
               </div>
@@ -443,17 +454,17 @@ const FracAdjustPage: React.FC = () => {
                           <td className="px-3.5 py-2 text-right text-text-muted">{oar.eqd2Limit} Gy</td>
                           <td className="px-3.5 py-2 text-center">
                             {oar.status === 'pass' && (
-                              <span className="inline-flex items-center gap-1 text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-sans font-bold border border-emerald-200">
+                              <span className="inline-flex items-center gap-1 text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-sans font-bold border border-emerald-200">
                                 <CheckCircle2 className="w-3 h-3" /> Safe
                               </span>
                             )}
                             {oar.status === 'warn' && (
-                              <span className="inline-flex items-center gap-1 text-[10px] bg-amber-50 text-amber-800 px-2 py-0.5 rounded font-sans font-bold border border-amber-200">
+                              <span className="inline-flex items-center gap-1 text-xs bg-amber-50 text-amber-800 px-2 py-0.5 rounded font-sans font-bold border border-amber-200">
                                 <AlertTriangle className="w-3 h-3" /> Caution
                               </span>
                             )}
                             {oar.status === 'fail' && (
-                              <span className="inline-flex items-center gap-1 text-[10px] bg-rose-50 text-rose-700 px-2 py-0.5 rounded font-sans font-bold border border-rose-200">
+                              <span className="inline-flex items-center gap-1 text-xs bg-rose-50 text-rose-700 px-2 py-0.5 rounded font-sans font-bold border border-rose-200">
                                 Exceeded
                               </span>
                             )}

@@ -522,7 +522,7 @@ const ContouringAtlas: React.FC = () => {
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/5 dark:bg-white/5 border border-[var(--border-color)] text-teal-400 text-[10px] font-black uppercase tracking-[0.2em] mb-6"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[var(--border-color)] text-teal-400 text-xs font-black uppercase tracking-[0.2em] mb-6"
           >
             <Layers className="w-3 h-3" />
             Clinical Reference v2.0
@@ -548,7 +548,7 @@ const ContouringAtlas: React.FC = () => {
       </section>
 
       {/* ── Navigation Tabs ──────────────────────────────────────────────── */}
-      <div className="sticky top-0 z-40 bg-[#060810]/80 backdrop-blur-md border-y border-[var(--border-color)] pb-2" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
+      <div className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-y border-[var(--border-color)] pb-2" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
         <div className="max-w-6xl mx-auto px-4 overflow-x-auto no-scrollbar">
           <div className="flex items-center gap-8 h-16 min-w-max">
             {[
@@ -565,7 +565,7 @@ const ContouringAtlas: React.FC = () => {
                 <button
                   key={tab.id}
                   onClick={() => { setActiveTab(tab.id); setSelId(null); }}
-                  className={`flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.15em] h-full px-2 transition-all relative ${
+                  className={`flex items-center gap-2 text-xs font-black uppercase tracking-[0.15em] h-full px-2 transition-all relative ${
                     activeTab === tab.id ? 'text-teal-400' : 'text-text-muted hover:text-text-secondary'
                   }`}
                 >
@@ -592,7 +592,7 @@ const ContouringAtlas: React.FC = () => {
               placeholder={`Search ${activeTab === 'hn' ? 'H&N stations' : activeTab === 'pelvis' ? 'pelvic stations' : activeTab === 'thorax' ? 'thoracic stations' : 'common errors'}...`}
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="w-full bg-black/5 dark:bg-white/5 border border-[var(--border-color)] rounded-2xl py-4 pl-14 pr-6 text-base text-text-primary outline-none focus:border-teal-500/50 focus:ring-8 focus:ring-teal-500/5 transition-all font-body placeholder:text-slate-600"
+              className="w-full bg-white border border-[var(--border-color)] rounded-2xl py-4 pl-14 pr-6 text-base text-text-primary outline-none focus:border-teal-500/50 focus:ring-8 focus:ring-teal-500/5 transition-all font-body placeholder:text-slate-600"
             />
           </div>
         )}
@@ -613,16 +613,16 @@ const ContouringAtlas: React.FC = () => {
                     key={station.id}
                     onClick={() => setSelId(station.id)}
                     className={`text-left p-5 rounded-2xl border transition-all group flex flex-col justify-between h-32 ${
-                      selId === station.id ? 'bg-teal/10 border-teal/50' : 'bg-black/5 dark:bg-white/5 border-[var(--border-color)] hover:bg-black/10 dark:bg-white/10'
+                      selId === station.id ? 'bg-teal/10 border-teal/50' : 'bg-white border-[var(--border-color)] hover:bg-black/10'
                     }`}
                   >
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <div className="text-xs font-black px-2 py-0.5 rounded bg-black/5 dark:bg-white/5 border border-[var(--border-color)] text-teal-400 font-mono">
+                        <div className="text-xs font-black px-2 py-0.5 rounded bg-white border border-[var(--border-color)] text-teal-400 font-mono">
                           {station.num}
                         </div>
                         {station.badge && (
-                          <div className={`text-[8px] font-black px-1.5 py-0.5 rounded uppercase tracking-tighter border ${
+                          <div className={`text-[11px] font-black px-1.5 py-0.5 rounded uppercase tracking-tighter border ${
                             station.badgeClass === 'badge-bil' ? 'border-teal/30 text-teal/70' : 'border-gold/30 text-gold/70'
                           }`}>
                             {station.badge}
@@ -632,7 +632,7 @@ const ContouringAtlas: React.FC = () => {
                       <h3 className="text-lg font-bold text-text-primary font-display group-hover:text-teal-400 transition-colors">{station.name}</h3>
                     </div>
                     <div className="flex items-center justify-between w-full">
-                      <span className="text-[9px] text-text-muted font-serif italic line-clamp-1">{station.clinical}</span>
+                      <span className="text-[11px] text-text-muted font-serif italic line-clamp-1">{station.clinical}</span>
                       <ChevronRight className={`w-4 h-4 ${selId === station.id ? 'text-teal' : 'text-slate-600'}`} />
                     </div>
                   </button>
@@ -654,16 +654,16 @@ const ContouringAtlas: React.FC = () => {
                     key={station.id}
                     onClick={() => setSelId(station.id)}
                     className={`text-left p-5 rounded-2xl border transition-all group flex flex-col justify-between h-32 ${
-                      selId === station.id ? 'bg-teal/10 border-teal/50' : 'bg-black/5 dark:bg-white/5 border-[var(--border-color)] hover:bg-black/10 dark:bg-white/10'
+                      selId === station.id ? 'bg-teal/10 border-teal/50' : 'bg-white border-[var(--border-color)] hover:bg-black/10'
                     }`}
                   >
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <div className="text-xs font-black px-2 py-0.5 rounded bg-black/5 dark:bg-white/5 border border-[var(--border-color)] text-teal-400 font-mono">
+                        <div className="text-xs font-black px-2 py-0.5 rounded bg-white border border-[var(--border-color)] text-teal-400 font-mono">
                           {station.num}
                         </div>
                         {station.badge && (
-                          <div className={`text-[8px] font-black px-1.5 py-0.5 rounded uppercase tracking-tighter border ${
+                          <div className={`text-[11px] font-black px-1.5 py-0.5 rounded uppercase tracking-tighter border ${
                             station.badgeClass === 'badge-bil' ? 'border-teal/30 text-teal/70' : 'border-gold/30 text-gold/70'
                           }`}>
                             {station.badge}
@@ -673,7 +673,7 @@ const ContouringAtlas: React.FC = () => {
                       <h3 className="text-lg font-bold text-text-primary font-display group-hover:text-teal-400 transition-colors">{station.name}</h3>
                     </div>
                     <div className="flex items-center justify-between w-full">
-                      <span className="text-[9px] text-text-muted font-serif italic line-clamp-1">{station.clinical}</span>
+                      <span className="text-[11px] text-text-muted font-serif italic line-clamp-1">{station.clinical}</span>
                       <ChevronRight className={`w-4 h-4 ${selId === station.id ? 'text-teal' : 'text-slate-600'}`} />
                     </div>
                   </button>
@@ -692,7 +692,7 @@ const ContouringAtlas: React.FC = () => {
             >
               {/* Thorax Schematic SVG */}
               <div className="glass rounded-2xl p-6 flex flex-col md:flex-row items-center gap-8">
-                <div className="w-full md:w-1/2 aspect-square bg-black/5 dark:bg-white/5 rounded-xl flex items-center justify-center p-4 border border-[var(--border-color)]">
+                <div className="w-full md:w-1/2 aspect-square bg-white rounded-xl flex items-center justify-center p-4 border border-[var(--border-color)]">
                   <svg viewBox="0 0 200 200" className="w-full h-full text-teal-400/50">
                     <path d="M100,20 L100,180" stroke="currentColor" strokeWidth="2" strokeDasharray="4 4" />
                     <circle cx="100" cy="100" r="10" fill="currentColor" opacity="0.2" />
@@ -713,7 +713,7 @@ const ContouringAtlas: React.FC = () => {
                   </p>
                   <div className="grid grid-cols-2 gap-2">
                     {['Superior Mediastinal', 'Aortic Nodes', 'Inferior Mediastinal', 'N1 Nodes'].map(cat => (
-                      <div key={cat} className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-wider text-text-muted">
+                      <div key={cat} className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-text-muted">
                         <div className="w-1.5 h-1.5 rounded-full bg-teal-500" />
                         {cat}
                       </div>
@@ -729,16 +729,16 @@ const ContouringAtlas: React.FC = () => {
                     key={station.id}
                     onClick={() => setSelId(station.id)}
                     className={`text-left p-5 rounded-2xl border transition-all group flex flex-col justify-between h-32 ${
-                      selId === station.id ? 'bg-teal/10 border-teal/50' : 'bg-black/5 dark:bg-white/5 border-[var(--border-color)] hover:bg-black/10 dark:bg-white/10'
+                      selId === station.id ? 'bg-teal/10 border-teal/50' : 'bg-white border-[var(--border-color)] hover:bg-black/10'
                     }`}
                   >
                     <div>
                       <div className="flex items-center justify-between mb-2">
-                        <div className="text-xs font-black px-2 py-0.5 rounded bg-black/5 dark:bg-white/5 border border-[var(--border-color)] text-teal-400 font-mono">
+                        <div className="text-xs font-black px-2 py-0.5 rounded bg-white border border-[var(--border-color)] text-teal-400 font-mono">
                           {station.num}
                         </div>
                         {station.badge && (
-                          <div className={`text-[8px] font-black px-1.5 py-0.5 rounded uppercase tracking-tighter border ${
+                          <div className={`text-[11px] font-black px-1.5 py-0.5 rounded uppercase tracking-tighter border ${
                             station.badgeClass === 'badge-bil' ? 'border-teal/30 text-teal/70' : 'border-gold/30 text-gold/70'
                           }`}>
                             {station.badge}
@@ -748,7 +748,7 @@ const ContouringAtlas: React.FC = () => {
                       <h3 className="text-lg font-bold text-text-primary font-display group-hover:text-teal-400 transition-colors">{station.name}</h3>
                     </div>
                     <div className="flex items-center justify-between w-full">
-                      <span className="text-[9px] text-text-muted font-serif italic line-clamp-1">{station.clinical}</span>
+                      <span className="text-[11px] text-text-muted font-serif italic line-clamp-1">{station.clinical}</span>
                       <ChevronRight className={`w-4 h-4 ${selId === station.id ? 'text-teal' : 'text-slate-600'}`} />
                     </div>
                   </button>
@@ -770,12 +770,12 @@ const ContouringAtlas: React.FC = () => {
                   key={err.id}
                   onClick={() => setSelId(err.id)}
                   className={`text-left p-6 rounded-2xl border transition-all group flex flex-col justify-between h-40 ${
-                    selId === err.id ? 'bg-coral/10 border-coral/50' : 'bg-black/5 dark:bg-white/5 border-[var(--border-color)] hover:bg-black/10 dark:bg-white/10'
+                    selId === err.id ? 'bg-coral/10 border-coral/50' : 'bg-white border-[var(--border-color)] hover:bg-black/10'
                   }`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-[9px] font-black uppercase tracking-widest text-text-muted font-body">{err.site}</span>
+                      <span className="text-[11px] font-black uppercase tracking-widest text-text-muted font-body">{err.site}</span>
                       <AlertTriangle className={`w-5 h-5 ${selId === err.id ? 'text-coral' : 'text-slate-600'}`} />
                     </div>
                     <h3 className="font-bold text-text-primary text-lg leading-snug font-display group-hover:text-coral transition-colors">{err.title}</h3>
@@ -783,7 +783,7 @@ const ContouringAtlas: React.FC = () => {
                   <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-2">
                       <HelpCircle className="w-3.5 h-3.5 text-gold" />
-                      <span className="text-[10px] text-gold font-medium italic font-serif">{err.tip}</span>
+                      <span className="text-xs text-gold font-medium italic font-serif">{err.tip}</span>
                     </div>
                     <ChevronRight className={`w-4 h-4 ${selId === err.id ? 'text-coral' : 'text-slate-600'}`} />
                   </div>
@@ -809,19 +809,19 @@ const ContouringAtlas: React.FC = () => {
                         <Calendar className="w-6 h-6" />
                       </div>
                       <div>
-                        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-teal-400 block mb-1 font-body">Case of the Day</span>
+                        <span className="text-xs font-black uppercase tracking-[0.2em] text-teal-400 block mb-1 font-body">Case of the Day</span>
                         <h2 className="text-3xl font-bold text-text-primary font-display">{currentDailyCase.title}</h2>
                       </div>
                     </div>
-                    <span className="text-[10px] font-bold text-text-secondary uppercase tracking-widest bg-black/5 dark:bg-white/5 px-4 py-1.5 rounded-full border border-[var(--border-color)] font-body">
+                    <span className="text-xs font-bold text-text-secondary uppercase tracking-widest bg-white px-4 py-1.5 rounded-full border border-[var(--border-color)] font-body">
                       {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                     </span>
                   </div>
                   <div className="flex items-center gap-3 mb-8 relative z-10">
-                    <span className="text-[10px] font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest bg-blue-400/10 px-3 py-1 rounded border border-blue-400/20 font-body">
+                    <span className="text-xs font-black text-blue-600 uppercase tracking-widest bg-blue-400/10 px-3 py-1 rounded border border-blue-400/20 font-body">
                       {currentDailyCase.site}
                     </span>
-                    <span className="text-[10px] font-black text-gold uppercase tracking-widest bg-gold/10 px-3 py-1 rounded border border-gold/20 font-body">
+                    <span className="text-xs font-black text-gold uppercase tracking-widest bg-gold/10 px-3 py-1 rounded border border-gold/20 font-body">
                       Complex Scenario
                     </span>
                   </div>
@@ -832,7 +832,7 @@ const ContouringAtlas: React.FC = () => {
 
                 <div className="p-10 space-y-8">
                   <div className="space-y-4">
-                    <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-text-muted mb-4 font-body">Select your Strategy</h4>
+                    <h4 className="text-xs font-black uppercase tracking-[0.2em] text-text-muted mb-4 font-body">Select your Strategy</h4>
                     {currentDailyCase.options.map((opt, idx) => (
                       <button
                         key={idx}
@@ -842,7 +842,7 @@ const ContouringAtlas: React.FC = () => {
                           w-full p-5 rounded-2xl border text-left transition-all flex items-center justify-between group
                           ${dailyCaseState.selectedOption === idx 
                             ? 'border-teal-500 bg-teal-500/5 text-teal-400' 
-                            : 'border-[var(--border-color)] hover:border-[var(--border-color)] hover:bg-black/5 dark:bg-white/5 text-text-secondary'}
+                            : 'border-[var(--border-color)] hover:border-[var(--border-color)] hover:bg-white text-text-secondary'}
                           ${dailyCaseState.submitted && opt.isGoldStandard ? 'border-teal-500 bg-teal-500/10' : ''}
                           ${dailyCaseState.submitted && dailyCaseState.selectedOption === idx && !opt.isGoldStandard ? 'border-coral bg-coral/10' : ''}
                         `}
@@ -875,23 +875,23 @@ const ContouringAtlas: React.FC = () => {
                       animate={{ opacity: 1, y: 0 }}
                       className="space-y-6"
                     >
-                      <div className="p-8 rounded-3xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)]">
+                      <div className="p-8 rounded-3xl bg-white border border-[var(--border-color)]">
                         <div className="flex items-start gap-4 mb-6">
                           <Info className="w-5 h-5 text-teal-400 shrink-0 mt-1" />
                           <div className="space-y-3">
-                            <span className="font-black text-slate-200 uppercase text-[10px] tracking-[0.2em] block font-body">Gold Standard Rationale</span>
+                            <span className="font-black text-slate-200 uppercase text-xs tracking-[0.2em] block font-body">Gold Standard Rationale</span>
                             <p className="text-sm text-text-secondary leading-relaxed font-serif italic">
                               {currentDailyCase.options[dailyCaseState.selectedOption!].rationale}
                             </p>
                           </div>
                         </div>
                         <div className="pro-note font-serif">
-                          <span className="font-black text-gold uppercase text-[10px] tracking-[0.2em] block mb-2 font-body">Consensus Guidelines</span>
+                          <span className="font-black text-gold uppercase text-xs tracking-[0.2em] block mb-2 font-body">Consensus Guidelines</span>
                           <p className="text-xs text-text-secondary italic leading-relaxed">{currentDailyCase.consensus}</p>
                         </div>
                       </div>
                       <div className="text-center">
-                        <p className="text-[10px] text-text-muted uppercase tracking-[0.2em] font-body">Come back tomorrow for a new challenge</p>
+                        <p className="text-xs text-text-muted uppercase tracking-[0.2em] font-body">Come back tomorrow for a new challenge</p>
                       </div>
                     </motion.div>
                   )}
@@ -946,10 +946,10 @@ const ContouringAtlas: React.FC = () => {
                 <div className="glass rounded-3xl p-10 shadow-2xl shadow-teal-500/5">
                   <div className="flex items-center justify-between mb-10">
                     <div className="flex flex-col gap-2">
-                      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-teal-400 font-body">Question {quizState.current + 1} of {QUIZ_QUESTIONS.length}</span>
-                      <span className="text-[10px] font-bold text-text-muted uppercase tracking-widest font-body">{QUIZ_QUESTIONS[quizState.current].topic} · Diff: {QUIZ_QUESTIONS[quizState.current].diff}</span>
+                      <span className="text-xs font-black uppercase tracking-[0.2em] text-teal-400 font-body">Question {quizState.current + 1} of {QUIZ_QUESTIONS.length}</span>
+                      <span className="text-xs font-bold text-text-muted uppercase tracking-widest font-body">{QUIZ_QUESTIONS[quizState.current].topic} · Diff: {QUIZ_QUESTIONS[quizState.current].diff}</span>
                     </div>
-                    <div className="h-2 w-40 bg-black/5 dark:bg-white/5 rounded-full overflow-hidden border border-[var(--border-color)]">
+                    <div className="h-2 w-40 bg-white rounded-full overflow-hidden border border-[var(--border-color)]">
                       <div 
                         className="h-full bg-teal-500 transition-all duration-700 ease-out shadow-[0_0_10px_rgba(20,184,166,0.5)]" 
                         style={{ width: `${((quizState.current + 1) / QUIZ_QUESTIONS.length) * 100}%` }}
@@ -970,7 +970,7 @@ const ContouringAtlas: React.FC = () => {
                         className={`
                           w-full p-5 rounded-2xl border text-left transition-all flex items-center justify-between group
                           ${!quizState.showFeedback 
-                            ? 'border-[var(--border-color)] hover:border-teal-500/50 hover:bg-black/5 dark:bg-white/5' 
+                            ? 'border-[var(--border-color)] hover:border-teal-500/50 hover:bg-white' 
                             : idx === QUIZ_QUESTIONS[quizState.current].ans
                               ? 'border-teal-500 bg-teal-500/10 text-teal-400'
                               : idx === quizState.selected
@@ -997,12 +997,12 @@ const ContouringAtlas: React.FC = () => {
                       <motion.div
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="mt-10 p-8 rounded-3xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)]"
+                        className="mt-10 p-8 rounded-3xl bg-white border border-[var(--border-color)]"
                       >
                         <div className="flex items-start gap-4 mb-6">
                           <Info className="w-5 h-5 text-teal-400 shrink-0 mt-1" />
                           <div className="space-y-3">
-                            <span className="font-black text-slate-200 uppercase text-[10px] tracking-[0.2em] block font-body">Clinical Explanation</span>
+                            <span className="font-black text-slate-200 uppercase text-xs tracking-[0.2em] block font-body">Clinical Explanation</span>
                             <p className="text-sm text-text-secondary leading-relaxed font-serif italic">
                               {QUIZ_QUESTIONS[quizState.current].explain}
                             </p>
@@ -1037,7 +1037,7 @@ const ContouringAtlas: React.FC = () => {
                     </button>
                     <button
                       onClick={() => setActiveTab('hn')}
-                      className="px-12 py-5 rounded-2xl bg-black/5 dark:bg-white/5 text-text-primary font-black text-xs uppercase tracking-[0.2em] border border-[var(--border-color)] hover:bg-black/10 dark:bg-white/10 transition-all font-body"
+                      className="px-12 py-5 rounded-2xl bg-white text-text-primary font-black text-xs uppercase tracking-[0.2em] border border-[var(--border-color)] hover:bg-black/10 transition-all font-body"
                     >
                       Back to Atlas
                     </button>
@@ -1059,7 +1059,7 @@ const ContouringAtlas: React.FC = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSelId(null)}
-              className="fixed inset-0 bg-[#060810]/80 backdrop-blur-sm z-50"
+              className="fixed inset-0 bg-white/80 backdrop-blur-sm z-50"
             />
             <motion.div
               initial={{ x: '100%' }}
@@ -1075,7 +1075,7 @@ const ContouringAtlas: React.FC = () => {
                       {selItem.type === 'station' ? <Target className="w-6 h-6" /> : <AlertTriangle className="w-6 h-6" />}
                     </div>
                     <div>
-                      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-teal-400 block mb-1 font-body">
+                      <span className="text-xs font-black uppercase tracking-[0.2em] text-teal-400 block mb-1 font-body">
                         {selItem.type === 'station' ? 'Contouring Station' : 'Error Case'}
                       </span>
                       <h2 className="text-3xl font-bold text-text-primary font-display">
@@ -1085,7 +1085,7 @@ const ContouringAtlas: React.FC = () => {
                   </div>
                   <button 
                     onClick={() => setSelId(null)}
-                    className="w-10 h-10 rounded-xl bg-black/5 dark:bg-white/5 flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-black/10 dark:bg-white/10 transition-all border border-[var(--border-color)]"
+                    className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-black/10 transition-all border border-[var(--border-color)]"
                   >
                     <XCircle className="w-5 h-5" />
                   </button>
@@ -1095,33 +1095,33 @@ const ContouringAtlas: React.FC = () => {
                   <div className="space-y-10">
                     <div className="grid grid-cols-2 gap-4">
                       {Object.entries((selItem.data as Station).boundaries).map(([key, val]) => (
-                        <div key={key} className="p-4 rounded-2xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)]">
-                          <span className="text-[9px] font-black uppercase tracking-widest text-teal-400 block mb-2 font-body">{key}</span>
+                        <div key={key} className="p-4 rounded-2xl bg-white border border-[var(--border-color)]">
+                          <span className="text-[11px] font-black uppercase tracking-widest text-teal-400 block mb-2 font-body">{key}</span>
                           <p className="text-sm text-text-secondary font-serif italic">{val}</p>
                         </div>
                       ))}
                     </div>
 
                     <div className="space-y-6">
-                      <div className="p-6 rounded-2xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)]">
-                        <h4 className="text-[10px] font-black uppercase tracking-widest text-teal-400 mb-3 font-body">Clinical Relevance</h4>
+                      <div className="p-6 rounded-2xl bg-white border border-[var(--border-color)]">
+                        <h4 className="text-xs font-black uppercase tracking-widest text-teal-400 mb-3 font-body">Clinical Relevance</h4>
                         <p className="text-base text-text-secondary leading-relaxed font-serif italic">{(selItem.data as Station).clinical}</p>
                       </div>
 
                       {(selItem.data as Station).fullNote && (
                         <div className="p-6 rounded-2xl bg-gold/5 border border-gold/10">
-                          <h4 className="text-[10px] font-black uppercase tracking-widest text-gold mb-3 font-body">Detailed Note</h4>
+                          <h4 className="text-xs font-black uppercase tracking-widest text-gold mb-3 font-body">Detailed Note</h4>
                           <div className="text-sm text-text-secondary leading-relaxed font-serif italic">{(selItem.data as Station).fullNote}</div>
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between p-6 rounded-2xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)]">
+                      <div className="flex items-center justify-between p-6 rounded-2xl bg-white border border-[var(--border-color)]">
                         <div className="flex flex-col gap-1">
-                          <span className="text-[9px] font-black uppercase tracking-widest text-text-muted font-body">Consensus</span>
+                          <span className="text-[11px] font-black uppercase tracking-widest text-text-muted font-body">Consensus</span>
                           <span className="text-xs text-text-secondary italic font-serif">{(selItem.data as Station).consensus}</span>
                         </div>
                         {(selItem.data as Station).evidence && (
-                          <div className="px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-[10px] font-black uppercase tracking-widest">
+                          <div className="px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-black uppercase tracking-widest">
                             {(selItem.data as Station).evidence}
                           </div>
                         )}
@@ -1133,7 +1133,7 @@ const ContouringAtlas: React.FC = () => {
                     <div className="p-8 rounded-3xl bg-coral/5 border border-coral/10">
                       <div className="flex items-center gap-3 mb-4">
                         <AlertTriangle className="w-5 h-5 text-coral" />
-                        <span className="text-[10px] font-black uppercase tracking-widest text-coral font-body">Common Error</span>
+                        <span className="text-xs font-black uppercase tracking-widest text-coral font-body">Common Error</span>
                       </div>
                       <p className="text-lg text-slate-200 leading-relaxed font-serif italic">{(selItem.data as ErrorCase).error}</p>
                     </div>
@@ -1141,13 +1141,13 @@ const ContouringAtlas: React.FC = () => {
                     <div className="p-8 rounded-3xl bg-teal-500/5 border border-teal-500/10">
                       <div className="flex items-center gap-3 mb-4">
                         <CheckCircle2 className="w-5 h-5 text-teal-400" />
-                        <span className="text-[10px] font-black uppercase tracking-widest text-teal-400 font-body">Corrective Action</span>
+                        <span className="text-xs font-black uppercase tracking-widest text-teal-400 font-body">Corrective Action</span>
                       </div>
                       <p className="text-lg text-slate-200 leading-relaxed font-serif italic">{(selItem.data as ErrorCase).fix}</p>
                     </div>
 
-                    <div className="p-8 rounded-3xl bg-black/5 dark:bg-white/5 border border-[var(--border-color)]">
-                      <h4 className="text-[10px] font-black uppercase tracking-widest text-text-muted mb-4 font-body">Clinical Consequence</h4>
+                    <div className="p-8 rounded-3xl bg-white border border-[var(--border-color)]">
+                      <h4 className="text-xs font-black uppercase tracking-widest text-text-muted mb-4 font-body">Clinical Consequence</h4>
                       <p className="text-sm text-text-secondary leading-relaxed font-serif italic">{(selItem.data as ErrorCase).why}</p>
                     </div>
 
@@ -1157,7 +1157,7 @@ const ContouringAtlas: React.FC = () => {
                         <span className="text-sm text-gold font-bold italic font-serif">{(selItem.data as ErrorCase).tip}</span>
                       </div>
                       {(selItem.data as ErrorCase).evidence && (
-                        <div className="px-3 py-1 rounded-full bg-black/5 dark:bg-white/5 border border-[var(--border-color)] text-text-secondary text-[10px] font-black uppercase tracking-widest">
+                        <div className="px-3 py-1 rounded-full bg-white border border-[var(--border-color)] text-text-secondary text-xs font-black uppercase tracking-widest">
                           {(selItem.data as ErrorCase).evidence}
                         </div>
                       )}
@@ -1181,7 +1181,7 @@ const ContouringAtlas: React.FC = () => {
         <p className="text-sm text-text-muted max-w-lg mx-auto leading-relaxed font-serif italic">
           This atlas is intended for educational purposes only. Always refer to institutional protocols and peer-reviewed guidelines for clinical practice.
         </p>
-        <div className="mt-12 text-[9px] font-bold text-text-primary uppercase tracking-widest font-body">
+        <div className="mt-12 text-[11px] font-bold text-text-primary uppercase tracking-widest font-body">
           © {new Date().getFullYear()} Radiation Oncology Professional Network
         </div>
       </footer>

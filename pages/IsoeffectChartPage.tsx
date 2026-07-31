@@ -99,7 +99,7 @@ const IsoeffectChartPage: React.FC = () => {
           <ExportButton report={reportData} />
           <button
             onClick={handleReset}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-black/5 dark:bg-white/5 hover:bg-black/10 dark:hover:bg-white/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-black/10 text-text-primary text-xs font-semibold rounded-lg transition"
             title="Reset inputs"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -111,20 +111,42 @@ const IsoeffectChartPage: React.FC = () => {
       <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-5 shadow-2xs space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">Target BED (Gy)</label>
+            <label className="block label-micro mb-2">Target BED (Gy)</label>
             <NumberInput 
               value={targetBED}
               onChange={(e) => setTargetBED(e.target.value)}
-              className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-lg px-3 py-2 text-lg font-mono font-bold text-text-primary focus:border-sky-500 outline-none transition"
+              className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-xl px-4 py-3 text-lg font-mono font-bold text-text-primary focus:border-sky-500 focus:ring-1 focus:ring-sky-500 outline-none transition-all"
             />
+            <div className="flex flex-wrap gap-2 mt-2">
+              {[ {label: 'Curative (100)', v: 100}, {label: 'Post-op (72)', v: 72}, {label: 'Pall (39)', v: 39} ].map(p => (
+                <button
+                  key={p.label}
+                  className="px-2.5 py-1 bg-bg-secondary border border-[var(--border-color)] text-text-muted hover:text-sky-600 hover:border-sky-300 hover:bg-sky-50/50 text-[10px] font-bold rounded-md transition-all shadow-sm"
+                  onClick={() => setTargetBED(p.v.toString())}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">α/β Ratio (Gy)</label>
+            <label className="block label-micro mb-2">α/β Ratio (Gy)</label>
             <NumberInput 
               value={alphaBeta}
               onChange={(e) => setAlphaBeta(e.target.value)}
-              className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-lg px-3 py-2 text-lg font-mono font-bold text-text-primary focus:border-sky-500 outline-none transition"
+              className="w-full bg-bg-secondary border border-[var(--border-color)] rounded-xl px-4 py-3 text-lg font-mono font-bold text-text-primary focus:border-sky-500 focus:ring-1 focus:ring-sky-500 outline-none transition-all"
             />
+            <div className="flex flex-wrap gap-2 mt-2">
+              {[ {label: 'Tumour/Acute (10)', v: 10}, {label: 'Late Tissue (3)', v: 3}, {label: 'Prostate (1.5)', v: 1.5} ].map(p => (
+                <button
+                  key={p.label}
+                  className="px-2.5 py-1 bg-bg-secondary border border-[var(--border-color)] text-text-muted hover:text-sky-600 hover:border-sky-300 hover:bg-sky-50/50 text-[10px] font-bold rounded-md transition-all shadow-sm"
+                  onClick={() => setAlphaBeta(p.v.toString())}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -138,7 +160,7 @@ const IsoeffectChartPage: React.FC = () => {
                 tick={{fill: '#64748b'}} 
                 axisLine={false}
                 tickLine={false}
-                label={{ value: 'Dose per Fraction (Gy)', position: 'insideBottom', offset: -10, fontSize: 11, fill: '#64748b', fontWeight: 'bold' }}
+                label={{ value: 'DOSE / FR (GY)', position: 'insideBottom', offset: -10, fontSize: 11, fill: '#64748b', fontWeight: 'bold' }}
               />
               <YAxis 
                 fontSize={11} 

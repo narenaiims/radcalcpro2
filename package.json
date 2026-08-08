@@ -17,6 +17,7 @@
     "@types/react-window": "^1.8.8",
     "@types/three": "^0.185.1",
     "clsx": "^2.1.1",
+    "compression": "^1.8.1",
     "date-fns": "^4.1.0",
     "framer-motion": "^12.38.0",
     "idb": "^8.0.3",
@@ -39,6 +40,7 @@
     "workbox-window": "^7.4.0"
   },
   "devDependencies": {
+    "@types/compression": "^1.8.1",
     "@types/express": "^5.0.6",
     "@types/node": "^22.14.0",
     "@types/react": "^19.2.14",

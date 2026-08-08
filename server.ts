@@ -1,11 +1,15 @@
 import express from "express";
 import path from "path";
 import fs from "fs";
+import compression from "compression";
 import { createServer as createViteServer } from "vite";
 
 async function startServer() {
   const app = express();
   const PORT = 3000;
+
+  // Enable Gzip/Deflate compression for lightning-fast transfer speeds
+  app.use(compression());
 
   // Caching headers for ultra-fast static assets
   app.use((req, res, next) => {
@@ -23,7 +27,7 @@ async function startServer() {
       status: "ok", 
       app: "RadOnc Pro", 
       timestamp: new Date().toISOString(), 
-      architecture: "Node.js Express + Vite Static/SSR Caching Engine" 
+      architecture: "Node.js Express + Compression + Vite Caching Engine" 
     });
   });
 
@@ -49,7 +53,7 @@ async function startServer() {
   }
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`[RadOnc Pro] Server running on port ${PORT}`);
+    console.log(`[RadOnc Pro] Ultra-fast server running on port ${PORT}`);
   });
 }
 

@@ -43,7 +43,16 @@ import {
   Globe,
   Award,
   Atom,
-  Beaker
+  Wind,
+  Brain,
+  Beaker,
+  Compass,
+  RefreshCw,
+  Box,
+  Sigma,
+  BarChart2,
+  FileSpreadsheet,
+  History
 } from 'lucide-react';
 import { useRxContext } from '../src/context/RadiobiologyContext';
 import { CalcHistoryPanel } from '../src/components/CalcHistoryPanel';
@@ -66,6 +75,9 @@ export const ROUTES = [
   { path:'/isoeffect-chart',   label:'Isoeffect Chart',     group:'Calculators',   icon: Layout,        keywords:['isoeffect', 'chart', 'nomogram'] },
   { path:'/repair-kinetics',   label:'Repair Kinetics',     group:'Calculators',   icon: Dna,           keywords:['repair', 'kinetics', 'half-life'] },
   { path:'/oerletrbe',         label:'OER / LET / RBE',     group:'Calculators',   icon: FlaskConical,  keywords:['oer', 'let', 'rbe', 'protons'] },
+  { path:'/surface-dose',      label:'Surface Dose & Build-Up', group:'Calculators', icon: Layers, keywords:['surface', 'dose', 'buildup', 'bolus'] },
+  { path:'/electron-range',    label:'Electron Range (R_p)', group:'Calculators', icon: Zap, keywords:['electron', 'range', 'rp', 'energy'] },
+  { path:'/chemo-er',          label:'Chemo-Radiation ER',  group:'Calculators', icon: Beaker, keywords:['chemo', 'enhancement', 'ratio', 'cisplatin'] },
 
   // ── Planning ─────────────────────────────────────────────────────────────
   { path:'/adaptive-rt',       label:'Adaptive RT',         group:'Planning',      icon: Crosshair,     keywords:['adaptive', 'art', 'replanning'] },
@@ -74,11 +86,33 @@ export const ROUTES = [
   { path:'/oar-limits',        label:'OAR Dose Limits',     group:'Planning',      icon: Shield,        keywords:['oar', 'limits', 'constraints', 'quantec'] },
   { path:'/pediatric-constraints', label:'Pediatric Constraints', group:'Planning', icon: Baby,        keywords:['pediatric', 'children', 'constraints'] },
   { path:'/pediatric-scaling', label:'Pediatric Dose Scaling', group:'Planning',    icon: Scale,       keywords:['pediatric', 'scaling', 'dose'] },
+  { path:'/flash-rt',          label:'FLASH-RT UHDR Sim',   group:'Planning',      icon: Zap,           keywords:['flash', 'uhdr', 'dose rate', 'oxygen'] },
+  { path:'/volume-scaling',    label:'Volume Effect Scaling', group:'Planning',    icon: Shield,        keywords:['volume', 'scaling', 'ntcp', 'eud'] },
+  { path:'/spine-sbrt',        label:'Spine SBRT Cord Analyzer', group:'Planning', icon: Shield,     keywords:['spine', 'sbrt', 'cord', 'sahgal', 'bilsky'] },
+  { path:'/lung-sbrt',         label:'Lung SBRT Toxicity Matrix', group:'Planning', icon: Wind,      keywords:['lung', 'sbrt', 'rtog', 'central', 'peripheral'] },
+  { path:'/liver-sbrt',        label:'Liver SBRT RILD Modulator', group:'Planning', icon: Activity,  keywords:['liver', 'sbrt', 'rild', 'child pugh'] },
+  { path:'/pancreas-sbrt',     label:'Pancreas SBRT GI Checker', group:'Planning', icon: Crosshair,  keywords:['pancreas', 'sbrt', 'duodenum', 'bowel'] },
+  { path:'/prostate-sbrt',     label:'Prostate SBRT Spacer', group:'Planning',     icon: Target,        keywords:['prostate', 'sbrt', 'spacer', 'spaceoar'] },
+  { path:'/brain-srs',         label:'Brain SRS V12 Necrosis', group:'Planning',   icon: Brain,         keywords:['brain', 'srs', 'v12', 'necrosis'] },
+  { path:'/trigeminal-neuralgia', label:'Trigeminal Neuralgia SRS', group:'Planning', icon: Zap,      keywords:['trigeminal', 'neuralgia', 'srs', 'brainstem'] },
+  { path:'/csi-junction',          label:'CSI Junction Assistant', group:'Planning', icon: Compass,     keywords:['csi', 'craniospinal', 'junction', 'pediatric'] },
+  { path:'/art-trigger',           label:'ART Re-plan Trigger',   group:'Planning',     icon: RefreshCw,     keywords:['art', 'adaptive', 'replanning', 'bladder'] },
+  { path:'/head-neck-atlas',       label:'H&N Contouring Atlas',  group:'Planning',     icon: BookOpen,      keywords:['head', 'neck', 'atlas', 'dahanca'] },
+  { path:'/webgl-isodose',         label:'WebGL 3D Isodose Renderer', group:'Planning', icon: Box,      keywords:['webgl', '3d', 'isodose', 'surface'] },
+  { path:'/beam-profiles',         label:'High-DPI Beam Profiles', group:'Planning',     icon: BarChart2,     keywords:['beam', 'profiles', 'pdd', 'canvas'] },
+  { path:'/batch-calculator',      label:'Batch Calculation Engine', group:'Planning', icon: FileSpreadsheet, keywords:['batch', 'csv', 'json', 'export'] },
+  { path:'/clinical-protocol-editor', label:'Clinical Protocol Editor', group:'Reference', icon: FileText,   keywords:['protocol', 'markdown', 'sop', 'editor'] },
+  { path:'/radiobiological-formulae', label:'Radiobiological Formulae', group:'Education', icon: Sigma,     keywords:['bed', 'eqd2', 'lq', 'formulae'] },
+  { path:'/audit-log',             label:'Audit Log & Version History', group:'Reference', icon: History,     keywords:['audit', 'history', 'estro', 'aapm'] },
 
   // ── Brachytherapy ────────────────────────────────────────────────────────
   { path:'/cervix-brachytherapy', label:'Cervix Brachy',    group:'Brachytherapy', icon: Radio,         keywords:['cervix', 'brachy', 'tandem', 'ring'] },
+  { path:'/gyn-brachy-d2cc',       label:'Gyn Brachy D2cc Evaluator', group:'Brachytherapy', icon: Radio,   keywords:['gyn', 'brachy', 'd2cc', 'gec-estro'] },
+  { path:'/manchester-auditor',    label:'Manchester Point A/B Auditor', group:'Brachytherapy', icon: Target, keywords:['manchester', 'point a', 'point b', 'cervical'] },
+  { path:'/anorectal-auditor',     label:'Anorectal / Anal Auditor', group:'Brachytherapy', icon: Crosshair,  keywords:['anorectal', 'anal', 'canal', 'rtog'] },
   { path:'/brachytherapy-reference', label:'Brachy Reference', group:'Brachytherapy', icon: BookOpen,   keywords:['prostate', 'uterine', 'surface', 'brachy'] },
   { path:'/dose-rate-comparison', label:'Dose Rate Comparison', group:'Brachytherapy', icon: Activity,  keywords:['ldr', 'mdr', 'hdr', 'pdr'] },
+  { path:'/eye-plaque',        label:'Eye Plaque Dosimetry', group:'Brachytherapy', icon: Radio,        keywords:['eye', 'plaque', 'i125', 'ru106'] },
 
   // ── Reference ────────────────────────────────────────────────────────────
   { path:'/clinical-trials',   label:'Clinical Trials',     group:'Reference',     icon: ClipboardList, keywords:['trials', 'protocols', 'rtog'] },
@@ -87,6 +121,7 @@ export const ROUTES = [
   { path:'/dose-exposures',    label:'Dose Exposure Ref',   group:'Reference',     icon: ZapOff,        keywords:['exposure', 'occupational', 'public'] },
   { path:'/radiation-units',   label:'Radiation Units',     group:'Reference',     icon: Database,      keywords:['units', 'gray', 'sievert', 'becquerel'] },
   { path:'/icru',              label:'ICRU Standards',      group:'Reference',     icon: Globe,         keywords:['icru', 'standards', 'reporting'] },
+  { path:'/secondary-cancer-risk', label:'Secondary Cancer Risk', group:'Reference', icon: AlertTriangle, keywords:['secondary', 'cancer', 'risk', 'err'] },
 
   // ── Education ────────────────────────────────────────────────────────────
   { path:'/radioactive-sources', label:'Radioactive Sources', group:'Education',     icon: Atom,          keywords:['sources', 'isotopes', 'half-life'] },
@@ -98,6 +133,7 @@ export const ROUTES = [
   { path:'/proton-therapy',    label:'Proton Therapy Ref',  group:'Education',     icon: Zap,           keywords:['protons', 'bragg', 'peak'] },
   { path:'/viva-definitions',  label:'Viva Definitions',    group:'Education',     icon: FileText,      keywords:['viva', 'definitions', 'exam'] },
   { path:'/radiation-history', label:'History of Oncology', group:'Education',     icon: HistoryIcon,   keywords:['history', 'discovery', 'roentgen'] },
+  { path:'/cell-cycle',        label:'Cell Cycle Simulator', group:'Education',    icon: Clock,         keywords:['cell cycle', 'redistribution', 'phases'] },
   { path:'/about',             label:'About',               group:'Education',     icon: User,          keywords:['developer', 'contact', 'about'] },
 ];
 

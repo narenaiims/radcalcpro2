@@ -11,33 +11,24 @@ interface SubAccordionProps {
   borderColor: string;
 }
 
-const SubAccordion: React.FC<SubAccordionProps> = ({ sub, color, dimColor, subColor, borderColor }) => {
+const SubAccordion: React.FC<SubAccordionProps> = ({ sub, color }) => {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div style={{ borderBottom:`1px solid ${borderColor}` }}>
+    <div className="border-b border-slate-200 dark:border-slate-800 last:border-b-0">
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        style={{
-          width:"100%", textAlign:"left", padding:"12px 16px",
-          display:"flex", alignItems:"center", justifyContent:"space-between",
-          background: isOpen ? "rgba(255,255,255,0.02)" : "transparent",
-          border:"none", cursor:"pointer", transition:"background 0.2s",
-        }}
+        className="w-full text-left px-4 py-3 flex items-center justify-between transition-colors bg-transparent border-none hover:bg-slate-100/50 dark:hover:bg-slate-800/50 cursor-pointer"
       >
-        <span style={{
-          fontSize:"13px", fontWeight:600,
-          color: isOpen ? "#FFF" : subColor,
-          fontFamily:"'DM Sans',sans-serif",
-        }}>
+        <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
           {sub.title}
         </span>
         <ChevronDown 
-          size={14}
+          size={16}
+          className="transition-transform duration-200 flex-shrink-0"
           style={{
             transform: isOpen ? "rotate(180deg)" : "none",
-            transition:"transform 0.2s",
-            color: isOpen ? color : dimColor,
+            color: isOpen ? color : '#94a3b8',
           }}
         />
       </button>
@@ -48,13 +39,12 @@ const SubAccordion: React.FC<SubAccordionProps> = ({ sub, color, dimColor, subCo
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
-            style={{ overflow:"hidden" }}
+            className="overflow-hidden"
           >
-            <div style={{
-              padding:"0 16px 16px 36px",
-              borderLeft:`2px solid ${color}44`,
-              marginLeft:"16px", marginBottom:"8px",
-            }}>
+            <div 
+              className="px-4 pb-4 pt-1 ml-4 border-l-2 my-1"
+              style={{ borderLeftColor: color }}
+            >
               <ContentBlock body={sub.body} color={color} />
             </div>
           </motion.div>

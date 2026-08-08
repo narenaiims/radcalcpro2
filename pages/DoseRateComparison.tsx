@@ -216,16 +216,16 @@ function AnimatedBar({ value, max, color, label, unit }: { value: number; max: n
     return () => clearTimeout(t);
   }, [value, max]);
   return (
-    <div style={{ marginBottom: "10px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
-        <span style={{ fontSize: "11px", color: "#94A3B8" }}>{label}</span>
-        <span style={{ fontSize: "11px", color, fontFamily: "'Space Mono', monospace", fontWeight: 700 }}>
+    <div className="mb-2.5">
+      <div className="flex justify-between mb-1 text-xs font-semibold">
+        <span className="text-slate-700 dark:text-slate-300">{label}</span>
+        <span style={{ color }} className="font-mono font-black">
           {value}{unit}
         </span>
       </div>
-      <div style={{ height: "6px", backgroundColor: "rgba(255,255,255,0.06)", borderRadius: "3px", overflow: "hidden" }}>
+      <div className="h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
         <div style={{
-          height: "100%", width: `${width}%`, borderRadius: "3px",
+          height: "100%", width: `${width}%`, borderRadius: "9999px",
           background: `linear-gradient(90deg, ${color}99, ${color})`,
           transition: "width 1.2s cubic-bezier(0.4,0,0.2,1)",
           boxShadow: `0 0 8px ${color}66`
@@ -239,28 +239,25 @@ function AnimatedBar({ value, max, color, label, unit }: { value: number; max: n
 function ModalityCard({ m, isActive, onClick }: { m: any; isActive: boolean; onClick: () => void }) {
   const col = C[m.id as keyof typeof C];
   return (
-    <button onClick={onClick} style={{
-      flex: "1 1 0", minWidth: "80px",
-      padding: "16px 10px",
-      backgroundColor: isActive ? col.bg : "rgba(255,255,255,0.03)",
-      border: `2px solid ${isActive ? col.primary : "rgba(255,255,255,0.07)"}`,
-      borderRadius: "16px", cursor: "pointer", textAlign: "center",
-      transition: "all 0.3s ease",
-      boxShadow: isActive ? `0 0 28px ${col.glow}` : "none"
+    <button onClick={onClick} className={`flex-1 min-w-[90px] p-4 rounded-2xl cursor-pointer text-center transition-all duration-300 border-2 ${
+      isActive 
+        ? 'bg-slate-900 text-white dark:bg-slate-900' 
+        : 'bg-white dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+    }`}
+    style={{
+      borderColor: isActive ? col.primary : undefined,
+      boxShadow: isActive ? `0 0 24px ${col.glow}` : "none"
     }}>
-      <div style={{
-        fontSize: "28px", fontFamily: "'Space Mono', monospace",
-        color: isActive ? col.primary : "#334155",
-        marginBottom: "6px",
-        textShadow: isActive ? `0 0 20px ${col.primary}` : "none",
-        transition: "all 0.3s"
+      <div className="text-2xl sm:text-3xl font-mono mb-1 transition-all" style={{
+        color: isActive ? col.primary : '#64748b',
+        textShadow: isActive ? `0 0 16px ${col.primary}` : "none",
       }}>{m.icon}</div>
-      <div style={{
-        fontSize: "16px", fontWeight: 900, color: isActive ? col.primary : "#64748B",
-        fontFamily: "'Bebas Neue', sans-serif", letterSpacing: "0.08em"
+      <div className="text-lg sm:text-xl font-black uppercase tracking-wider" style={{
+        color: isActive ? col.primary : undefined
       }}>{m.name}</div>
-      <div style={{ fontSize: "9px", color: isActive ? col.primary + "BB" : "#334155", marginTop: "2px",
-        fontFamily: "'Space Mono', monospace" }}>
+      <div className="text-[11px] font-mono font-bold mt-0.5" style={{
+        color: isActive ? col.primary : '#64748b'
+      }}>
         {m.doseRateRaw} Gy/h
       </div>
     </button>
@@ -281,154 +278,93 @@ function DetailPanel({ m }: { m: any }) {
   ];
 
   return (
-    <div style={{
-      backgroundColor: "rgba(255,255,255,0.02)",
-      borderRadius: "20px",
-      border: `1px solid ${col.border}`,
-      overflow: "hidden",
-      animation: "slideIn 0.35s ease"
-    }}>
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
       {/* Panel header */}
-      <div style={{
-        padding: "20px 20px 16px",
-        background: `linear-gradient(135deg, ${col.bg}, transparent)`,
-        borderBottom: `1px solid ${col.border}`
+      <div className="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800" style={{
+        background: `linear-gradient(135deg, ${col.bg}, transparent)`
       }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-          <div style={{
-            width: "52px", height: "52px", borderRadius: "14px",
+        <div className="flex items-center gap-3.5">
+          <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-mono font-black flex-shrink-0" style={{
             backgroundColor: col.bg, border: `2px solid ${col.primary}`,
-            display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: "28px", color: col.primary,
-            boxShadow: `0 0 24px ${col.glow}`,
-            fontFamily: "'Space Mono', monospace"
+            color: col.primary,
+            boxShadow: `0 0 20px ${col.glow}`
           }}>{m.icon}</div>
           <div>
-            <div style={{ display: "flex", alignItems: "baseline", gap: "8px" }}>
-              <span style={{
-                fontSize: "28px", fontWeight: 900, color: col.primary,
-                fontFamily: "'Bebas Neue', sans-serif", letterSpacing: "0.06em",
-                textShadow: `0 0 30px ${col.glow}`
-              }}>{m.name}</span>
-              <span style={{ fontSize: "13px", color: "#64748B" }}>{m.full}</span>
+            <div className="flex items-baseline gap-2 flex-wrap">
+              <span className="text-2xl font-black uppercase tracking-wider" style={{ color: col.primary }}>{m.name}</span>
+              <span className="text-sm font-bold text-slate-700 dark:text-slate-300">{m.full}</span>
             </div>
-            <div style={{
-              fontSize: "11px", color: col.primary + "AA",
-              fontFamily: "'Space Mono', monospace"
-            }}>{m.tagline}</div>
+            <div className="text-xs font-mono font-bold mt-0.5" style={{ color: col.primary }}>{m.tagline}</div>
           </div>
         </div>
         {/* Dose rate chip */}
-        <div style={{
-          display: "inline-flex", alignItems: "center", gap: "8px",
-          marginTop: "14px", padding: "8px 16px", borderRadius: "30px",
-          backgroundColor: col.bg, border: `1px solid ${col.border}`
+        <div className="inline-flex items-center gap-2 mt-4 px-3.5 py-1.5 rounded-full border" style={{
+          backgroundColor: col.bg, borderColor: col.border
         }}>
-          <div style={{
-            width: "8px", height: "8px", borderRadius: "50%",
-            backgroundColor: col.primary,
-            boxShadow: `0 0 8px ${col.primary}`,
-            animation: "pulse 2s infinite"
+          <div className="w-2 h-2 rounded-full animate-pulse" style={{
+            backgroundColor: col.primary, boxShadow: `0 0 8px ${col.primary}`
           }} />
-          <span style={{
-            fontSize: "13px", fontWeight: 700, color: col.primary,
-            fontFamily: "'Space Mono', monospace"
-          }}>{m.doseRate}</span>
-          <span style={{ fontSize: "10px", color: "#64748B" }}>dose rate</span>
+          <span className="text-xs font-mono font-black" style={{ color: col.primary }}>{m.doseRate}</span>
+          <span className="text-xs text-slate-700 dark:text-slate-300 font-bold">dose rate</span>
         </div>
       </div>
 
       {/* Sub-tabs */}
-      <div style={{
-        display: "flex", overflowX: "auto", gap: "0",
-        borderBottom: "1px solid rgba(255,255,255,0.06)",
-        scrollbarWidth: "none"
-      }}>
+      <div className="flex overflow-x-auto border-b border-slate-200 dark:border-slate-800 no-scrollbar">
         {tabs.map(t => (
-          <button key={t.id} onClick={() => setSubTab(t.id)} style={{
-            flexShrink: 0, padding: "11px 16px",
-            background: "none", border: "none",
-            borderBottom: subTab === t.id ? `2px solid ${col.primary}` : "2px solid transparent",
-            color: subTab === t.id ? col.primary : "#475569",
-            fontSize: "11px", fontWeight: 700,
-            cursor: "pointer", transition: "all 0.2s",
-            fontFamily: "'Space Mono', monospace",
-            letterSpacing: "0.04em"
-          }}>{t.label}</button>
+          <button key={t.id} onClick={() => setSubTab(t.id)} className={`flex-shrink-0 px-4 py-3 text-xs font-mono font-bold transition border-b-2 uppercase tracking-wider ${
+            subTab === t.id 
+              ? 'border-b-2 text-slate-900 dark:text-slate-100 font-black' 
+              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+          }`}
+          style={{ borderColor: subTab === t.id ? col.primary : undefined, color: subTab === t.id ? col.primary : undefined }}>
+            {t.label}
+          </button>
         ))}
       </div>
 
       {/* Sub-tab content */}
-      <div style={{ padding: "20px" }}>
+      <div className="p-5 sm:p-6">
 
         {/* OVERVIEW */}
         {subTab === "overview" && (
-          <div>
-            <p style={{
-              fontSize: "13px", color: "#94A3B8", lineHeight: 1.8,
-              marginBottom: "20px", borderLeft: `3px solid ${col.primary}`,
-              paddingLeft: "14px"
-            }}>{m.mechanism}</p>
+          <div className="space-y-5">
+            <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium leading-relaxed border-l-4 pl-3.5" style={{ borderColor: col.primary }}>
+              {m.mechanism}
+            </p>
 
             {/* Biology grid */}
-            <div style={{
-              fontSize: "10px", fontWeight: 700, color: col.primary,
-              letterSpacing: "0.12em", marginBottom: "12px",
-              fontFamily: "'Space Mono', monospace"
-            }}>RADIOBIOLOGY PROFILE</div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "8px", marginBottom: "20px" }}>
-              {Object.entries(m.biology).map(([k, v]) => (
-                <div key={k} style={{
-                  display: "flex", gap: "12px", alignItems: "flex-start",
-                  padding: "10px 12px", borderRadius: "10px",
-                  backgroundColor: "rgba(255,255,255,0.03)"
-                }}>
-                  <span style={{
-                    flexShrink: 0, fontSize: "9px", fontWeight: 700,
-                    color: col.primary, fontFamily: "'Space Mono', monospace",
-                    textTransform: "uppercase", width: "100px", paddingTop: "1px",
-                    letterSpacing: "0.06em"
-                  }}>
-                    {k.replace(/([A-Z])/g, ' $1').trim()}
-                  </span>
-                  <span style={{ fontSize: "12px", color: "#CBD5E1", lineHeight: 1.5 }}>{v as string}</span>
-                </div>
-              ))}
+            <div>
+              <p className="text-xs font-mono font-black uppercase tracking-widest mb-3" style={{ color: col.primary }}>
+                RADIOBIOLOGY PROFILE
+              </p>
+              <div className="space-y-2">
+                {Object.entries(m.biology).map(([k, v]) => (
+                  <div key={k} className="flex flex-col sm:flex-row gap-1 sm:gap-3 items-start p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                    <span className="text-xs font-mono font-black uppercase tracking-wider w-32 flex-shrink-0 pt-0.5" style={{ color: col.primary }}>
+                      {k.replace(/([A-Z])/g, ' $1').trim()}
+                    </span>
+                    <span className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium leading-relaxed">{v as string}</span>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {/* BED formula */}
-            <div style={{
-              padding: "14px 16px", borderRadius: "12px",
-              backgroundColor: col.bg, border: `1px solid ${col.border}`
-            }}>
-              <div style={{
-                fontSize: "10px", color: col.primary, fontWeight: 700,
-                letterSpacing: "0.1em", marginBottom: "8px",
-                fontFamily: "'Space Mono', monospace"
-              }}>BED FORMULA</div>
-              <div style={{
-                fontSize: "13px", color: "#E2E8F0",
-                fontFamily: "'Space Mono', monospace", marginBottom: "6px",
-                overflowX: "auto", whiteSpace: "nowrap"
-              }}>{m.bedFormula}</div>
-              <div style={{ fontSize: "11px", color: "#64748B", lineHeight: 1.6 }}>{m.bedNote}</div>
+            <div className="p-4 rounded-xl border space-y-1.5" style={{ backgroundColor: col.bg, borderColor: col.border }}>
+              <p className="text-xs font-mono font-black uppercase tracking-widest" style={{ color: col.primary }}>BED FORMULA</p>
+              <p className="text-xs sm:text-sm font-mono font-bold text-slate-900 dark:text-slate-100 overflow-x-auto whitespace-nowrap">{m.bedFormula}</p>
+              <p className="text-xs text-slate-700 dark:text-slate-300 font-medium leading-relaxed">{m.bedNote}</p>
             </div>
 
             {/* Sources */}
-            <div style={{ marginTop: "16px" }}>
-              <div style={{
-                fontSize: "10px", color: col.primary, fontWeight: 700,
-                letterSpacing: "0.12em", marginBottom: "10px",
-                fontFamily: "'Space Mono', monospace"
-              }}>RADIOACTIVE SOURCES</div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+            <div>
+              <p className="text-xs font-mono font-black uppercase tracking-widest mb-2" style={{ color: col.primary }}>RADIOACTIVE SOURCES</p>
+              <div className="flex flex-wrap gap-2">
                 {(m.sources as string[]).map(s => (
-                  <span key={s} style={{
-                    padding: "5px 12px", borderRadius: "20px",
-                    backgroundColor: col.bg, border: `1px solid ${col.border}`,
-                    fontSize: "11px", color: col.primary,
-                    fontFamily: "'Space Mono', monospace"
-                  }}>{s}</span>
+                  <span key={s} className="px-3 py-1 rounded-full text-xs font-mono font-bold border" style={{ backgroundColor: col.bg, borderColor: col.border, color: col.primary }}>
+                    {s}
+                  </span>
                 ))}
               </div>
             </div>
@@ -437,27 +373,13 @@ function DetailPanel({ m }: { m: any }) {
 
         {/* CLINICAL */}
         {subTab === "clinical" && (
-          <div>
-            <div style={{
-              fontSize: "10px", color: col.primary, fontWeight: 700,
-              letterSpacing: "0.12em", marginBottom: "14px",
-              fontFamily: "'Space Mono', monospace"
-            }}>CLINICAL APPLICATIONS & REGIMENS</div>
+          <div className="space-y-3">
+            <p className="text-xs font-mono font-black uppercase tracking-widest mb-3" style={{ color: col.primary }}>CLINICAL APPLICATIONS &amp; REGIMENS</p>
             {m.clinicalSites.map((cs: any, i: number) => (
-              <div key={i} style={{
-                marginBottom: "10px", padding: "14px 16px",
-                borderRadius: "12px", backgroundColor: "rgba(255,255,255,0.03)",
-                borderLeft: `3px solid ${col.primary}`
-              }}>
-                <div style={{
-                  fontSize: "12px", fontWeight: 700, color: col.primary,
-                  marginBottom: "4px", fontFamily: "'Space Mono', monospace"
-                }}>{cs.site}</div>
-                <div style={{
-                  fontSize: "12px", color: "#E2E8F0", marginBottom: "4px",
-                  fontFamily: "'Space Mono', monospace", fontWeight: 700
-                }}>{cs.regimen}</div>
-                <div style={{ fontSize: "11px", color: "#64748B", lineHeight: 1.6 }}>{cs.evidence}</div>
+              <div key={i} className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 border-l-4" style={{ borderLeftColor: col.primary }}>
+                <p className="text-xs sm:text-sm font-mono font-black mb-0.5" style={{ color: col.primary }}>{cs.site}</p>
+                <p className="text-xs sm:text-sm font-mono font-bold text-slate-900 dark:text-slate-100 mb-1">{cs.regimen}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400 font-medium leading-relaxed">{cs.evidence}</p>
               </div>
             ))}
           </div>
@@ -465,65 +387,43 @@ function DetailPanel({ m }: { m: any }) {
 
         {/* PRO / CON */}
         {subTab === "procon" && (
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
-            <div>
-              <div style={{
-                fontSize: "10px", color: "#22C55E", fontWeight: 700,
-                letterSpacing: "0.1em", marginBottom: "10px",
-                fontFamily: "'Space Mono', monospace"
-              }}>✓ ADVANTAGES</div>
-              {(m.advantages as string[]).map((a, i) => (
-                <div key={i} style={{
-                  display: "flex", gap: "8px", marginBottom: "8px", alignItems: "flex-start"
-                }}>
-                  <span style={{ color: "#22C55E", fontSize: "12px", flexShrink: 0 }}>+</span>
-                  <span style={{ fontSize: "11px", color: "#94A3B8", lineHeight: 1.5 }}>{a}</span>
-                </div>
-              ))}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800">
+              <p className="text-xs font-mono font-black text-emerald-800 dark:text-emerald-300 uppercase tracking-widest mb-3">✓ ADVANTAGES</p>
+              <div className="space-y-2">
+                {(m.advantages as string[]).map((a, i) => (
+                  <div key={i} className="flex gap-2 items-start text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium leading-relaxed">
+                    <span className="text-emerald-600 dark:text-emerald-400 font-bold flex-shrink-0">+</span>
+                    <span>{a}</span>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div>
-              <div style={{
-                fontSize: "10px", color: "#EF4444", fontWeight: 700,
-                letterSpacing: "0.1em", marginBottom: "10px",
-                fontFamily: "'Space Mono', monospace"
-              }}>✗ DISADVANTAGES</div>
-              {(m.disadvantages as string[]).map((d, i) => (
-                <div key={i} style={{
-                  display: "flex", gap: "8px", marginBottom: "8px", alignItems: "flex-start"
-                }}>
-                  <span style={{ color: "#EF4444", fontSize: "12px", flexShrink: 0 }}>−</span>
-                  <span style={{ fontSize: "11px", color: "#94A3B8", lineHeight: 1.5 }}>{d}</span>
-                </div>
-              ))}
+            <div className="p-4 rounded-xl bg-red-50/50 dark:bg-red-950/30 border border-red-200 dark:border-red-800">
+              <p className="text-xs font-mono font-black text-red-800 dark:text-red-300 uppercase tracking-widest mb-3">✗ DISADVANTAGES</p>
+              <div className="space-y-2">
+                {(m.disadvantages as string[]).map((d, i) => (
+                  <div key={i} className="flex gap-2 items-start text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium leading-relaxed">
+                    <span className="text-red-600 dark:text-red-400 font-bold flex-shrink-0">−</span>
+                    <span>{d}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}
 
         {/* PHYSICS */}
         {subTab === "physics" && (
-          <div>
-            <div style={{
-              fontSize: "10px", color: col.primary, fontWeight: 700,
-              letterSpacing: "0.12em", marginBottom: "14px",
-              fontFamily: "'Space Mono', monospace"
-            }}>RADIOPHYSICS PRINCIPLES</div>
+          <div className="space-y-3">
+            <p className="text-xs font-mono font-black uppercase tracking-widest mb-3" style={{ color: col.primary }}>RADIOPHYSICS PRINCIPLES</p>
             {PHYSICS.map((p, i) => (
-              <div key={i} style={{
-                marginBottom: "12px", padding: "14px 16px",
-                borderRadius: "12px", backgroundColor: "rgba(255,255,255,0.03)",
-                border: "1px solid rgba(255,255,255,0.06)"
-              }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
-                  <span style={{
-                    fontSize: "18px", color: col.primary,
-                    fontFamily: "'Space Mono', monospace"
-                  }}>{p.icon}</span>
-                  <span style={{
-                    fontSize: "12px", fontWeight: 700, color: "#E2E8F0",
-                    fontFamily: "'Space Mono', monospace"
-                  }}>{p.title}</span>
+              <div key={i} className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                <div className="flex items-center gap-2.5 mb-1.5">
+                  <span className="text-xl font-mono" style={{ color: col.primary }}>{p.icon}</span>
+                  <span className="text-xs sm:text-sm font-mono font-bold text-slate-900 dark:text-slate-100">{p.title}</span>
                 </div>
-                <p style={{ fontSize: "11px", color: "#94A3B8", lineHeight: 1.7 }}>{p.content}</p>
+                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 font-medium leading-relaxed">{p.content}</p>
               </div>
             ))}
           </div>
@@ -531,31 +431,16 @@ function DetailPanel({ m }: { m: any }) {
 
         {/* RAD PROTECTION */}
         {subTab === "rp" && (
-          <div>
-            <div style={{
-              fontSize: "10px", color: col.primary, fontWeight: 700,
-              letterSpacing: "0.12em", marginBottom: "14px",
-              fontFamily: "'Space Mono', monospace"
-            }}>RADIATION PROTECTION PROTOCOLS</div>
-            <div style={{
-              padding: "16px", borderRadius: "14px",
-              backgroundColor: col.bg, border: `1px solid ${col.border}`,
-              marginBottom: "16px"
-            }}>
-              <p style={{ fontSize: "13px", color: "#E2E8F0", lineHeight: 1.8 }}>
+          <div className="space-y-4">
+            <p className="text-xs font-mono font-black uppercase tracking-widest" style={{ color: col.primary }}>RADIATION PROTECTION PROTOCOLS</p>
+            <div className="p-4 rounded-xl border" style={{ backgroundColor: col.bg, borderColor: col.border }}>
+              <p className="text-xs sm:text-sm text-slate-900 dark:text-slate-100 font-medium leading-relaxed">
                 {m.radiationProtection}
               </p>
             </div>
             {/* Staff dose viz */}
-            <div style={{
-              padding: "14px 16px", borderRadius: "12px",
-              backgroundColor: "rgba(255,255,255,0.03)"
-            }}>
-              <div style={{
-                fontSize: "10px", color: col.primary, fontWeight: 700,
-                letterSpacing: "0.1em", marginBottom: "14px",
-                fontFamily: "'Space Mono', monospace"
-              }}>RELATIVE STAFF DOSE RISK</div>
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+              <p className="text-xs font-mono font-black uppercase tracking-widest mb-3" style={{ color: col.primary }}>RELATIVE STAFF DOSE RISK</p>
               <AnimatedBar value={m.id === "ldr" ? 75 : m.id === "hdr" ? 2 : 20}
                 max={100} color={col.primary} label="Staff Exposure Risk" unit="%" />
               <AnimatedBar value={m.id === "ldr" ? 30 : m.id === "hdr" ? 5 : 15}
@@ -574,20 +459,15 @@ function DetailPanel({ m }: { m: any }) {
 function ComparisonTable() {
   const [hovered, setHovered] = useState<number | null>(null);
   return (
-    <div style={{ overflowX: "auto" }}>
-      <table style={{ width: "100%", borderCollapse: "separate", borderSpacing: "0 4px" }}>
+    <div className="overflow-x-auto">
+      <table className="w-full border-separate border-spacing-y-1">
         <thead>
           <tr>
-            <th style={{ padding: "10px 14px", textAlign: "left", fontSize: "10px",
-              color: "#475569", fontFamily: "'Space Mono', monospace", letterSpacing: "0.08em",
-              fontWeight: 700 }}>PARAMETER</th>
+            <th className="p-3 text-left text-xs font-mono font-black text-slate-600 dark:text-slate-400 uppercase tracking-wider">PARAMETER</th>
             {["ldr","hdr","pdr"].map(id => (
-              <th key={id} style={{
-                padding: "10px 14px", textAlign: "left",
-                fontSize: "14px", color: C[id as keyof typeof C].primary,
-                fontFamily: "'Bebas Neue', sans-serif",
-                letterSpacing: "0.1em"
-              }}>{id.toUpperCase()}</th>
+              <th key={id} className="p-3 text-left text-lg font-black tracking-wider uppercase" style={{ color: C[id as keyof typeof C].primary }}>
+                {id.toUpperCase()}
+              </th>
             ))}
           </tr>
         </thead>
@@ -596,24 +476,19 @@ function ComparisonTable() {
             <tr key={row.key}
               onMouseEnter={() => setHovered(i)}
               onMouseLeave={() => setHovered(null)}
-              style={{ transition: "background 0.15s" }}
+              className="transition-colors"
             >
-              <td style={{
-                padding: "10px 14px",
-                backgroundColor: hovered === i ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.02)",
-                borderRadius: "8px 0 0 8px",
-                fontSize: "11px", color: "#94A3B8",
-                fontFamily: "'Space Mono', monospace",
-                fontWeight: 600, whiteSpace: "nowrap"
-              }}>{row.label}</td>
+              <td className={`p-3 rounded-l-xl text-xs font-mono font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap ${
+                hovered === i ? 'bg-slate-100 dark:bg-slate-800' : 'bg-slate-50 dark:bg-slate-900/60'
+              }`}>
+                {row.label}
+              </td>
               {["ldr","hdr","pdr"].map(id => (
-                <td key={id} style={{
-                  padding: "10px 14px",
-                  backgroundColor: hovered === i ? C[id as keyof typeof C].bg : "rgba(255,255,255,0.02)",
-                  fontSize: "11px", color: "#CBD5E1", lineHeight: 1.5,
-                  borderRight: `1px solid ${hovered === i ? C[id as keyof typeof C].border : "transparent"}`,
-                  transition: "all 0.15s"
-                }}>{(row as Record<string, any>)[id]}</td>
+                <td key={id} className={`p-3 text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed transition-all ${
+                  hovered === i ? 'bg-slate-100 dark:bg-slate-800/80' : 'bg-slate-50 dark:bg-slate-900/60'
+                }`}>
+                  {(row as Record<string, any>)[id]}
+                </td>
               ))}
             </tr>
           ))}
@@ -645,78 +520,53 @@ function BEDCalculator() {
   const ldrEQD2 = ldrBED / (1 + 2 / ab);
 
   return (
-    <div style={{
-      backgroundColor: "rgba(255,255,255,0.02)",
-      borderRadius: "20px",
-      border: "1px solid rgba(255,255,255,0.08)",
-      padding: "20px"
-    }}>
-      <div style={{
-        fontSize: "11px", color: "#22D3EE", fontWeight: 700,
-        letterSpacing: "0.12em", marginBottom: "16px",
-        fontFamily: "'Space Mono', monospace"
-      }}>⚗ QUICK BED CALCULATOR</div>
+    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+      <div className="text-xs font-mono font-black text-sky-600 dark:text-sky-400 tracking-wider">⚗ QUICK BED CALCULATOR</div>
 
       {/* Mode toggle */}
-      <div style={{ display: "flex", gap: "4px", marginBottom: "20px",
-        backgroundColor: "rgba(255,255,255,0.04)", padding: "4px", borderRadius: "12px" }}>
+      <div className="flex gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
         {[{id:"hdr",label:"HDR BED"},{id:"ldr",label:"LDR BED"}].map(m => (
-          <button key={m.id} onClick={() => setMode(m.id)} style={{
-            flex: 1, padding: "9px",
-            backgroundColor: mode === m.id ? C[m.id as keyof typeof C].primary : "transparent",
-            border: "none", borderRadius: "8px",
-            color: mode === m.id ? "#0A0F1A" : "#64748B",
-            fontSize: "11px", fontWeight: 800, cursor: "pointer",
-            fontFamily: "'Space Mono', monospace", transition: "all 0.2s"
-          }}>{m.label}</button>
+          <button key={m.id} onClick={() => setMode(m.id)} className={`flex-1 py-2 text-xs font-mono font-black rounded-lg transition-all ${
+            mode === m.id
+              ? 'bg-blue-600 text-white shadow-2xs'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+          }`}>
+            {m.label}
+          </button>
         ))}
       </div>
 
       {mode === "hdr" ? (
-        <div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "10px", marginBottom: "16px" }}>
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {[
               { label: "Fractions (n)", val: nFx, set: setNFx, min: 1, max: 20, step: 1 },
               { label: "DOSE / FR (GY)", val: dFx, set: setDFx, min: 1, max: 20, step: 0.5 },
               { label: "α/β (Gy)", val: ab, set: setAb, min: 1, max: 15, step: 0.5 },
             ].map(f => (
               <div key={f.label}>
-                <label style={{ fontSize: "9px", color: "#475569", fontFamily: "'Space Mono', monospace",
-                  display: "block", marginBottom: "4px" }}>{f.label}</label>
+                <label className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300 block mb-1">{f.label}</label>
                 <NumberInput  value={f.val} min={f.min} max={f.max} step={f.step}
                   onChange={e => f.set(Number(e.target.value))}
-                  style={{
-                    width: "100%", padding: "8px 10px",
-                    backgroundColor: "rgba(255,107,53,0.1)",
-                    border: "1px solid rgba(255,107,53,0.3)",
-                    borderRadius: "8px", color: "#FF6B35",
-                    fontSize: "13px", fontFamily: "'Space Mono', monospace",
-                    outline: "none"
-                  }} />
+                  className="w-full p-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl font-mono font-bold text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-blue-500 outline-none text-sm" />
               </div>
             ))}
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+          <div className="grid grid-cols-2 gap-3">
             {[
-              { label: "BED (Gy)", val: hdrBED.toFixed(1), color: "#FF6B35" },
-              { label: "EQD2 (Gy)", val: hdrEQD2.toFixed(1), color: "#FBBF24" },
+              { label: "BED (Gy)", val: hdrBED.toFixed(1), color: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800" },
+              { label: "EQD2 (Gy)", val: hdrEQD2.toFixed(1), color: "text-blue-600 dark:text-sky-400 bg-blue-50 dark:bg-blue-950/50 border-blue-300 dark:border-blue-800" },
             ].map(r => (
-              <div key={r.label} style={{
-                padding: "14px", borderRadius: "12px",
-                backgroundColor: r.color + "15",
-                border: `1px solid ${r.color}44`, textAlign: "center"
-              }}>
-                <div style={{ fontSize: "9px", color: r.color, fontFamily: "'Space Mono', monospace",
-                  marginBottom: "4px" }}>{r.label}</div>
-                <div style={{ fontSize: "24px", fontWeight: 900, color: r.color,
-                  fontFamily: "'Bebas Neue', sans-serif" }}>{r.val}</div>
+              <div key={r.label} className={`p-4 rounded-xl border text-center ${r.color}`}>
+                <div className="text-xs font-mono font-bold mb-1">{r.label}</div>
+                <div className="text-2xl sm:text-3xl font-black">{r.val}</div>
               </div>
             ))}
           </div>
         </div>
       ) : (
-        <div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "10px" }}>
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
             {[
               { label: "Total dose (Gy)", val: ldrDose, set: setLdrDose, min: 10, max: 200, step: 5 },
               { label: "Dose rate (Gy/h)", val: ldrRate, set: setLdrRate, min: 0.1, max: 2, step: 0.1 },
@@ -724,41 +574,24 @@ function BEDCalculator() {
               { label: "μ½ repair (h)", val: muHalf, set: setMuHalf, min: 0.5, max: 3, step: 0.5 },
             ].map(f => (
               <div key={f.label}>
-                <label style={{ fontSize: "9px", color: "#475569", fontFamily: "'Space Mono', monospace",
-                  display: "block", marginBottom: "4px" }}>{f.label}</label>
+                <label className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300 block mb-1">{f.label}</label>
                 <NumberInput  value={f.val} min={f.min} max={f.max} step={f.step}
                   onChange={e => f.set(Number(e.target.value))}
-                  style={{
-                    width: "100%", padding: "8px 10px",
-                    backgroundColor: "rgba(34,211,238,0.1)",
-                    border: "1px solid rgba(34,211,238,0.3)",
-                    borderRadius: "8px", color: "#22D3EE",
-                    fontSize: "13px", fontFamily: "'Space Mono', monospace",
-                    outline: "none"
-                  }} />
+                  className="w-full p-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl font-mono font-bold text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-blue-500 outline-none text-sm" />
               </div>
             ))}
           </div>
-          <div style={{
-            fontSize: "10px", color: "#475569", marginBottom: "12px",
-            fontFamily: "'Space Mono', monospace"
-          }}>
+          <div className="text-xs font-mono text-slate-600 dark:text-slate-400 font-bold">
             Irradiation time: {(ldrDose / ldrRate).toFixed(1)}h · Lea-Catcheside g: {g.toFixed(3)}
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+          <div className="grid grid-cols-2 gap-3">
             {[
-              { label: "BED (Gy)", val: ldrBED.toFixed(1), color: "#22D3EE" },
-              { label: "EQD2 (Gy)", val: ldrEQD2.toFixed(1), color: "#67E8F9" },
+              { label: "BED (Gy)", val: ldrBED.toFixed(1), color: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800" },
+              { label: "EQD2 (Gy)", val: ldrEQD2.toFixed(1), color: "text-blue-600 dark:text-sky-400 bg-blue-50 dark:bg-blue-950/50 border-blue-300 dark:border-blue-800" },
             ].map(r => (
-              <div key={r.label} style={{
-                padding: "14px", borderRadius: "12px",
-                backgroundColor: r.color + "15",
-                border: `1px solid ${r.color}44`, textAlign: "center"
-              }}>
-                <div style={{ fontSize: "9px", color: r.color, fontFamily: "'Space Mono', monospace",
-                  marginBottom: "4px" }}>{r.label}</div>
-                <div style={{ fontSize: "24px", fontWeight: 900, color: r.color,
-                  fontFamily: "'Bebas Neue', sans-serif" }}>{r.val}</div>
+              <div key={r.label} className={`p-4 rounded-xl border text-center ${r.color}`}>
+                <div className="text-xs font-mono font-bold mb-1">{r.label}</div>
+                <div className="text-2xl sm:text-3xl font-black">{r.val}</div>
               </div>
             ))}
           </div>
@@ -833,17 +666,17 @@ export default function DoseRateComparison() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <div className="max-w-5xl mx-auto space-y-6 pb-12 font-sans px-4">
       <KeyFactsSidebar data={SIDEBAR_DATA} isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} onOpen={() => setIsSidebarOpen(true)} />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
-          <h1 className="text-xl font-bold text-text-primary flex items-center gap-2">
-            <Activity className="w-5 h-5 text-sky-600" />
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-slate-100 flex items-center gap-2 tracking-tight">
+            <Activity className="w-6 h-6 text-sky-600 dark:text-sky-400" />
             LDR · HDR · PDR Brachytherapy Comparison
           </h1>
-          <p className="text-xs text-text-muted mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium mt-0.5">
             Dose rate radiobiology, Lea-Catcheside BED calculations &amp; radiation protection
           </p>
         </div>
@@ -852,10 +685,10 @@ export default function DoseRateComparison() {
           <ExportButton report={reportData} />
           <button
             onClick={() => { setActiveModality('hdr'); setMainTab('detail'); }}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-black/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            className="flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-xl transition shadow-2xs"
             title="Reset to defaults"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
+            <RotateCcw className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400" />
             Reset
           </button>
         </div>
@@ -873,7 +706,7 @@ export default function DoseRateComparison() {
       </div>
 
       {/* ── MAIN TABS ── */}
-      <div className="flex border-b border-[var(--border-color)] gap-6 text-xs font-bold">
+      <div className="flex border-b border-slate-200 dark:border-slate-800 gap-6 text-xs font-black uppercase tracking-wider">
         {[
           { id: "detail", label: "Modality Detail" },
           { id: "compare", label: "Side-by-Side" },
@@ -882,8 +715,8 @@ export default function DoseRateComparison() {
           <button
             key={t.id}
             onClick={() => setMainTab(t.id)}
-            className={`pb-2 transition border-b-2 ${
-              mainTab === t.id ? "border-sky-600 text-sky-700 font-bold" : "border-transparent text-text-muted hover:text-text-primary"
+            className={`pb-2.5 transition border-b-2 ${
+              mainTab === t.id ? "border-blue-600 dark:border-sky-400 text-blue-700 dark:text-sky-400 font-black" : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
             }`}
           >
             {t.label}
@@ -894,19 +727,19 @@ export default function DoseRateComparison() {
       {/* ── CONTENT ── */}
       {mainTab === "detail" && <DetailPanel key={activeModality} m={mod} />}
       {mainTab === "compare" && (
-        <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-5 shadow-2xs">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">Full Parameter Comparison</h3>
+        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
+          <h3 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-3">Full Parameter Comparison</h3>
           <ComparisonTable />
         </div>
       )}
       {mainTab === "calc" && <BEDCalculator />}
 
       {/* ── DISCLAIMER ── */}
-      <div className="p-4 rounded-xl bg-bg-secondary border border-[var(--border-color)] text-xs text-text-muted space-y-1">
-        <strong className="text-text-primary font-bold flex items-center gap-1">
-          <ShieldAlert className="w-3.5 h-3.5 text-amber-600" /> Clinical Disclaimer
+      <div className="p-4 rounded-2xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-950 dark:text-amber-200 space-y-1">
+        <strong className="font-extrabold flex items-center gap-1.5 text-amber-900 dark:text-amber-300">
+          <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400" /> Clinical Disclaimer
         </strong>
-        <p className="leading-relaxed">
+        <p className="leading-relaxed font-medium">
           BED calculations are approximate reference values. Clinical dose prescriptions must follow institutional protocols, GEC-ESTRO/ABS guidelines, and full treatment planning system verification.
         </p>
       </div>

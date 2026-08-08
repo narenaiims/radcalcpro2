@@ -116,10 +116,10 @@ export default function BrachytherapyReference() {
             <button
               key={id}
               onClick={() => { setActiveSite(id); setOpenSection(null); }}
-              className={`flex flex-col items-center gap-2 p-4 rounded-2xl border transition-all duration-200 ${
+              className={`flex flex-col items-center gap-2 p-4 rounded-2xl border transition-all duration-200 cursor-pointer ${
                 activeSite === id 
-                  ? "bg-bg-primary shadow-md scale-105 z-10" 
-                  : "bg-bg-primary border-[var(--border-color)] hover:border-slate-300 shadow-2xs hover:shadow-sm"
+                  ? "bg-white dark:bg-slate-900 shadow-md scale-105 z-10" 
+                  : "bg-white/80 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-2xs hover:shadow-sm"
               }`}
               style={{ 
                 borderColor: activeSite === id ? cfg.primary : undefined,
@@ -127,7 +127,7 @@ export default function BrachytherapyReference() {
               }}
             >
               <span className="text-2xl mb-1">{cfg.icon}</span>
-              <span className={`text-xs font-black uppercase tracking-widest ${activeSite === id ? "" : "text-text-secondary"}`} style={{ color: activeSite === id ? cfg.primary : undefined }}>
+              <span className={`text-xs font-black uppercase tracking-widest ${activeSite === id ? "" : "text-slate-700 dark:text-slate-300"}`} style={{ color: activeSite === id ? cfg.primary : undefined }}>
                 {cfg.label}
               </span>
             </button>
@@ -137,17 +137,17 @@ export default function BrachytherapyReference() {
         {/* Search & Tabs */}
         <div className="space-y-4">
           <div className="relative">
-            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary" />
+            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
             <input
               type="text"
               placeholder={`Search ${site.label} topics...`}
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-bg-primary border border-[var(--border-color)] shadow-2xs focus:ring-2 focus:ring-sky-500 outline-none transition-all text-sm font-medium"
+              className="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 shadow-2xs focus:ring-2 focus:ring-sky-500 outline-none transition-all text-sm font-medium"
             />
           </div>
 
-          <div className="flex bg-white p-1 rounded-2xl border border-[var(--border-color)] shadow-inner">
+          <div className="flex bg-white dark:bg-slate-900 p-1 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-inner">
             {[
               { id: "content", label: "Content", icon: FileText },
               { id: "diagram", label: "Diagrams", icon: ImageIcon },
@@ -155,7 +155,7 @@ export default function BrachytherapyReference() {
               <button
                 key={t.id}
                 onClick={() => setTab(t.id as any)}
-                className={`flex-1 py-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 ${tab === t.id ? "text-text-primary shadow-sm" : "text-text-muted hover:text-text-primary"}`}
+                className={`flex-1 py-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 cursor-pointer ${tab === t.id ? "text-slate-900 font-bold shadow-sm" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"}`}
                 style={{ backgroundColor: tab === t.id ? site.primary : "transparent" }}
               >
                 <t.icon size={16} />

@@ -881,47 +881,64 @@ const QUICK_REF_DATA = [
   }
 ];
 
+const getCategoryBadgeStyle = (category: string) => {
+  switch (category) {
+    case 'Physics':
+      return 'bg-sky-100 dark:bg-sky-950/90 text-sky-900 dark:text-sky-200 border-sky-300 dark:border-sky-800 font-extrabold';
+    case 'Radiobiology':
+      return 'bg-emerald-100 dark:bg-emerald-950/90 text-emerald-900 dark:text-emerald-200 border-emerald-300 dark:border-emerald-800 font-extrabold';
+    case 'Planning':
+      return 'bg-purple-100 dark:bg-purple-950/90 text-purple-900 dark:text-purple-200 border-purple-300 dark:border-purple-800 font-extrabold';
+    case 'Brachytherapy':
+      return 'bg-rose-100 dark:bg-rose-950/90 text-rose-900 dark:text-rose-200 border-rose-300 dark:border-rose-800 font-extrabold';
+    case 'Statistics':
+      return 'bg-amber-100 dark:bg-amber-950/90 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-800 font-extrabold';
+    default:
+      return 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-200 border-slate-300 dark:border-slate-700 font-extrabold';
+  }
+};
+
 const VivaArtwork: React.FC<{ type?: string }> = ({ type }) => {
   if (type === 'roentgen') {
     return (
-      <div className="bg-bg-secondary p-4 rounded-xl border border-[var(--border-color)] my-3 flex flex-col items-center">
+      <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 my-3 flex flex-col items-center shadow-2xs text-slate-900 dark:text-slate-100">
         <svg viewBox="0 0 300 120" className="w-full max-w-xs h-auto">
-          <rect x="20" y="40" width="80" height="40" rx="6" fill="#0ea5e9" opacity="0.2" stroke="#0ea5e9" strokeWidth="2" />
-          <text x="60" y="65" textAnchor="middle" fill="currentColor" className="text-xs font-bold">X-Ray Photon</text>
-          <path d="M110 60 L180 60" stroke="#f43f5e" strokeWidth="2" strokeDasharray="4 4" markerEnd="url(#arrow)" />
-          <text x="145" y="50" textAnchor="middle" fill="currentColor" className="text-[10px]">Ionization in Air</text>
-          <circle cx="210" cy="60" r="25" fill="#10b981" opacity="0.2" stroke="#10b981" strokeWidth="2" />
-          <text x="210" y="65" textAnchor="middle" fill="currentColor" className="text-xs font-bold">2.58×10⁻⁴ C/kg</text>
+          <rect x="20" y="40" width="80" height="40" rx="6" fill="#0ea5e9" fillOpacity="0.25" stroke="#0284c7" strokeWidth="2" />
+          <text x="60" y="65" textAnchor="middle" fill="currentColor" className="text-xs font-black">X-Ray Photon</text>
+          <path d="M110 60 L180 60" stroke="#e11d48" strokeWidth="2" strokeDasharray="4 4" />
+          <text x="145" y="50" textAnchor="middle" fill="currentColor" className="text-[10px] font-bold">Ionization in Air</text>
+          <circle cx="210" cy="60" r="25" fill="#10b981" fillOpacity="0.25" stroke="#059669" strokeWidth="2" />
+          <text x="210" y="65" textAnchor="middle" fill="currentColor" className="text-xs font-black">2.58×10⁻⁴ C/kg</text>
         </svg>
-        <span className="text-[10px] text-text-muted mt-1 uppercase font-bold tracking-wider">Roentgen (R) Ionization Standard</span>
+        <span className="text-[10px] text-slate-600 dark:text-slate-400 mt-1 uppercase font-extrabold tracking-wider">Roentgen (R) Ionization Standard</span>
       </div>
     );
   }
   if (type === 'lq') {
     return (
-      <div className="bg-bg-secondary p-4 rounded-xl border border-[var(--border-color)] my-3 flex flex-col items-center">
+      <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 my-3 flex flex-col items-center shadow-2xs text-slate-900 dark:text-slate-100">
         <svg viewBox="0 0 300 130" className="w-full max-w-xs h-auto">
-          <line x1="40" y1="100" x2="280" y2="100" stroke="currentColor" strokeWidth="1.5" />
-          <line x1="40" y1="20" x2="40" y2="110" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M40 30 Q 120 40 250 95" fill="none" stroke="#0ea5e9" strokeWidth="3" />
-          <text x="150" y="122" textAnchor="middle" fill="currentColor" className="text-[10px] font-bold">Dose (Gy)</text>
-          <text x="15" y="65" textAnchor="middle" fill="currentColor" className="text-[10px] font-bold" transform="rotate(-90 15 65)">Surviving Fraction</text>
-          <text x="180" y="50" fill="#0ea5e9" className="text-[10px] font-bold">SF = e⁻(αD + βD²)</text>
+          <line x1="40" y1="100" x2="280" y2="100" stroke="currentColor" strokeWidth="2" />
+          <line x1="40" y1="20" x2="40" y2="110" stroke="currentColor" strokeWidth="2" />
+          <path d="M40 30 Q 120 40 250 95" fill="none" stroke="#0284c7" strokeWidth="3" />
+          <text x="150" y="122" textAnchor="middle" fill="currentColor" className="text-[10px] font-black">Dose (Gy)</text>
+          <text x="15" y="65" textAnchor="middle" fill="currentColor" className="text-[10px] font-black" transform="rotate(-90 15 65)">Surviving Fraction</text>
+          <text x="180" y="50" fill="#0284c7" className="text-[10px] font-black">SF = e⁻(αD + βD²)</text>
         </svg>
-        <span className="text-[10px] text-text-muted mt-1 uppercase font-bold tracking-wider">Linear-Quadratic Survival Curve</span>
+        <span className="text-[10px] text-slate-600 dark:text-slate-400 mt-1 uppercase font-extrabold tracking-wider">Linear-Quadratic Survival Curve</span>
       </div>
     );
   }
   if (type === 'cpe') {
     return (
-      <div className="bg-bg-secondary p-4 rounded-xl border border-[var(--border-color)] my-3 flex flex-col items-center">
+      <div className="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 my-3 flex flex-col items-center shadow-2xs text-slate-900 dark:text-slate-100">
         <svg viewBox="0 0 300 120" className="w-full max-w-xs h-auto">
-          <path d="M30 90 Q 90 20 160 50 Q 230 80 280 90" fill="none" stroke="#10b981" strokeWidth="3" />
-          <line x1="160" y1="20" x2="160" y2="100" stroke="#f43f5e" strokeWidth="1.5" strokeDasharray="3 3" />
-          <text x="160" y="15" textAnchor="middle" fill="#f43f5e" className="text-[10px] font-bold">dmax (CPE reached)</text>
-          <text x="90" y="70" fill="currentColor" className="text-[10px]">Build-up Region</text>
+          <path d="M30 90 Q 90 20 160 50 Q 230 80 280 90" fill="none" stroke="#059669" strokeWidth="3" />
+          <line x1="160" y1="20" x2="160" y2="100" stroke="#e11d48" strokeWidth="2" strokeDasharray="3 3" />
+          <text x="160" y="15" textAnchor="middle" fill="#e11d48" className="text-[10px] font-black">dmax (CPE reached)</text>
+          <text x="90" y="70" fill="currentColor" className="text-[10px] font-bold">Build-up Region</text>
         </svg>
-        <span className="text-[10px] text-text-muted mt-1 uppercase font-bold tracking-wider">Percentage Depth Dose & CPE</span>
+        <span className="text-[10px] text-slate-600 dark:text-slate-400 mt-1 uppercase font-extrabold tracking-wider">Percentage Depth Dose & CPE</span>
       </div>
     );
   }
@@ -966,35 +983,35 @@ const VivaDefinitionsPage: React.FC = () => {
       />
 
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-6">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-sky-50 dark:bg-sky-900/20 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-sky-100 dark:bg-sky-950/80 text-sky-800 dark:text-sky-300 border border-sky-300 dark:border-sky-800">
               <Award className="w-3.5 h-3.5" /> MD Board Exam Masterclass
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
-              <Sparkles className="w-3.5 h-3.5" /> 100 Definitions
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800">
+              <Sparkles className="w-3.5 h-3.5" /> 100 High-Yield Definitions
             </span>
           </div>
-          <h1 className="text-3xl font-black text-text-primary tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
             100 Viva Definitions in Radiation Oncology
           </h1>
-          <p className="text-sm text-text-muted mt-2 font-medium">
+          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-2 font-medium leading-relaxed">
             Comprehensive high-yield viva voce definitions, physical derivations, radiobiological principles, and examiner traps across 5 core domains.
           </p>
         </div>
       </div>
 
       {/* Search & Categories Bar */}
-      <div className="bg-bg-primary border border-[var(--border-color)] p-4 rounded-2xl shadow-sm space-y-4">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl shadow-xs space-y-4">
         <div className="relative">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
           <input 
             type="text" 
             value={search} 
             onChange={e => setSearch(e.target.value)}
             placeholder="Search by term, definition number (e.g., '38'), or keyword (e.g., 'LET', 'BED', 'Point A')..."
-            className="w-full pl-10 pr-4 py-3 bg-bg-secondary border border-[var(--border-color)] rounded-xl text-sm text-text-primary placeholder-text-muted outline-none focus:border-sky-500 transition-colors font-medium"
+            className="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-xl text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition-all font-medium"
           />
         </div>
 
@@ -1003,10 +1020,10 @@ const VivaDefinitionsPage: React.FC = () => {
             <button
               key={cat.id}
               onClick={() => setCategory(cat.id)}
-              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all border ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all border ${
                 category === cat.id
-                  ? 'bg-sky-500 text-white border-sky-600 shadow-sm'
-                  : 'bg-bg-secondary text-text-secondary border-[var(--border-color)] hover:border-slate-300 dark:hover:border-slate-700'
+                  ? 'bg-sky-600 text-white border-sky-600 shadow-xs'
+                  : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700/80'
               }`}
             >
               {cat.icon}
@@ -1017,12 +1034,12 @@ const VivaDefinitionsPage: React.FC = () => {
       </div>
 
       {/* Results Count */}
-      <div className="flex items-center justify-between text-xs font-bold text-text-muted px-1">
+      <div className="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 px-1">
         <span>Showing {filteredItems.length} of {VIVA_DATA.length} definitions</span>
         {search && (
           <button 
             onClick={() => setSearch('')}
-            className="text-sky-500 hover:underline"
+            className="text-sky-600 dark:text-sky-400 hover:underline font-bold"
           >
             Clear search
           </button>
@@ -1037,10 +1054,10 @@ const VivaDefinitionsPage: React.FC = () => {
             <motion.div 
               layout
               key={item.id}
-              className={`bg-bg-primary border rounded-2xl transition-all shadow-sm overflow-hidden flex flex-col ${
+              className={`bg-white dark:bg-slate-900 border rounded-2xl transition-all shadow-xs overflow-hidden flex flex-col group ${
                 isOpen 
-                  ? 'border-sky-400 dark:border-sky-600 ring-2 ring-sky-400/20 md:col-span-2' 
-                  : 'border-[var(--border-color)] hover:border-slate-300 dark:hover:border-slate-700'
+                  ? 'border-sky-500 dark:border-sky-500 ring-2 ring-sky-500/20 md:col-span-2 shadow-md' 
+                  : 'border-slate-200 dark:border-slate-800 hover:border-sky-400 dark:hover:border-sky-600 hover:shadow-sm'
               }`}
             >
               <div 
@@ -1048,27 +1065,31 @@ const VivaDefinitionsPage: React.FC = () => {
                 className="p-5 cursor-pointer flex items-start justify-between gap-4 select-none"
               >
                 <div className="flex items-start gap-3.5">
-                  <div className="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-900/30 text-sky-600 dark:text-sky-400 font-mono text-xs font-black flex items-center justify-center border border-sky-200 dark:border-sky-800 flex-shrink-0 mt-0.5">
+                  <div className="w-10 h-10 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 font-mono text-xs sm:text-sm font-black flex items-center justify-center border border-sky-200 dark:border-sky-800 flex-shrink-0 mt-0.5 shadow-2xs">
                     {item.number}
                   </div>
                   <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-text-muted bg-bg-secondary px-2 py-0.5 rounded border border-[var(--border-color)]">
+                    <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                      <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded border ${getCategoryBadgeStyle(item.category)}`}>
                         {item.category}
                       </span>
                       {item.hasArtwork && (
-                        <span className="text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 px-2 py-0.5 rounded border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
+                        <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/80 px-2.5 py-0.5 rounded border border-emerald-300 dark:border-emerald-800 flex items-center gap-1">
                           <Sparkles className="w-3 h-3" /> Illustrated
                         </span>
                       )}
                     </div>
-                    <h3 className="text-base font-bold text-text-primary tracking-tight leading-snug">{item.title}</h3>
-                    <p className="text-xs text-text-secondary mt-1 font-medium leading-relaxed">{item.definition}</p>
+                    <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100 tracking-tight leading-snug group-hover:text-sky-600 dark:group-hover:text-sky-400">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 mt-1.5 font-medium leading-relaxed">
+                      {item.definition}
+                    </p>
                   </div>
                 </div>
 
-                <div className={`w-7 h-7 rounded-full flex items-center justify-center bg-bg-secondary text-text-muted transition-transform flex-shrink-0 ${isOpen ? 'rotate-180 bg-sky-50 dark:bg-sky-900/20 text-sky-500' : ''}`}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-transform flex-shrink-0 ${isOpen ? 'rotate-180 bg-sky-100 dark:bg-sky-950/80 text-sky-600 dark:text-sky-400' : ''}`}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>
                 </div>
               </div>
 
@@ -1078,33 +1099,33 @@ const VivaDefinitionsPage: React.FC = () => {
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    className="border-t border-[var(--border-color)] px-5 pb-5 pt-4 space-y-4 bg-bg-secondary/30"
+                    className="border-t border-slate-200 dark:border-slate-800 px-5 pb-5 pt-4 space-y-4 bg-slate-50/80 dark:bg-slate-950/50"
                   >
                     {item.hasArtwork && <VivaArtwork type={item.artworkType} />}
 
                     <div>
-                      <h4 className="text-[10px] font-black uppercase tracking-widest text-text-muted mb-1.5 flex items-center gap-1.5">
-                        <BookOpen className="w-3.5 h-3.5 text-sky-500" /> Explanation & Derivation
+                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
+                        <BookOpen className="w-4 h-4 text-sky-600 dark:text-sky-400" /> Explanation & Derivation
                       </h4>
-                      <p className="text-xs text-text-secondary leading-relaxed bg-bg-primary p-3.5 rounded-xl border border-[var(--border-color)] font-medium">
+                      <p className="text-xs sm:text-sm text-slate-900 dark:text-slate-100 leading-relaxed bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 font-normal shadow-2xs">
                         {item.explanation}
                       </p>
                     </div>
 
                     <div>
-                      <h4 className="text-[10px] font-black uppercase tracking-widest text-sky-600 dark:text-sky-400 mb-1.5 flex items-center gap-1.5">
-                        <Target className="w-3.5 h-3.5" /> Clinical Relevance & Application
+                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-sky-800 dark:text-sky-300 mb-1.5 flex items-center gap-1.5">
+                        <Target className="w-4 h-4" /> Clinical Relevance & Application
                       </h4>
-                      <p className="text-xs text-text-secondary leading-relaxed bg-sky-50 dark:bg-sky-900/10 p-3.5 rounded-xl border border-sky-100 dark:border-sky-800 font-medium">
+                      <p className="text-xs sm:text-sm text-sky-950 dark:text-sky-100 leading-relaxed bg-sky-50 dark:bg-sky-950/50 p-4 rounded-xl border border-sky-200 dark:border-sky-800/80 font-normal shadow-2xs">
                         {item.clinicalRelevance}
                       </p>
                     </div>
 
-                    <div className="bg-amber-50 dark:bg-amber-900/10 border border-amber-200 dark:border-amber-800 p-3.5 rounded-xl">
-                      <h4 className="text-[10px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400 mb-1 flex items-center gap-1.5">
-                        <HelpCircle className="w-3.5 h-3.5" /> Viva Examiner Tip & Traps
+                    <div className="bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800/80 p-4 rounded-xl shadow-2xs">
+                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1 flex items-center gap-1.5">
+                        <HelpCircle className="w-4 h-4" /> Viva Examiner Tip & Traps
                       </h4>
-                      <p className="text-xs text-amber-900 dark:text-amber-300 font-semibold leading-relaxed">
+                      <p className="text-xs sm:text-sm text-amber-950 dark:text-amber-100 font-medium leading-relaxed">
                         {item.vivaTip}
                       </p>
                     </div>
@@ -1117,10 +1138,10 @@ const VivaDefinitionsPage: React.FC = () => {
       </div>
 
       {filteredItems.length === 0 && (
-        <div className="text-center py-16 bg-bg-primary rounded-3xl border border-[var(--border-color)]">
-          <Search className="w-10 h-10 text-text-muted mx-auto mb-3" />
-          <h3 className="text-base font-bold text-text-primary">No definitions found</h3>
-          <p className="text-xs text-text-muted mt-1">Try adjusting your search terms or category filter.</p>
+        <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">
+          <Search className="w-10 h-10 text-slate-400 dark:text-slate-500 mx-auto mb-3" />
+          <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">No definitions found</h3>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">Try adjusting your search terms or category filter.</p>
         </div>
       )}
     </div>

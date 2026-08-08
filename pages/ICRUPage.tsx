@@ -757,13 +757,13 @@ const ICRUPage: React.FC = () => {
   const filteredQA = EXAM_QA.filter(q => selectedDifficulty === 'All' || q.difficulty === selectedDifficulty);
 
   const DIFF_STYLE: Record<string, string> = {
-    Basic: 'bg-emerald-100 text-emerald-700',
-    Intermediate: 'bg-amber-100 text-amber-700',
-    Advanced: 'bg-red-100 text-red-700',
+    Basic: 'bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-800 font-extrabold',
+    Intermediate: 'bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800 font-extrabold',
+    Advanced: 'bg-red-100 dark:bg-red-950 text-red-900 dark:text-red-200 border border-red-300 dark:border-red-800 font-extrabold',
   };
 
   return (
-    <div className="min-h-screen bg-bg-secondary pb-24 relative text-text-primary">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-24 relative text-slate-900 dark:text-slate-100 font-sans">
 
       {/* ── QUICK REF PANEL ── */}
       <KeyFactsSidebar 
@@ -776,25 +776,27 @@ const ICRUPage: React.FC = () => {
       
 
       {/* ── STICKY HEADER ── */}
-      <div className="sticky top-0 z-20 bg-bg-primary border-b border-[var(--border-color)] shadow-sm pb-2" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
-        <div className="px-3 py-2.5 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-blue-700 flex items-center justify-center shadow-sm">
-            <Book className="w-5 h-5 text-text-primary" />
+      <div className="sticky top-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-xs pb-2" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
+        <div className="px-4 py-3 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-blue-600 dark:bg-sky-600 flex items-center justify-center shadow-xs flex-shrink-0">
+            <Book className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-base font-black leading-tight text-text-primary">ICRU Reporting Standards</h1>
-            <p className="text-xs text-text-muted font-semibold uppercase tracking-widest">
+            <h1 className="text-lg font-black leading-tight text-slate-900 dark:text-slate-100 tracking-tight">ICRU Reporting Standards</h1>
+            <p className="text-xs text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider">
               Reports 50 · 62 · 71 · 78 · 83 · 89 · 91 · 95 · TG-263
             </p>
           </div>
         </div>
 
         {/* Tab bar */}
-        <div className="flex border-t border-slate-100">
+        <div className="flex border-t border-slate-200 dark:border-slate-800">
           {(['Reports', 'Hierarchy', 'TG263', 'ExamQA'] as PageTab[]).map(t => (
             <button key={t} onClick={() => setPageTab(t)}
-              className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider transition border-b-2 ${
-                pageTab === t ? 'border-blue-700 text-blue-700' : 'border-transparent text-text-secondary hover:text-slate-600'
+              className={`flex-1 py-2.5 text-xs font-black uppercase tracking-wider transition border-b-2 ${
+                pageTab === t 
+                  ? 'border-blue-600 dark:border-sky-400 text-blue-700 dark:text-sky-400 bg-blue-50/50 dark:bg-sky-950/30' 
+                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               {t === 'ExamQA' ? 'Exam Q&A' : t}
@@ -807,16 +809,16 @@ const ICRUPage: React.FC = () => {
           TAB: Reports
       ════════════════════════════════════════════════════════════════ */}
       {pageTab === 'Reports' && (
-        <div className="px-3 pt-3 space-y-3">
+        <div className="px-4 pt-4 space-y-4 max-w-5xl mx-auto">
 
           {/* Report selector */}
-          <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
             {ICRU_REPORTS.map(r => (
               <button key={r.id} onClick={() => setActiveReportId(r.id)}
-                className={`flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider border transition-all ${
+                className={`flex-shrink-0 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider border transition-all ${
                   activeReportId === r.id
-                    ? `${r.color} text-text-primary border-transparent shadow-sm`
-                    : 'bg-bg-primary border-[var(--border-color)] text-text-muted hover:border-slate-400'
+                    ? `${r.color} text-white border-transparent shadow-xs`
+                    : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
               >
                 ICRU {r.number}
@@ -828,53 +830,53 @@ const ICRUPage: React.FC = () => {
           <AnimatePresence mode="wait">
             <motion.div key={activeReportId}
               initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-              className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-3"
+              className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-xs"
             >
-              <div className="flex items-start justify-between gap-2 mb-2">
+              <div className="flex items-start justify-between gap-2 mb-3">
                 <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className={`text-[11px] font-black px-2 py-0.5 rounded text-text-primary ${activeReport.color}`}>
+                  <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                    <span className={`text-[11px] font-black px-2.5 py-1 rounded-md text-white ${activeReport.color}`}>
                       ICRU {activeReport.number} · {activeReport.year}
                     </span>
-                    <span className="text-[11px] text-text-muted font-bold border border-[var(--border-color)] px-2 py-0.5 rounded">
+                    <span className="text-[11px] text-slate-800 dark:text-slate-200 font-extrabold border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md">
                       {activeReport.modality}
                     </span>
                   </div>
-                  <h2 className="text-sm font-black text-text-primary">{activeReport.title}</h2>
-                  <p className="text-[11px] text-text-muted mt-0.5">{activeReport.subtitle}</p>
+                  <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-slate-100">{activeReport.title}</h2>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium mt-0.5">{activeReport.subtitle}</p>
                 </div>
               </div>
-              <div className="bg-bg-secondary rounded-lg px-2.5 py-1.5 text-xs text-slate-600">
-                <span className="font-bold text-text-primary">Focus: </span>{activeReport.focus}
+              <div className="bg-slate-100 dark:bg-slate-950 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 font-medium">
+                <span className="font-extrabold text-slate-900 dark:text-slate-100">Focus: </span>{activeReport.focus}
               </div>
             </motion.div>
           </AnimatePresence>
 
           {/* Concepts */}
-          <div className="space-y-2">
-            <p className="text-[11px] font-black uppercase tracking-widest text-text-muted px-1">
+          <div className="space-y-2.5">
+            <p className="text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 px-1">
               Key Concepts — {activeReport.concepts.length} definitions
             </p>
             {activeReport.concepts.map(c => {
               const isExpanded = expandedConcepts.has(c.abbr + activeReportId);
               return (
-                <div key={c.abbr} className="bg-bg-primary rounded-xl border border-[var(--border-color)]">
+                <div key={c.abbr} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs overflow-hidden">
                   <button
                     onClick={() => toggleConcept(c.abbr + activeReportId)}
-                    className="w-full text-left px-3 py-2.5 flex items-start gap-2.5"
+                    className="w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
                   >
-                    <span className={`flex-shrink-0 text-[11px] font-black px-2 py-0.5 rounded text-text-primary mt-0.5 ${activeReport.color}`}>
+                    <span className={`flex-shrink-0 text-xs font-black px-2.5 py-1 rounded-md text-white mt-0.5 ${activeReport.color}`}>
                       {c.abbr}
                     </span>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-bold text-text-primary">{c.full}</p>
+                      <p className="text-sm font-extrabold text-slate-900 dark:text-slate-100">{c.full}</p>
                       {c.tg263 && (
-                        <p className="text-[11px] text-text-secondary font-mono mt-0.5">TG-263: {c.tg263}</p>
+                        <p className="text-xs text-sky-700 dark:text-sky-400 font-mono font-bold mt-0.5">TG-263: {c.tg263}</p>
                       )}
                     </div>
                     {isExpanded
-                      ? <ChevronUp className="w-3.5 h-3.5 text-text-secondary flex-shrink-0 mt-1" />
-                      : <ChevronDown className="w-3.5 h-3.5 text-text-secondary flex-shrink-0 mt-1" />
+                      ? <ChevronUp className="w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0 mt-1" />
+                      : <ChevronDown className="w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0 mt-1" />
                     }
                   </button>
 
@@ -886,16 +888,16 @@ const ICRUPage: React.FC = () => {
                         exit={{ height: 0, opacity: 0 }}
                         className="overflow-hidden"
                       >
-                        <div className="px-3 pb-3 space-y-2 border-t border-slate-100">
-                          <p className="text-[11px] text-slate-600 leading-relaxed mt-2">{c.desc}</p>
+                        <div className="px-4 pb-4 space-y-2.5 border-t border-slate-200 dark:border-slate-800 pt-3 bg-slate-50/50 dark:bg-slate-950/30">
+                          <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium leading-relaxed">{c.desc}</p>
                           {c.formula && (
-                            <div className="bg-bg-secondary text-emerald-700 font-mono text-xs rounded-lg px-3 py-2 leading-relaxed whitespace-pre-line">
+                            <div className="bg-slate-100 dark:bg-slate-950 border border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-300 font-mono text-xs font-bold rounded-xl px-3.5 py-2.5 leading-relaxed whitespace-pre-line shadow-2xs">
                               {c.formula}
                             </div>
                           )}
                           {c.clinicalNote && (
-                            <div className="bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 text-xs text-amber-800 leading-relaxed">
-                              <span className="font-black text-amber-700">Clinical: </span>{c.clinicalNote}
+                            <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800/80 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-amber-950 dark:text-amber-200 leading-relaxed font-medium">
+                              <span className="font-extrabold text-amber-800 dark:text-amber-300">Clinical Note: </span>{c.clinicalNote}
                             </div>
                           )}
                         </div>
@@ -909,17 +911,17 @@ const ICRUPage: React.FC = () => {
 
           {/* Key Changes */}
           {activeReport.keyChanges && (
-            <div className="bg-bg-primary rounded-xl border border-emerald-200 p-3">
-              <div className="flex items-center gap-2 mb-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                <p className="text-[11px] font-black uppercase tracking-widest text-emerald-700">
+            <div className="bg-emerald-50/70 dark:bg-emerald-950/30 rounded-2xl border border-emerald-300 dark:border-emerald-800 p-4 shadow-2xs">
+              <div className="flex items-center gap-2 mb-2.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                <p className="text-xs font-black uppercase tracking-widest text-emerald-900 dark:text-emerald-200">
                   Key Changes / Significance
                 </p>
               </div>
-              <ul className="space-y-1.5">
+              <ul className="space-y-2">
                 {activeReport.keyChanges.map((kc, i) => (
-                  <li key={i} className="text-[11px] text-text-primary flex gap-2">
-                    <span className="text-emerald-500 flex-shrink-0">▸</span>{kc}
+                  <li key={i} className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium flex gap-2 leading-relaxed">
+                    <span className="text-emerald-600 dark:text-emerald-400 font-bold flex-shrink-0">▸</span>{kc}
                   </li>
                 ))}
               </ul>
@@ -928,17 +930,17 @@ const ICRUPage: React.FC = () => {
 
           {/* Pitfalls */}
           {activeReport.pitfalls && (
-            <div className="bg-bg-primary rounded-xl border border-red-200 p-3">
-              <div className="flex items-center gap-2 mb-2">
-                <AlertCircle className="w-3.5 h-3.5 text-red-600" />
-                <p className="text-[11px] font-black uppercase tracking-widest text-red-700">
+            <div className="bg-red-50/70 dark:bg-red-950/30 rounded-2xl border border-red-300 dark:border-red-800 p-4 shadow-2xs">
+              <div className="flex items-center gap-2 mb-2.5">
+                <AlertCircle className="w-4 h-4 text-red-700 dark:text-red-400" />
+                <p className="text-xs font-black uppercase tracking-widest text-red-900 dark:text-red-200">
                   Common Pitfalls & Exam Traps
                 </p>
               </div>
-              <ul className="space-y-1.5">
+              <ul className="space-y-2">
                 {activeReport.pitfalls.map((p, i) => (
-                  <li key={i} className="text-[11px] text-text-primary flex gap-2">
-                    <span className="text-red-400 flex-shrink-0">▸</span>{p}
+                  <li key={i} className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium flex gap-2 leading-relaxed">
+                    <span className="text-red-600 dark:text-red-400 font-bold flex-shrink-0">▸</span>{p}
                   </li>
                 ))}
               </ul>
@@ -951,26 +953,26 @@ const ICRUPage: React.FC = () => {
           TAB: Volume Hierarchy Visualiser
       ════════════════════════════════════════════════════════════════ */}
       {pageTab === 'Hierarchy' && (
-        <div className="px-3 pt-3 space-y-4">
+        <div className="px-4 pt-4 space-y-4 max-w-5xl mx-auto">
 
           {/* Visual hierarchy */}
-          <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-4">
-            <p className="text-[11px] font-black uppercase tracking-widest text-text-muted mb-4">Volume Hierarchy (ICRU 62)</p>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
+            <p className="text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 mb-4">Volume Hierarchy (ICRU 62)</p>
             <div className="space-y-3">
               {HIERARCHY_VOLUMES.map((vol, i) => (
                 <div key={vol.abbr} className="flex items-center gap-3">
                   <div className="w-14 flex-shrink-0 text-right">
-                    <span className="text-[11px] font-black" style={{ color: vol.color }}>{vol.abbr}</span>
+                    <span className="text-xs font-black" style={{ color: vol.color }}>{vol.abbr}</span>
                   </div>
-                  <div className="flex-1 bg-white rounded-full h-6 overflow-hidden">
+                  <div className="flex-1 bg-slate-100 dark:bg-slate-800 rounded-full h-7 overflow-hidden border border-slate-200 dark:border-slate-700">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${vol.width}%` }}
                       transition={{ delay: i * 0.1, duration: 0.5 }}
-                      className="h-full rounded-full flex items-center px-2"
+                      className="h-full rounded-full flex items-center px-3"
                       style={{ backgroundColor: vol.color }}
                     >
-                      <span className="text-[11px] font-black text-text-primary truncate">{vol.formula}</span>
+                      <span className="text-xs font-extrabold text-white truncate drop-shadow-xs">{vol.formula}</span>
                     </motion.div>
                   </div>
                 </div>
@@ -978,82 +980,82 @@ const ICRUPage: React.FC = () => {
             </div>
 
             {/* Margin arrows */}
-            <div className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 gap-2">
+            <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
-                { from: 'CTV → ITV', label: 'Internal Margin (IM)', color: 'text-amber-600', bg: 'bg-amber-50 border-amber-200' },
-                { from: 'ITV → PTV', label: 'Setup Margin (SM)', color: 'text-blue-600', bg: 'bg-blue-50 border-blue-200' },
-                { from: 'OAR → PRV', label: 'PRV Margin', color: 'text-violet-600', bg: 'bg-violet-50 border-violet-200' },
-                { from: 'van Herk', label: 'SM = 2.5Σ + 0.7σ', color: 'text-slate-600', bg: 'bg-bg-secondary border-[var(--border-color)]' },
+                { from: 'CTV → ITV', label: 'Internal Margin (IM)', color: 'text-amber-800 dark:text-amber-300', bg: 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-800' },
+                { from: 'ITV → PTV', label: 'Setup Margin (SM)', color: 'text-blue-800 dark:text-blue-300', bg: 'bg-blue-50 dark:bg-blue-950/50 border-blue-300 dark:border-blue-800' },
+                { from: 'OAR → PRV', label: 'PRV Margin', color: 'text-violet-800 dark:text-violet-300', bg: 'bg-violet-50 dark:bg-violet-950/50 border-violet-300 dark:border-violet-800' },
+                { from: 'van Herk', label: 'SM = 2.5Σ + 0.7σ', color: 'text-slate-800 dark:text-slate-200', bg: 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700' },
               ].map((item, i) => (
-                <div key={i} className={`rounded-lg border px-2.5 py-2 ${item.bg}`}>
-                  <p className={`text-[11px] font-black uppercase ${item.color}`}>{item.from}</p>
-                  <p className={`text-xs font-bold ${item.color}`}>{item.label}</p>
+                <div key={i} className={`rounded-xl border px-3 py-2.5 ${item.bg}`}>
+                  <p className={`text-xs font-black uppercase tracking-wider ${item.color}`}>{item.from}</p>
+                  <p className={`text-xs sm:text-sm font-extrabold ${item.color}`}>{item.label}</p>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Nested visualisation (concentric circles concept) */}
-          <div className="bg-bg-secondary text-text-primary rounded-xl p-4">
-            <p className="text-[11px] font-black uppercase tracking-widest text-text-muted mb-4">Target Volume Nesting (Conceptual)</p>
+          <div className="bg-slate-900 text-slate-100 rounded-2xl p-5 shadow-xs border border-slate-800">
+            <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">Target Volume Nesting (Conceptual)</p>
             <div className="flex items-center justify-center py-4">
               <div className="relative flex items-center justify-center" style={{ width: 240, height: 240 }}>
                 {/* Irradiated Vol */}
-                <div className="absolute rounded-full border-2 border-dashed border-slate-600 flex items-center justify-center"
+                <div className="absolute rounded-full border-2 border-dashed border-slate-500 flex items-center justify-center"
                   style={{ width: 230, height: 230 }}>
-                  <span className="absolute bottom-3 text-[11px] text-text-muted font-bold">IV</span>
+                  <span className="absolute bottom-3 text-xs text-slate-400 font-extrabold">IV</span>
                 </div>
                 {/* Treated Vol */}
-                <div className="absolute rounded-full border-2 border-slate-500 flex items-center justify-center"
+                <div className="absolute rounded-full border-2 border-slate-400 flex items-center justify-center"
                   style={{ width: 190, height: 190 }}>
-                  <span className="absolute bottom-2 text-[11px] text-text-secondary font-bold">TV</span>
+                  <span className="absolute bottom-2 text-xs text-slate-300 font-extrabold">TV</span>
                 </div>
                 {/* PTV */}
-                <div className="absolute rounded-full border-2 border-blue-500 bg-blue-950/30"
+                <div className="absolute rounded-full border-2 border-blue-400 bg-blue-950/40"
                   style={{ width: 155, height: 155 }}>
                 </div>
-                <span className="absolute text-[11px] text-blue-600 font-black" style={{ bottom: 55, left: 30 }}>PTV</span>
+                <span className="absolute text-xs text-blue-300 font-black" style={{ bottom: 55, left: 30 }}>PTV</span>
                 {/* ITV */}
-                <div className="absolute rounded-full border-2 border-amber-500 bg-amber-950/20"
+                <div className="absolute rounded-full border-2 border-amber-400 bg-amber-950/30"
                   style={{ width: 120, height: 120 }}>
                 </div>
-                <span className="absolute text-[11px] text-amber-600 font-black" style={{ bottom: 72, left: 47 }}>ITV</span>
+                <span className="absolute text-xs text-amber-300 font-black" style={{ bottom: 72, left: 47 }}>ITV</span>
                 {/* CTV */}
-                <div className="absolute rounded-full border-2 border-orange-500 bg-orange-950/30"
+                <div className="absolute rounded-full border-2 border-orange-400 bg-orange-950/40"
                   style={{ width: 88, height: 88 }}>
                 </div>
-                <span className="absolute text-[11px] text-orange-400 font-black" style={{ bottom: 88, left: 62 }}>CTV</span>
+                <span className="absolute text-xs text-orange-300 font-black" style={{ bottom: 88, left: 62 }}>CTV</span>
                 {/* GTV */}
-                <div className="absolute rounded-full border-2 border-red-500 bg-red-800/50"
+                <div className="absolute rounded-full border-2 border-red-500 bg-red-800/60"
                   style={{ width: 58, height: 58 }}>
                 </div>
-                <span className="absolute text-[11px] text-red-300 font-black text-center" style={{ bottom: 103, left: 77 }}>GTV</span>
+                <span className="absolute text-xs text-red-200 font-black text-center" style={{ bottom: 103, left: 77 }}>GTV</span>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2 mt-2">
+            <div className="grid grid-cols-2 gap-3 mt-2">
               {[
-                { abbr: 'IM', desc: 'CTV→ITV: physiological', color: 'text-amber-600' },
-                { abbr: 'SM', desc: 'ITV→PTV: setup uncertainty', color: 'text-blue-600' },
-                { abbr: 'TV', desc: '95% isodose surface', color: 'text-text-secondary' },
-                { abbr: 'IV', desc: '≥50% Rx isodose bath', color: 'text-text-muted' },
+                { abbr: 'IM', desc: 'CTV→ITV: physiological', color: 'text-amber-400' },
+                { abbr: 'SM', desc: 'ITV→PTV: setup uncertainty', color: 'text-blue-400' },
+                { abbr: 'TV', desc: '95% isodose surface', color: 'text-slate-300' },
+                { abbr: 'IV', desc: '≥50% Rx isodose bath', color: 'text-slate-400' },
               ].map((item, i) => (
                 <div key={i} className="flex gap-2 text-xs">
-                  <span className={`font-black w-5 ${item.color}`}>{item.abbr}</span>
-                  <span className="text-text-secondary">{item.desc}</span>
+                  <span className={`font-black w-6 ${item.color}`}>{item.abbr}</span>
+                  <span className="text-slate-300 font-medium">{item.desc}</span>
                 </div>
               ))}
             </div>
           </div>
 
           {/* SBRT vs CFRT comparison */}
-          <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-3">
-            <p className="text-[11px] font-black uppercase tracking-widest text-text-muted mb-3">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs">
+            <p className="text-xs font-black uppercase tracking-widest text-slate-600 dark:text-slate-400 mb-3">
               Conventional RT vs SBRT — Reporting Differences
             </p>
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div>
-                <p className="font-black text-text-primary mb-1.5 border-b border-slate-100 pb-1">Conventional IMRT (ICRU 83)</p>
-                <ul className="space-y-1 text-slate-600">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+              <div className="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                <p className="font-extrabold text-slate-900 dark:text-slate-100 mb-2 border-b border-slate-200 dark:border-slate-800 pb-1">Conventional IMRT (ICRU 83)</p>
+                <ul className="space-y-1.5 text-slate-800 dark:text-slate-200 font-medium">
                   <li>▸ D95%–D100% within ±5% of Rx</li>
                   <li>▸ D2% (near-max) ≤107% Rx</li>
                   <li>▸ CI ≈ 1.0–1.2 (tight conformity)</li>
@@ -1062,9 +1064,9 @@ const ICRUPage: React.FC = () => {
                   <li>▸ Report D50%, D2%, D98%</li>
                 </ul>
               </div>
-              <div>
-                <p className="font-black text-text-primary mb-1.5 border-b border-slate-100 pb-1">SBRT (ICRU 91)</p>
-                <ul className="space-y-1 text-slate-600">
+              <div className="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                <p className="font-extrabold text-slate-900 dark:text-slate-100 mb-2 border-b border-slate-200 dark:border-slate-800 pb-1">SBRT (ICRU 91)</p>
+                <ul className="space-y-1.5 text-slate-800 dark:text-slate-200 font-medium">
                   <li>▸ D95% ≥ 100% Rx (RTOG)</li>
                   <li>▸ Hotspot within GTV = therapeutic</li>
                   <li>▸ Paddick CI &gt; 0.7</li>
@@ -1082,27 +1084,27 @@ const ICRUPage: React.FC = () => {
           TAB: TG-263 Nomenclature
       ════════════════════════════════════════════════════════════════ */}
       {pageTab === 'TG263' && (
-        <div className="px-3 pt-3 space-y-3">
-          <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] p-3">
-            <p className="text-xs font-semibold text-slate-600 leading-relaxed">
+        <div className="px-4 pt-4 space-y-4 max-w-5xl mx-auto">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+            <p className="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 leading-relaxed">
               AAPM TG-263 (2018) provides standardised nomenclature for radiotherapy structure names across all TPS.
               Consistent naming enables automated constraint checking, multi-institutional studies, and AI-based contouring.
             </p>
           </div>
 
-          <div className="bg-bg-primary rounded-xl border border-[var(--border-color)] overflow-hidden">
-            <div className="px-3 py-2 bg-bg-secondary border-b border-slate-100">
-              <p className="text-[11px] font-black uppercase tracking-widest text-text-muted">Structure → TG-263 Standard Name</p>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
+            <div className="px-4 py-3 bg-slate-100 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+              <p className="text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-300">Structure → TG-263 Standard Name</p>
             </div>
-            <div className="divide-y divide-slate-50">
+            <div className="divide-y divide-slate-200 dark:divide-slate-800">
               {TG263_NAMES.map((item, i) => (
-                <div key={i} className="px-3 py-2.5 flex items-start gap-3">
+                <div key={i} className="px-4 py-3 flex items-start gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-bold text-text-primary">{item.structure}</p>
-                    <p className="text-[11px] text-text-secondary mt-0.5 italic">{item.notes}</p>
+                    <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100">{item.structure}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 font-medium">{item.notes}</p>
                   </div>
                   <div className="flex-shrink-0 text-right">
-                    <p className="text-xs font-mono font-black text-blue-700">{item.tg263}</p>
+                    <p className="text-xs sm:text-sm font-mono font-black text-blue-700 dark:text-sky-400 bg-blue-50 dark:bg-sky-950/60 px-2.5 py-1 rounded-md border border-blue-200 dark:border-sky-800">{item.tg263}</p>
                   </div>
                 </div>
               ))}
@@ -1110,8 +1112,8 @@ const ICRUPage: React.FC = () => {
           </div>
 
           {/* TG-263 rules */}
-          <div className="bg-bg-secondary text-text-primary rounded-xl p-3">
-            <p className="text-[11px] font-black uppercase tracking-widest text-text-muted mb-2">TG-263 Naming Rules</p>
+          <div className="bg-slate-100 dark:bg-slate-900 text-slate-900 dark:text-slate-100 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-xs">
+            <p className="text-xs font-black uppercase tracking-widest text-slate-700 dark:text-slate-300 mb-3">TG-263 Naming Rules</p>
             {[
               'Laterality: always append _R or _L (never omit for paired structures)',
               'No spaces, no special characters, CamelCase for compound names',
@@ -1121,9 +1123,9 @@ const ICRUPage: React.FC = () => {
               'Time points: suffix _[ISO8601date] for adaptive structure versioning',
               'Avoid abbreviations: "SC" is not acceptable; use "SpinalCord"',
             ].map((rule, i) => (
-              <div key={i} className="flex gap-2 text-xs mb-1.5">
-                <span className="text-blue-600 flex-shrink-0">{i+1}.</span>
-                <span className="text-text-secondary">{rule}</span>
+              <div key={i} className="flex gap-2 text-xs sm:text-sm mb-2">
+                <span className="text-blue-600 dark:text-sky-400 font-bold flex-shrink-0">{i+1}.</span>
+                <span className="text-slate-800 dark:text-slate-200 font-medium">{rule}</span>
               </div>
             ))}
           </div>
@@ -1134,15 +1136,15 @@ const ICRUPage: React.FC = () => {
           TAB: Exam Q&A
       ════════════════════════════════════════════════════════════════ */}
       {pageTab === 'ExamQA' && (
-        <div className="px-3 pt-3 space-y-3">
+        <div className="px-4 pt-4 space-y-4 max-w-5xl mx-auto">
           {/* Difficulty filter */}
-          <div className="flex gap-1.5 flex-wrap">
+          <div className="flex gap-2 flex-wrap">
             {(['All', 'Basic', 'Intermediate', 'Advanced'] as const).map(d => (
               <button key={d} onClick={() => setSelectedDifficulty(d)}
-                className={`text-xs font-bold px-3 py-1 rounded-lg border transition ${
+                className={`text-xs font-extrabold px-3.5 py-1.5 rounded-xl border transition ${
                   selectedDifficulty === d
-                    ? 'bg-blue-700 text-text-primary border-blue-700'
-                    : 'bg-bg-primary border-[var(--border-color)] text-slate-600 hover:border-slate-400'
+                    ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
+                    : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-slate-400'
                 }`}
               >
                 {d} {d === 'All' ? `(${EXAM_QA.length})` : `(${EXAM_QA.filter(q => q.difficulty === d).length})`}
@@ -1150,28 +1152,28 @@ const ICRUPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-3">
             {filteredQA.map((item, i) => {
               const globalIdx = EXAM_QA.indexOf(item);
               const isExpanded = expandedQA.has(globalIdx);
               return (
-                <div key={i} className="bg-bg-primary rounded-xl border border-[var(--border-color)]">
+                <div key={i} className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs overflow-hidden">
                   <button
                     onClick={() => toggleQA(globalIdx)}
-                    className="w-full text-left px-3 py-3 flex items-start gap-2.5"
+                    className="w-full text-left px-4 py-3.5 flex items-start gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
                   >
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1 flex-wrap">
-                        <span className={`text-[11px] font-black px-1.5 py-0.5 rounded ${DIFF_STYLE[item.difficulty]}`}>
+                      <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                        <span className={`text-[11px] px-2 py-0.5 rounded-md ${DIFF_STYLE[item.difficulty]}`}>
                           {item.difficulty}
                         </span>
-                        <span className="text-[11px] text-text-secondary font-bold">{item.report}</span>
+                        <span className="text-xs text-slate-600 dark:text-slate-400 font-extrabold">{item.report}</span>
                       </div>
-                      <p className="text-xs font-semibold text-text-primary leading-snug">{item.q}</p>
+                      <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 leading-snug">{item.q}</p>
                     </div>
                     {isExpanded
-                      ? <ChevronUp className="w-3.5 h-3.5 text-text-secondary flex-shrink-0 mt-1" />
-                      : <ChevronDown className="w-3.5 h-3.5 text-text-secondary flex-shrink-0 mt-1" />
+                      ? <ChevronUp className="w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0 mt-1" />
+                      : <ChevronDown className="w-4 h-4 text-slate-500 dark:text-slate-400 flex-shrink-0 mt-1" />
                     }
                   </button>
 
@@ -1183,8 +1185,8 @@ const ICRUPage: React.FC = () => {
                         exit={{ height: 0, opacity: 0 }}
                         className="overflow-hidden"
                       >
-                        <div className="px-3 pb-3 border-t border-slate-100">
-                          <p className="text-[11px] text-text-primary leading-relaxed mt-2 whitespace-pre-line">{item.a}</p>
+                        <div className="px-4 pb-4 border-t border-slate-200 dark:border-slate-800 pt-3 bg-slate-50/50 dark:bg-slate-950/30">
+                          <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 font-medium leading-relaxed whitespace-pre-line">{item.a}</p>
                         </div>
                       </motion.div>
                     )}
@@ -1197,10 +1199,10 @@ const ICRUPage: React.FC = () => {
       )}
 
       {/* ── FOOTER ── */}
-      <div className="px-3 pt-4 pb-2 text-[11px] text-text-secondary border-t border-slate-100 mt-4 space-y-0.5">
+      <div className="px-4 pt-6 pb-2 text-xs text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 mt-8 space-y-1 text-center font-medium max-w-5xl mx-auto">
         <p>ICRU Reports 50 (1993) · 62 (1999) · 71 (2004) · 78 (2007) · 83 (2010) · 89 (2016) · 91 (2014) · 95 (2019)</p>
         <p>AAPM TG-263 (2018) Structure Nomenclature · van Herk 2000 (Margin Formula) · GEC-ESTRO EMBRACE II</p>
-        <p className="text-[11px] text-text-secondary">For clinical use, refer to institutional protocols. Formulas validated against primary ICRU report text.</p>
+        <p className="text-xs text-slate-500 dark:text-slate-500 mt-1">For clinical use, refer to institutional protocols. Formulas validated against primary ICRU report text.</p>
       </div>
     </div>
   );

@@ -796,27 +796,25 @@ const CellSurvivalPage: React.FC = () => {
       </KeyFactsSidebar>
 
       {/* ── HEADER ────────────────────────────────────────────────── */}
-      <div className="relative z-10 px-3 py-3"
-        style={{ background: 'linear-gradient(135deg,#0d1929 0%,#0f2742 50%,#0a1828 100%)', borderBottom: '1px solid #1e3a5f' }}>
-        <div className="flex items-start justify-between gap-2">
+      <div className="relative z-10 px-4 py-4 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 mb-0.5">
-              <div className="w-6 h-6 rounded-lg flex items-center justify-center"
-                style={{ background: 'rgba(56,189,232,0.15)', border: '1px solid rgba(56,189,232,0.3)' }}>
-                <Activity className="w-3.5 h-3.5 text-cyan-600" />
+            <div className="flex items-center gap-2.5 mb-1">
+              <div className="p-2 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
+                <Activity className="w-5 h-5" />
               </div>
-              <h1 className="text-sm font-black tracking-tight" style={{ fontFamily: 'monospace' }}>
-                Cell Survival Curves
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight">
+                Cell Survival Curves Reference &amp; Calculator
               </h1>
             </div>
-            <p className="text-xs text-text-secondary">
-              Linear-Quadratic Model · Clonogenic Assay · Fractionation Biology
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium">
+              Linear-Quadratic Model · Clonogenic Assay · Sublethal Damage Repair · Fractionation Biology
             </p>
-            <p className="text-[11px] text-text-primary mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Hall &amp; Giaccia · Puck &amp; Marcus 1956 · Fowler 1989 · Thames &amp; Hendry 1987
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <ExportButton report={{
               title: "Cell Survival Curves Radiobiology Report",
               toolName: "CellSurvivalCurves",
@@ -834,16 +832,14 @@ const CellSurvivalPage: React.FC = () => {
       </div>
 
       {/* ── TAB BAR ───────────────────────────────────────────────── */}
-      <div className="relative z-10 flex overflow-x-auto no-scrollbar"
-        style={{ background: '#060c18', borderBottom: '1px solid #1e293b' }}>
+      <div className="relative z-10 flex overflow-x-auto no-scrollbar bg-slate-100 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 p-1.5 gap-1.5">
         {(['Curves', 'LQ Model', 'Shoulder', 'Fractionation', 'Clinical', 'Repair Kinetics', 'Quiz'] as TabType[]).map(t => (
           <button key={t} onClick={() => setTab(t)}
-            className="flex-shrink-0 px-3 py-2.5 text-xs font-bold uppercase tracking-wider border-b-2 transition-all"
-            style={{
-              borderBottomColor: tab === t ? '#38bdf8' : 'transparent',
-              color: tab === t ? '#38bdf8' : '#475569',
-              background: tab === t ? 'rgba(56,189,232,0.06)' : 'transparent',
-            }}
+            className={`flex-shrink-0 px-3.5 py-2 text-xs font-bold rounded-xl transition-all ${
+              tab === t
+                ? 'bg-sky-600 text-white shadow-xs'
+                : 'bg-white dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
+            }`}
           >
             {t}
           </button>
@@ -920,18 +916,17 @@ const CellSurvivalPage: React.FC = () => {
             </div>
 
             {/* Cell line toggles */}
-            <div className="rounded-xl overflow-hidden"
-              style={{ background: '#0d1929', border: '1px solid #1e3a5f' }}>
-              <div className="px-3 py-2 border-b border-[var(--border-color)]">
-                <p className="text-[11px] font-black uppercase tracking-widest text-text-muted">Toggle Cell Lines</p>
+            <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200">Toggle Cell Lines</p>
               </div>
-              <div className="divide-y divide-slate-800/50">
+              <div className="divide-y divide-slate-200 dark:divide-slate-800">
                 {CELL_LINES.map(cl => {
                   const isOn = visible.has(cl.id);
                   return (
                     <button key={cl.id} onClick={() => toggleLine(cl.id)}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 text-left transition-all"
-                      style={{ background: isOn ? `${cl.color}08` : 'transparent', opacity: isOn ? 1 : 0.4 }}>
+                      className="w-full flex items-center gap-3 px-4 py-3 text-left transition-all hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                      style={{ background: isOn ? `${cl.color}0d` : 'transparent', opacity: isOn ? 1 : 0.5 }}>
                       {/* Curve swatch */}
                       <svg width="30" height="14" className="flex-shrink-0">
                         <line x1="2" y1="7" x2="28" y2="7"
@@ -939,8 +934,8 @@ const CellSurvivalPage: React.FC = () => {
                       </svg>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[11px] font-bold text-text-primary">{cl.name}</span>
-                          <span className="text-[11px] font-black px-1.5 py-0.5 rounded uppercase"
+                          <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">{cl.name}</span>
+                          <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase"
                             style={{
                               background: `${cl.color}20`,
                               color: cl.color,
@@ -949,16 +944,16 @@ const CellSurvivalPage: React.FC = () => {
                             {cl.type}
                           </span>
                         </div>
-                        <div className="flex gap-3 mt-0.5 font-mono text-[11px]">
-                          <span className="text-text-muted">α={cl.alpha}</span>
-                          <span className="text-text-muted">β={cl.beta}</span>
+                        <div className="flex gap-3 mt-1 font-mono text-xs">
+                          <span className="text-slate-600 dark:text-slate-400">α={cl.alpha}</span>
+                          <span className="text-slate-600 dark:text-slate-400">β={cl.beta}</span>
                           <span className="font-bold" style={{ color: cl.color }}>α/β={cl.alphaBeta.toFixed(1)} Gy</span>
-                          <span className="text-text-muted">SF₂={cl.sf2.toFixed(3)}</span>
+                          <span className="text-slate-600 dark:text-slate-400">SF₂={cl.sf2.toFixed(3)}</span>
                         </div>
                       </div>
                       <div className={`w-4 h-4 rounded-full border-2 flex-shrink-0 transition-all`}
-                        style={{ borderColor: isOn ? cl.color : '#334155', background: isOn ? cl.color : 'transparent' }}>
-                        {isOn && <div className="w-full h-full rounded-full bg-[#0d1929] scale-50" />}
+                        style={{ borderColor: isOn ? cl.color : '#64748b', background: isOn ? cl.color : 'transparent' }}>
+                        {isOn && <div className="w-full h-full rounded-full bg-white dark:bg-slate-900 scale-50" />}
                       </div>
                     </button>
                   );
@@ -969,14 +964,14 @@ const CellSurvivalPage: React.FC = () => {
             {/* Quick detail for visible lines */}
             {CELL_LINES.filter(c => visible.has(c.id)).map(cl => (
               <motion.div key={cl.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
-                className="rounded-xl px-3 py-2.5"
-                style={{ background: `${cl.color}08`, border: `1px solid ${cl.color}30` }}>
-                <div className="flex items-center gap-2 mb-1">
-                  <div className="w-2 h-2 rounded-full" style={{ background: cl.color }} />
-                  <span className="text-[11px] font-black" style={{ color: cl.color }}>{cl.name}</span>
+                className="rounded-xl px-4 py-3 bg-white dark:bg-slate-900 border shadow-xs"
+                style={{ borderColor: `${cl.color}40` }}>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <div className="w-2.5 h-2.5 rounded-full" style={{ background: cl.color }} />
+                  <span className="text-xs font-extrabold uppercase tracking-wider" style={{ color: cl.color }}>{cl.name}</span>
                 </div>
-                <p className="text-xs text-text-secondary leading-relaxed mb-1">{cl.description}</p>
-                <p className="text-xs leading-relaxed" style={{ color: cl.color + 'cc' }}>{cl.clinicalNote}</p>
+                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-1.5">{cl.description}</p>
+                <p className="text-xs font-medium leading-relaxed" style={{ color: cl.color }}>{cl.clinicalNote}</p>
               </motion.div>
             ))}
           </div>
@@ -988,106 +983,101 @@ const CellSurvivalPage: React.FC = () => {
         {tab === 'LQ Model' && (
           <div className="space-y-3">
             {/* DNA Break Art */}
-            <div className="rounded-2xl overflow-hidden"
-              style={{ background: '#0d1929', border: '1px solid #1e3a5f' }}>
-              <div className="px-3 py-2 border-b border-[var(--border-color)]">
-                <p className="text-[11px] font-black uppercase tracking-widest text-text-muted">
+            <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200">
                   DNA Double-Strand Break Mechanisms
                 </p>
               </div>
-              <div className="grid grid-cols-2 gap-2 p-3">
-                <div className="rounded-xl px-2 py-2" style={{ background: 'rgba(56,189,232,0.06)', border: '1px solid rgba(56,189,232,0.2)' }}>
-                  <p className="text-[11px] font-black text-cyan-700 text-center mb-1">α Component</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4">
+                <div className="rounded-xl p-3 bg-sky-50/60 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800">
+                  <p className="text-xs font-extrabold text-sky-800 dark:text-sky-300 text-center mb-1">α Component (Linear)</p>
                   <DNABreakArt type="alpha" />
-                  <p className="text-[11px] text-cyan-700 text-center">1 track → DSB → cell death</p>
+                  <p className="text-xs font-semibold text-sky-700 dark:text-sky-400 text-center mt-1">1 radiation track → lethal DSB → cell death</p>
                 </div>
-                <div className="rounded-xl px-2 py-2" style={{ background: 'rgba(167,139,250,0.06)', border: '1px solid rgba(167,139,250,0.2)' }}>
-                  <p className="text-[11px] font-black text-violet-300 text-center mb-1">β Component</p>
+                <div className="rounded-xl p-3 bg-violet-50/60 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800">
+                  <p className="text-xs font-extrabold text-violet-800 dark:text-violet-300 text-center mb-1">β Component (Quadratic)</p>
                   <DNABreakArt type="beta" />
-                  <p className="text-[11px] text-violet-300/60 text-center">2 tracks interact → DSB</p>
+                  <p className="text-xs font-semibold text-violet-700 dark:text-violet-400 text-center mt-1">2 independent tracks interact → lethal DSB</p>
                 </div>
               </div>
             </div>
 
             {/* Derivation steps */}
-            <div className="rounded-2xl overflow-hidden"
-              style={{ background: '#0d1929', border: '1px solid #1e3a5f' }}>
-              <div className="px-3 py-2 border-b border-[var(--border-color)]">
-                <p className="text-[11px] font-black uppercase tracking-widest text-text-muted">LQ Formula — Step-by-Step</p>
+            <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200">LQ Formula — Step-by-Step Derivation</p>
               </div>
-              <div className="p-3 space-y-2">
+              <div className="p-4 space-y-3">
                 {[
-                  { n: '1', title: 'Mean lethal hits per cell', formula: 'E = αD + βD²', detail: 'α = probability/Gy of single-track lethal DSB. β = probability/Gy² of two-track interaction becoming lethal. E is the expected number of lethal events.', color: '#38bdf8' },
-                  { n: '2', title: 'Poisson probability of NO lethal hit', formula: 'P(survive) = e^−E', detail: 'Lethal events follow Poisson distribution. Cell survives only if zero lethal events occurred. Probability of zero events = e^−(mean).', color: '#4ade80' },
-                  { n: '3', title: 'Surviving fraction', formula: 'SF = e^−(αD + βD²)', detail: 'The fundamental LQ equation. On a log-linear plot: ln SF = −αD − βD² — a downward parabola with initial slope α and increasing curvature from β.', color: '#fbbf24' },
-                  { n: '4', title: 'α = β crossover dose', formula: 'αD = βD²  →  D = α/β', detail: 'At this dose, single-hit and two-hit killing are EQUAL. Below α/β: linear (α) dominates. Above: quadratic (β, repair-sensitive) dominates.', color: '#f97316' },
-                  { n: '5', title: 'Fractionated dose (n fractions)', formula: 'SF = [e^−(αd + βd²)]ⁿ = e^−n(αd+βd²)', detail: 'Per-fraction SF is raised to the power n. Equivalent to multiplying the exponents. This is valid ONLY if complete repair occurs between fractions (needs ≥6h gap).', color: '#a78bfa' },
+                  { n: '1', title: 'Mean lethal hits per cell', formula: 'E = αD + βD²', detail: 'α = probability/Gy of single-track lethal DSB. β = probability/Gy² of two-track interaction becoming lethal. E is the expected number of lethal events.', color: '#0284c7' },
+                  { n: '2', title: 'Poisson probability of NO lethal hit', formula: 'P(survive) = e^−E', detail: 'Lethal events follow Poisson distribution. Cell survives only if zero lethal events occurred. Probability of zero events = e^−(mean).', color: '#16a34a' },
+                  { n: '3', title: 'Surviving fraction', formula: 'SF = e^−(αD + βD²)', detail: 'The fundamental LQ equation. On a log-linear plot: ln SF = −αD − βD² — a downward parabola with initial slope α and increasing curvature from β.', color: '#d97706' },
+                  { n: '4', title: 'α = β crossover dose', formula: 'αD = βD²  →  D = α/β', detail: 'At this dose, single-hit and two-hit killing are EQUAL. Below α/β: linear (α) dominates. Above: quadratic (β, repair-sensitive) dominates.', color: '#ea580c' },
+                  { n: '5', title: 'Fractionated dose (n fractions)', formula: 'SF = [e^−(αd + βd²)]ⁿ = e^−n(αd+βd²)', detail: 'Per-fraction SF is raised to the power n. Equivalent to multiplying the exponents. This is valid ONLY if complete repair occurs between fractions (needs ≥6h gap).', color: '#7c3aed' },
                 ].map(step => (
                   <div key={step.n}
-                    className="rounded-xl px-3 py-2.5"
-                    style={{ borderLeft: `3px solid ${step.color}`, background: `${step.color}08` }}>
-                    <div className="flex items-center gap-2 mb-1">
-                      <div className="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-black"
-                        style={{ background: `${step.color}20`, color: step.color }}>
+                    className="rounded-xl px-4 py-3 bg-slate-50/50 dark:bg-slate-950/50 border border-slate-200 dark:border-slate-800"
+                    style={{ borderLeftWidth: '4px', borderLeftColor: step.color }}>
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <div className="w-5 h-5 rounded-full flex items-center justify-center text-xs font-extrabold text-white"
+                        style={{ background: step.color }}>
                         {step.n}
                       </div>
-                      <p className="text-xs font-black text-slate-200">{step.title}</p>
+                      <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100">{step.title}</p>
                     </div>
-                    <div className="px-3 py-1.5 rounded-lg mb-1.5 font-mono text-[11px]"
-                      style={{ background: 'rgba(0,0,0,0.3)', color: step.color }}>
+                    <div className="px-3 py-1.5 rounded-lg mb-2 font-mono text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
+                      style={{ color: step.color }}>
                       {step.formula}
                     </div>
-                    <p className="text-xs text-text-secondary leading-relaxed">{step.detail}</p>
+                    <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{step.detail}</p>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* Live LQ Calculator */}
-            <div className="rounded-2xl overflow-hidden"
-              style={{ background: '#0d1929', border: '1px solid #1e3a5f' }}>
-              <div className="px-3 py-2 border-b border-[var(--border-color)]">
-                <p className="text-[11px] font-black uppercase tracking-widest text-text-muted">⚡ Live LQ Calculator</p>
+            <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200">⚡ Live LQ Calculator</p>
               </div>
-              <div className="p-3">
-                <div className="grid grid-cols-2 gap-2 mb-3">
+              <div className="p-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                   {[
-                    { label: 'α (Gy⁻¹)', val: cAlpha, set: setCAlpha, min: 0.01, max: 1.0, step: 0.01, color: '#38bdf8' },
-                    { label: 'β (Gy⁻²)', val: cBeta, set: setCBeta, min: 0.001, max: 0.2, step: 0.001, color: '#a78bfa' },
-                    { label: 'd (Gy/fx)', val: cDpf, set: setCDpf, min: 0.1, max: 20, step: 0.1, color: '#fbbf24' },
-                    { label: 'n (fractions)', val: cN, set: (v: number) => setCN(Math.round(v)), min: 1, max: 60, step: 1, color: '#4ade80' },
+                    { label: 'α (Gy⁻¹)', val: cAlpha, set: setCAlpha, min: 0.01, max: 1.0, step: 0.01, color: '#0284c7' },
+                    { label: 'β (Gy⁻²)', val: cBeta, set: setCBeta, min: 0.001, max: 0.2, step: 0.001, color: '#7c3aed' },
+                    { label: 'd (Gy/fx)', val: cDpf, set: setCDpf, min: 0.1, max: 20, step: 0.1, color: '#d97706' },
+                    { label: 'n (fractions)', val: cN, set: (v: number) => setCN(Math.round(v)), min: 1, max: 60, step: 1, color: '#16a34a' },
                   ].map(({ label, val, set, min, max, step, color }) => (
                     <div key={label}>
-                      <label className="text-[11px] uppercase font-bold block mb-1" style={{ color }}>{label}</label>
-                      <NumberInput  min={min} max={max} step={step} value={val}
+                      <label className="text-xs font-bold block mb-1" style={{ color }}>{label}</label>
+                      <NumberInput min={min} max={max} step={step} value={val}
                         onChange={e => set(parseFloat(e.target.value) || 0)}
-                        className="w-full px-2 py-1.5 rounded-lg text-sm font-mono focus:outline-none transition"
-                        buttonClassName="bg-black/10 hover:bg-white/20 text-text-primary border-[var(--border-color)]"
-                        style={{ background: '#060c18', border: `1px solid ${color}30`, color: '#e2e8f0', WebkitAppearance: 'none' }} />
+                        className="w-full px-2.5 py-1.5 rounded-lg text-sm font-mono font-bold bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                        buttonClassName="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100" />
                     </div>
                   ))}
                 </div>
 
-                <div className="grid grid-cols-3 gap-1.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
                   {[
-                    { label: 'α/β', value: `${cAB.toFixed(2)} Gy`, color: '#fbbf24' },
-                    { label: `SF at ${cDpf.toFixed(1)}Gy`, value: sfSingle.toFixed(5), color: '#38bdf8' },
-                    { label: `SF total (${cN}fx)`, value: sfTotal < 1e-6 ? sfTotal.toExponential(2) : sfTotal.toFixed(6), color: '#4ade80' },
-                    { label: `Total dose`, value: `${(cDpf * cN).toFixed(1)} Gy`, color: '#94a3b8' },
-                    { label: 'BED', value: `${bedVal.toFixed(1)} Gy`, color: '#a78bfa' },
-                    { label: 'EQD2', value: `${eqd2Val.toFixed(1)} Gy`, color: '#fb923c' },
+                    { label: 'α/β', value: `${cAB.toFixed(2)} Gy`, color: '#d97706' },
+                    { label: `SF at ${cDpf.toFixed(1)}Gy`, value: sfSingle.toFixed(5), color: '#0284c7' },
+                    { label: `SF total (${cN}fx)`, value: sfTotal < 1e-6 ? sfTotal.toExponential(2) : sfTotal.toFixed(6), color: '#16a34a' },
+                    { label: `Total dose`, value: `${(cDpf * cN).toFixed(1)} Gy`, color: '#64748b' },
+                    { label: 'BED', value: `${bedVal.toFixed(1)} Gy`, color: '#7c3aed' },
+                    { label: 'EQD2', value: `${eqd2Val.toFixed(1)} Gy`, color: '#ea580c' },
                   ].map(({ label, value, color }) => (
-                    <div key={label} className="rounded-xl px-2 py-2 text-center"
-                      style={{ background: `${color}08`, border: `1px solid ${color}25` }}>
-                      <p className="text-[11px] text-text-muted uppercase mb-0.5">{label}</p>
-                      <p className="text-sm font-black font-mono" style={{ color }}>{value}</p>
+                    <div key={label} className="rounded-xl px-2.5 py-2.5 text-center bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase mb-0.5">{label}</p>
+                      <p className="text-sm font-extrabold font-mono" style={{ color }}>{value}</p>
                     </div>
                   ))}
                 </div>
 
                 {/* Colony visualiser */}
-                <div className="mt-3 rounded-xl p-2" style={{ background: 'rgba(0,0,0,0.2)', border: '1px solid #1e293b' }}>
-                  <p className="text-[11px] text-text-muted uppercase text-center font-bold mb-1">Colony Visualiser</p>
+                <div className="mt-4 rounded-xl p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 uppercase text-center font-extrabold mb-2">Colony Visualiser</p>
                   <ColonyArt sfVal={sfSingle} dose={cDpf} />
                 </div>
               </div>
@@ -1101,50 +1091,49 @@ const CellSurvivalPage: React.FC = () => {
         {tab === 'Shoulder' && (
           <div className="space-y-3">
             {/* Historical context */}
-            <div className="rounded-xl px-3 py-2.5" style={{ background: 'rgba(251,191,36,0.07)', border: '1px solid rgba(251,191,36,0.25)' }}>
-              <p className="text-xs font-black text-amber-300 mb-0.5">Historical Context: Multi-Target → LQ Model</p>
-              <p className="text-xs text-text-secondary leading-relaxed">
-                Puck & Marcus (1956) first described HeLa cell survival curves with a characteristic shoulder. The multi-target single-hit model (D₀, n₀, Dq) dominated for 20 years. Kellerer & Rossi (1972) developed dual radiation action theory, leading to the LQ model now universally used. Both models describe the same radiobiology — repair of sublethal DNA damage.
+            <div className="rounded-2xl px-4 py-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 shadow-xs">
+              <p className="text-xs font-extrabold text-amber-900 dark:text-amber-200 uppercase mb-1">Historical Context: Multi-Target → LQ Model</p>
+              <p className="text-xs sm:text-sm text-amber-950 dark:text-amber-100 leading-relaxed font-medium">
+                Puck &amp; Marcus (1956) first described HeLa cell survival curves with a characteristic shoulder. The multi-target single-hit model (D₀, n₀, Dq) dominated for 20 years. Kellerer &amp; Rossi (1972) developed dual radiation action theory, leading to the LQ model now universally used. Both models describe the same radiobiology — repair of sublethal DNA damage.
               </p>
             </div>
 
             {/* Shoulder anatomy SVG */}
-            <div className="rounded-2xl overflow-hidden"
-              style={{ background: '#0d1929', border: '1px solid #1e3a5f' }}>
-              <div className="px-3 py-2 border-b border-[var(--border-color)]">
-                <p className="text-[11px] font-black uppercase tracking-widest text-text-muted">Anatomy of the Survival Curve</p>
+            <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200">Anatomy of the Survival Curve</p>
               </div>
-              <div className="p-3">
+              <div className="p-4 bg-slate-900">
                 <svg viewBox="0 0 300 195" className="w-full" style={{ maxHeight: 195 }}>
                   {/* Grid */}
                   {[20, 75, 130].map((y, i) => (
                     <g key={i}>
-                      <line x1="40" y1={y} x2="290" y2={y} stroke="#1e293b" strokeWidth="0.8" />
-                      <text x="36" y={y + 3.5} textAnchor="end" fill="#475569" fontSize="7.5" fontFamily="monospace">
+                      <line x1="40" y1={y} x2="290" y2={y} stroke="#334155" strokeWidth="0.8" />
+                      <text x="36" y={y + 3.5} textAnchor="end" fill="#94a3b8" fontSize="7.5" fontFamily="monospace">
                         {['1', '10⁻¹', '10⁻²'][i]}
                       </text>
                     </g>
                   ))}
-                  <line x1="40" y1="20" x2="40" y2="180" stroke="#334155" strokeWidth="1.5" />
-                  <line x1="40" y1="180" x2="290" y2="180" stroke="#334155" strokeWidth="1.5" />
+                  <line x1="40" y1="20" x2="40" y2="180" stroke="#475569" strokeWidth="1.5" />
+                  <line x1="40" y1="180" x2="290" y2="180" stroke="#475569" strokeWidth="1.5" />
 
                   {/* Shoulder region highlight */}
-                  <rect x="40" y="20" width="75" height="160" fill="#fbbf24" opacity="0.04" rx="4" />
-                  <text x="77" y="90" textAnchor="middle" fill="#fbbf24" fontSize="8" fontFamily="monospace" opacity="0.7">SHOULDER</text>
-                  <text x="77" y="100" textAnchor="middle" fill="#fbbf24" fontSize="7" fontFamily="monospace" opacity="0.5">(SLD region)</text>
+                  <rect x="40" y="20" width="75" height="160" fill="#fbbf24" opacity="0.08" rx="4" />
+                  <text x="77" y="90" textAnchor="middle" fill="#fbbf24" fontSize="8" fontFamily="monospace" fontWeight="bold">SHOULDER</text>
+                  <text x="77" y="100" textAnchor="middle" fill="#fbbf24" fontSize="7" fontFamily="monospace" opacity="0.8">(SLD region)</text>
 
                   {/* High α/β curve (narrow shoulder) */}
                   <motion.path d="M40,22 C70,35 110,75 155,135 L190,180"
                     fill="none" stroke="#fb923c" strokeWidth="2.5" filter="url(#glo)"
                     initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4 }} />
-                  <text x="194" y="175" fill="#fb923c" fontSize="8" fontFamily="monospace">High α/β</text>
-                  <text x="194" y="185" fill="#fb923c" fontSize="7" fontFamily="monospace">(H&N, 10 Gy)</text>
+                  <text x="194" y="175" fill="#fb923c" fontSize="8" fontFamily="monospace" fontWeight="bold">High α/β</text>
+                  <text x="194" y="185" fill="#fb923c" fontSize="7" fontFamily="monospace">(H&amp;N, 10 Gy)</text>
 
                   {/* Low α/β curve (wide shoulder) */}
                   <motion.path d="M40,22 C95,24 160,35 200,80 L260,165"
                     fill="none" stroke="#f87171" strokeWidth="2.5" strokeDasharray="6 3"
                     initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.4, delay: 0.3 }} />
-                  <text x="262" y="158" fill="#f87171" fontSize="8" fontFamily="monospace">Low α/β</text>
+                  <text x="262" y="158" fill="#f87171" fontSize="8" fontFamily="monospace" fontWeight="bold">Low α/β</text>
                   <text x="262" y="168" fill="#f87171" fontSize="7" fontFamily="monospace">(Cord, 2 Gy)</text>
 
                   {/* Dq arrow */}
@@ -1156,12 +1145,12 @@ const CellSurvivalPage: React.FC = () => {
                   <text x="43" y="40" fill="#38bdf8" fontSize="7" fontFamily="monospace">n₀ (y-intercept)</text>
 
                   {/* Initial slope label */}
-                  <text x="55" y="55" fill="#64748b" fontSize="7" fontFamily="monospace"
+                  <text x="55" y="55" fill="#94a3b8" fontSize="7" fontFamily="monospace"
                     transform="rotate(-58,55,55)">Initial slope = α</text>
 
                   {/* Axis labels */}
-                  <text x="165" y="192" textAnchor="middle" fill="#475569" fontSize="8" fontFamily="monospace">Dose (Gy) →</text>
-                  <text x="16" y="105" textAnchor="middle" fill="#475569" fontSize="8" fontFamily="monospace"
+                  <text x="165" y="192" textAnchor="middle" fill="#cbd5e1" fontSize="8" fontFamily="monospace" fontWeight="bold">Dose (Gy) →</text>
+                  <text x="16" y="105" textAnchor="middle" fill="#cbd5e1" fontSize="8" fontFamily="monospace" fontWeight="bold"
                     transform="rotate(-90,16,105)">log SF →</text>
                 </svg>
               </div>
@@ -1171,38 +1160,38 @@ const CellSurvivalPage: React.FC = () => {
             {[
               {
                 icon: '🔧', title: 'Sublethal Damage (SLD) Repair',
-                color: '#38bdf8',
+                color: '#0284c7',
                 body: 'SLD = DNA damage that is NOT immediately lethal but, when combined with subsequent damage, becomes lethal. The shoulder represents SLD accumulation in the cell. SLD IS REPAIRABLE — T½ varies: mucosa 0.5–1 h, spinal cord 1.5–2 h, brain 2 h. This is the fundamental basis for the 6-hour BID interval.',
                 fact: 'T½ repair: mucosa ≈ 0.5–1 h · spinal cord ≈ 1.5–2 h · late CNS ≈ 2 h · tumours ≈ 0.5–1 h',
               },
               {
                 icon: '🛡️', title: 'Potentially Lethal Damage (PLD) Repair',
-                color: '#4ade80',
+                color: '#16a34a',
                 body: 'PLD = damage that is lethal under normal post-irradiation conditions but can be repaired if the cell is held in a non-proliferating state (plateau phase, contact inhibition, hypoxia). More prominent in slowly proliferating cells — explains why plateau-phase cultures are more resistant than log-phase.',
                 fact: 'PLD repair explains radioresistance of tumour cells in hypoxic/nutrient-poor cores — cells in pseudo-G0 state',
               },
               {
                 icon: '🏥', title: 'Clinical Meaning of the Shoulder',
-                color: '#fbbf24',
+                color: '#d97706',
                 body: 'Wide shoulder (low α/β) = large SLD repair capacity = tissue PROTECTED by fractionation (spinal cord, brain, kidney). Narrow shoulder (high α/β) = little SLD repair (tumours, mucosa). This differential IS the therapeutic ratio: 30 × 2 Gy fractions give cord enormous repair advantage over tumour.',
                 fact: 'Dq (spinal cord) >> Dq (H&N SCC) → fractionation spares cord far more than tumour',
               },
               {
                 icon: '📖', title: 'Multi-Target Model Parameters',
-                color: '#a78bfa',
+                color: '#7c3aed',
                 body: 'Historical context. D₀ = mean lethal dose (dose killing 63% of cells = 1 − 1/e). n₀ = extrapolation number (y-intercept). Dq = D₀ × ln(n₀) = quasi-threshold (shoulder width). Typical mammalian cells: D₀ = 1.5–2 Gy, n₀ = 2–10, Dq = 1–3 Gy.',
                 fact: 'LQ ↔ multi-target: α ≈ inverse of D₀ at high doses; shoulder width ↔ β component',
               },
             ].map((item, i) => (
-              <div key={i} className="rounded-xl px-3 py-2.5"
-                style={{ borderLeft: `3px solid ${item.color}`, background: `${item.color}07` }}>
-                <div className="flex items-center gap-2 mb-1">
+              <div key={i} className="rounded-xl px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs"
+                style={{ borderLeftWidth: '4px', borderLeftColor: item.color }}>
+                <div className="flex items-center gap-2 mb-1.5">
                   <span className="text-base">{item.icon}</span>
-                  <p className="text-xs font-black" style={{ color: item.color }}>{item.title}</p>
+                  <p className="text-xs sm:text-sm font-extrabold" style={{ color: item.color }}>{item.title}</p>
                 </div>
-                <p className="text-xs text-text-secondary leading-relaxed mb-2">{item.body}</p>
-                <div className="rounded-lg px-2.5 py-1.5 font-mono text-[11px]"
-                  style={{ background: 'rgba(0,0,0,0.3)', color: item.color + 'cc' }}>
+                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed mb-2.5">{item.body}</p>
+                <div className="rounded-lg px-3 py-2 font-mono text-xs font-semibold bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"
+                  style={{ color: item.color }}>
                   {item.fact}
                 </div>
               </div>
@@ -1217,48 +1206,45 @@ const CellSurvivalPage: React.FC = () => {
           <div className="space-y-3">
 
             {/* BED comparison tool */}
-            <div className="rounded-2xl overflow-hidden"
-              style={{ background: '#0d1929', border: '1px solid #1e3a5f' }}>
-              <div className="px-3 py-2 border-b border-[var(--border-color)]">
-                <p className="text-[11px] font-black uppercase tracking-widest text-text-muted">
+            <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200">
                   BED Comparison: Single dose vs Fractionated
                 </p>
               </div>
-              <div className="p-3">
-                <div className="grid grid-cols-2 gap-2 mb-3">
+              <div className="p-4">
+                <div className="grid grid-cols-2 gap-3 mb-4">
                   <div>
-                    <label className="text-[11px] text-amber-600 uppercase font-bold block mb-1">Single dose (Gy)</label>
-                    <NumberInput  min={1} max={14} step={0.5} value={compDose}
+                    <label className="text-xs text-amber-700 dark:text-amber-400 uppercase font-extrabold block mb-1">Single dose (Gy)</label>
+                    <NumberInput min={1} max={14} step={0.5} value={compDose}
                       onChange={e => setCompDose(parseFloat(e.target.value) || 0)}
-                      className="w-full px-2 py-1.5 rounded-lg text-sm font-mono focus:outline-none"
-                      buttonClassName="bg-black/10 hover:bg-white/20 text-text-primary border-[var(--border-color)]"
-                      style={{ background: '#060c18', border: '1px solid rgba(251,191,36,0.3)', color: '#e2e8f0' }} />
+                      className="w-full px-2.5 py-1.5 rounded-lg text-sm font-mono font-bold bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none"
+                      buttonClassName="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100" />
                   </div>
                   <div>
-                    <label className="text-[11px] text-amber-600 uppercase font-bold block mb-1">α/β (Gy)</label>
-                    <NumberInput  min={0.5} max={20} step={0.5} value={compAB}
+                    <label className="text-xs text-amber-700 dark:text-amber-400 uppercase font-extrabold block mb-1">α/β (Gy)</label>
+                    <NumberInput min={0.5} max={20} step={0.5} value={compAB}
                       onChange={e => setCompAB(parseFloat(e.target.value) || 0)}
-                      className="w-full px-2 py-1.5 rounded-lg text-sm font-mono focus:outline-none"
-                      buttonClassName="bg-black/10 hover:bg-white/20 text-text-primary border-[var(--border-color)]"
-                      style={{ background: '#060c18', border: '1px solid rgba(251,191,36,0.3)', color: '#e2e8f0' }} />
+                      className="w-full px-2.5 py-1.5 rounded-lg text-sm font-mono font-bold bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none"
+                      buttonClassName="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100" />
                   </div>
                 </div>
                 {/* Comparison cards */}
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {[
-                    { label: `${compDose} Gy × 1 fx`, sf: sf(compDose, 0.35, 0.35 / compAB), bedV: bed(compDose, compDose, compAB), color: '#ef4444', desc: 'Single large dose' },
-                    { label: `2 Gy × ${Math.round(compDose / 2)} fx`, sf: sfFrac(2, Math.round(compDose / 2), 0.35, 0.35 / compAB), bedV: bed(2 * Math.round(compDose / 2), 2, compAB), color: '#22c55e', desc: 'Equivalent fractionated' },
+                    { label: `${compDose} Gy × 1 fx`, sf: sf(compDose, 0.35, 0.35 / compAB), bedV: bed(compDose, compDose, compAB), color: '#dc2626', desc: 'Single large dose' },
+                    { label: `2 Gy × ${Math.round(compDose / 2)} fx`, sf: sfFrac(2, Math.round(compDose / 2), 0.35, 0.35 / compAB), bedV: bed(2 * Math.round(compDose / 2), 2, compAB), color: '#16a34a', desc: 'Equivalent fractionated' },
                   ].map(({ label, sf: sfv, bedV, color, desc }) => (
-                    <div key={label} className="rounded-xl px-3 py-3 text-center"
-                      style={{ background: `${color}08`, border: `1px solid ${color}30` }}>
-                      <p className="text-[11px] font-bold mb-2" style={{ color }}>{label}</p>
-                      <p className="text-xs text-text-muted mb-2">{desc}</p>
-                      <p className="text-[11px] text-text-muted uppercase">Surviving Fraction</p>
-                      <p className="text-lg font-black font-mono mb-1" style={{ color }}>
+                    <div key={label} className="rounded-xl px-4 py-3 text-center bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800"
+                      style={{ borderTopWidth: '4px', borderTopColor: color }}>
+                      <p className="text-xs font-extrabold mb-1" style={{ color }}>{label}</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mb-2">{desc}</p>
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">Surviving Fraction</p>
+                      <p className="text-xl font-extrabold font-mono mb-1.5" style={{ color }}>
                         {sfv < 0.001 ? sfv.toExponential(2) : sfv.toFixed(4)}
                       </p>
-                      <p className="text-[11px] text-text-muted uppercase">BED (α/β={compAB})</p>
-                      <p className="text-sm font-black font-mono" style={{ color }}>{bedV.toFixed(1)} Gy</p>
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold">BED (α/β={compAB})</p>
+                      <p className="text-base font-extrabold font-mono" style={{ color }}>{bedV.toFixed(1)} Gy</p>
                     </div>
                   ))}
                 </div>
@@ -1266,41 +1252,39 @@ const CellSurvivalPage: React.FC = () => {
             </div>
 
             {/* Clinical schedule BED table */}
-            <div className="rounded-2xl overflow-hidden"
-              style={{ background: '#0d1929', border: '1px solid #1e3a5f' }}>
-              <div className="px-3 py-2 border-b border-[var(--border-color)]">
-                <p className="text-[11px] font-black uppercase tracking-widest text-text-muted">
-                  Clinical Schedules — BED & EQD2 (Tumour α/β indicated)
+            <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                  Clinical Schedules — BED &amp; EQD2 (Tumour α/β indicated)
                 </p>
               </div>
-              <div className="p-3 space-y-2">
+              <div className="p-4 space-y-3">
                 {[
-                  { name: 'Conventional', dose: '60 Gy/30 fx', d: 2.0, n: 30, ab: 10, colour: '#38bdf8', note: 'HNSCC gold standard' },
-                  { name: 'CHART', dose: '54 Gy/36 fx', d: 1.5, n: 36, ab: 10, colour: '#22d3ee', note: 'Accelerated — anti-repopulation' },
-                  { name: 'Breast START-B', dose: '40 Gy/15 fx', d: 2.67, n: 15, ab: 4, colour: '#a78bfa', note: 'α/β breast = 4 Gy' },
-                  { name: 'Prostate CHHiP', dose: '60 Gy/20 fx', d: 3.0, n: 20, ab: 1.5, colour: '#fb923c', note: 'Moderate hypofractionation' },
-                  { name: 'Prostate SBRT', dose: '36.25 Gy/5 fx', d: 7.25, n: 5, ab: 1.5, colour: '#f97316', note: 'PACE-B — extreme hypo' },
-                  { name: 'SBRT Lung', dose: '54 Gy/3 fx', d: 18, n: 3, ab: 10, colour: '#fbbf24', note: 'Peripheral NSCLC' },
-                  { name: 'SRS Brain', dose: '20 Gy/1 fx', d: 20, n: 1, ab: 10, colour: '#4ade80', note: 'Single-fraction SRS ≤2 cm' },
+                  { name: 'Conventional', dose: '60 Gy/30 fx', d: 2.0, n: 30, ab: 10, colour: '#0284c7', note: 'HNSCC gold standard' },
+                  { name: 'CHART', dose: '54 Gy/36 fx', d: 1.5, n: 36, ab: 10, colour: '#06b6d4', note: 'Accelerated — anti-repopulation' },
+                  { name: 'Breast START-B', dose: '40 Gy/15 fx', d: 2.67, n: 15, ab: 4, colour: '#7c3aed', note: 'α/β breast = 4 Gy' },
+                  { name: 'Prostate CHHiP', dose: '60 Gy/20 fx', d: 3.0, n: 20, ab: 1.5, colour: '#ea580c', note: 'Moderate hypofractionation' },
+                  { name: 'Prostate SBRT', dose: '36.25 Gy/5 fx', d: 7.25, n: 5, ab: 1.5, colour: '#e11d48', note: 'PACE-B — extreme hypo' },
+                  { name: 'SBRT Lung', dose: '54 Gy/3 fx', d: 18, n: 3, ab: 10, colour: '#d97706', note: 'Peripheral NSCLC' },
+                  { name: 'SRS Brain', dose: '20 Gy/1 fx', d: 20, n: 1, ab: 10, colour: '#16a34a', note: 'Single-fraction SRS ≤2 cm' },
                 ].map((s, i) => {
                   const totalD = s.d * s.n;
                   const bedV = bed(totalD, s.d, s.ab);
                   const eqd2V = eqd2(bedV, s.ab);
                   const barW = Math.min((bedV / 220) * 100, 100);
                   return (
-                    <div key={i} className="rounded-xl px-3 py-2.5"
-                      style={{ background: `${s.colour}07`, border: `1px solid ${s.colour}25` }}>
-                      <div className="flex items-center justify-between gap-2 mb-1">
+                    <div key={i} className="rounded-xl px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
                         <div>
-                          <p className="text-[11px] font-bold text-text-primary">{s.name}</p>
-                          <p className="text-[11px] text-text-muted">{s.dose} · α/β={s.ab} · {s.note}</p>
+                          <p className="text-xs font-extrabold text-slate-900 dark:text-slate-100">{s.name}</p>
+                          <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">{s.dose} · α/β={s.ab} · {s.note}</p>
                         </div>
                         <div className="text-right flex-shrink-0">
-                          <p className="text-xs font-black font-mono" style={{ color: s.colour }}>BED={bedV.toFixed(1)}</p>
-                          <p className="text-[11px] font-mono text-text-secondary">EQD2={eqd2V.toFixed(1)} Gy</p>
+                          <p className="text-xs font-extrabold font-mono" style={{ color: s.colour }}>BED={bedV.toFixed(1)}</p>
+                          <p className="text-xs font-mono font-semibold text-slate-600 dark:text-slate-400">EQD2={eqd2V.toFixed(1)} Gy</p>
                         </div>
                       </div>
-                      <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.05)' }}>
+                      <div className="h-2 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800">
                         <motion.div
                           initial={{ width: 0 }}
                           animate={{ width: `${barW}%` }}
@@ -1316,9 +1300,8 @@ const CellSurvivalPage: React.FC = () => {
             </div>
 
             {/* 5 Rs quick reference */}
-            <div className="rounded-xl px-3 py-2.5"
-              style={{ background: '#0d1929', border: '1px solid #1e3a5f' }}>
-              <p className="text-[11px] font-black uppercase tracking-widest text-text-muted mb-2">
+            <div className="rounded-2xl p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200 mb-3">
                 The 5 Rs — Why Fractionation Works
               </p>
               {[
@@ -1328,11 +1311,11 @@ const CellSurvivalPage: React.FC = () => {
                 { r: 'Repopulation', emoji: '📈', detail: 'Tumour AP onset day 21–28 (HNSCC). Limits treatment prolongation — each extra day ≈ 0.6 Gy lost.' },
                 { r: 'Radiosensitivity', emoji: '🎯', detail: 'Intrinsic α/β ratio determines optimal schedule. Prostate: low α/β → hypofractionation. H&N: high α/β → conventional.' },
               ].map((item, i) => (
-                <div key={i} className="flex items-start gap-2 mb-1.5 last:mb-0">
-                  <span className="text-base flex-shrink-0">{item.emoji}</span>
+                <div key={i} className="flex items-start gap-3 py-2 border-b border-slate-100 dark:border-slate-800/60 last:border-b-0">
+                  <span className="text-lg flex-shrink-0">{item.emoji}</span>
                   <div>
-                    <span className="text-xs font-black text-text-primary">{item.r}: </span>
-                    <span className="text-xs text-text-secondary">{item.detail}</span>
+                    <span className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100">{item.r}: </span>
+                    <span className="text-xs sm:text-sm text-slate-700 dark:text-slate-300">{item.detail}</span>
                   </div>
                 </div>
               ))}
@@ -1347,121 +1330,115 @@ const CellSurvivalPage: React.FC = () => {
           <div className="space-y-3">
 
             {/* Clonogenic assay */}
-            <div className="rounded-2xl overflow-hidden"
-              style={{ background: '#0d1929', border: '1px solid #1e3a5f' }}>
-              <div className="px-3 py-2 border-b border-[var(--border-color)]">
-                <p className="text-[11px] font-black uppercase tracking-widest text-text-muted">
-                  Clonogenic Assay — Puck & Marcus (1956)
+            <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+                  Clonogenic Assay — Puck &amp; Marcus (1956)
                 </p>
               </div>
-              <div className="p-3">
-                <div className="grid grid-cols-3 gap-2 mb-3">
+              <div className="p-4">
+                <div className="grid grid-cols-3 gap-3 mb-4">
                   {[0, 2, 6].map(dose => {
                     const sfv = dose === 0 ? 1 : sf(dose, 0.35, 0.035);
                     return (
-                      <div key={dose} className="rounded-xl p-2"
-                        style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid #1e293b' }}>
-                        <p className="text-[11px] font-bold text-center text-text-muted mb-1">{dose} Gy</p>
+                      <div key={dose} className="rounded-xl p-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                        <p className="text-xs font-extrabold text-center text-slate-700 dark:text-slate-300 mb-1.5">{dose} Gy</p>
                         <ColonyArt sfVal={sfv} dose={dose} />
                       </div>
                     );
                   })}
                 </div>
-                <div className="text-xs text-text-secondary leading-relaxed space-y-1">
-                  <p className="font-bold text-text-secondary">Assay method:</p>
-                  <ol className="list-decimal list-inside space-y-0.5 text-[11px]">
-                    <li>Irradiate cells in flasks at graded doses</li>
+                <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed space-y-2">
+                  <p className="font-extrabold text-slate-900 dark:text-slate-100">Standard Assay Procedure:</p>
+                  <ol className="list-decimal list-inside space-y-1 text-xs text-slate-700 dark:text-slate-300 font-medium">
+                    <li>Irradiate single-cell suspensions in flasks at graded doses</li>
                     <li>Plate known number (e.g. 1,000) per dish</li>
                     <li>Incubate 10–14 days until macroscopic colonies form</li>
-                    <li>Fix, stain, count colonies ≥50 cells (= 1 surviving clone)</li>
+                    <li>Fix, stain, and count colonies containing ≥50 cells (= 1 surviving clonogen)</li>
                     <li>SF = colonies counted / (cells plated × plating efficiency)</li>
                   </ol>
-                  <p className="text-[11px] italic text-text-muted mt-1">Plating efficiency (PE) corrects for background suboptimal growth.</p>
+                  <p className="text-xs italic text-slate-500 dark:text-slate-400">Plating efficiency (PE) corrects for background suboptimal growth in control dishes.</p>
                 </div>
               </div>
             </div>
 
             {/* Cell cycle wheel */}
-            <div className="rounded-2xl overflow-hidden"
-              style={{ background: '#0d1929', border: '1px solid #1e3a5f' }}>
-              <div className="px-3 py-2 border-b border-[var(--border-color)]">
-                <p className="text-[11px] font-black uppercase tracking-widest text-text-muted">
+            <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200">
                   Cell Cycle Radiosensitivity (2nd R: Redistribution)
                 </p>
               </div>
-              <div className="px-3 py-2">
+              <div className="px-4 py-3">
                 <CellCycleWheel />
               </div>
-              <div className="px-3 pb-3 text-xs text-text-secondary leading-relaxed">
-                Between fractions, cells redistribute: resistant S-phase cells cycle into sensitive M/G2 phases. This is especially relevant in rapidly proliferating tumours. Taxanes (paclitaxel) synchronise cells in G2/M — maximum radiosensitisation when combined with concurrent RT.
+              <div className="px-4 pb-4 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                Between fractions, surviving cells redistribute: radioresistant S-phase cells cycle into radiosensitive M/G2 phases. This is especially relevant in rapidly proliferating tumours. Taxanes (paclitaxel) synchronise cells in G2/M — achieving maximum radiosensitisation when combined with concurrent RT.
               </div>
             </div>
 
             {/* Dose rate SVG */}
-            <div className="rounded-2xl overflow-hidden"
-              style={{ background: '#0d1929', border: '1px solid #1e3a5f' }}>
-              <div className="px-3 py-2 border-b border-[var(--border-color)]">
-                <p className="text-[11px] font-black uppercase tracking-widest text-text-muted">Dose Rate Effect</p>
+            <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200">Dose Rate Effect</p>
               </div>
-              <div className="px-3 py-2">
+              <div className="p-4 bg-slate-900">
                 <svg viewBox="0 0 300 150" className="w-full" style={{ maxHeight: 150 }}>
-                  <line x1="30" y1="10" x2="30" y2="135" stroke="#334155" strokeWidth="1.5" />
-                  <line x1="30" y1="135" x2="290" y2="135" stroke="#334155" strokeWidth="1.5" />
+                  <line x1="30" y1="10" x2="30" y2="135" stroke="#475569" strokeWidth="1.5" />
+                  <line x1="30" y1="135" x2="290" y2="135" stroke="#475569" strokeWidth="1.5" />
                   {/* HDR — shouldered */}
                   <motion.path d="M30,12 C65,28 110,72 155,120 L200,145"
                     fill="none" stroke="#fb923c" strokeWidth="2.5"
                     initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2 }} />
-                  <text x="205" y="140" fill="#fb923c" fontSize="8" fontFamily="monospace">HDR EBRT</text>
+                  <text x="205" y="140" fill="#fb923c" fontSize="8" fontFamily="monospace" fontWeight="bold">HDR EBRT</text>
                   {/* LDR — straighter */}
                   <motion.path d="M30,12 C125,18 200,55 260,130"
                     fill="none" stroke="#22c55e" strokeWidth="2.5" strokeDasharray="7 3"
                     initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2, delay: 0.3 }} />
-                  <text x="262" y="124" fill="#22c55e" fontSize="8" fontFamily="monospace">LDR BT</text>
+                  <text x="262" y="124" fill="#22c55e" fontSize="8" fontFamily="monospace" fontWeight="bold">LDR BT</text>
                   {/* IDR zone */}
-                  <rect x="55" y="10" width="55" height="125" fill="#ef4444" opacity="0.04" />
-                  <text x="82" y="65" textAnchor="middle" fill="#ef4444" fontSize="7.5" fontFamily="monospace" opacity="0.7">Inverse</text>
-                  <text x="82" y="75" textAnchor="middle" fill="#ef4444" fontSize="7.5" fontFamily="monospace" opacity="0.7">DR zone</text>
-                  <text x="160" y="148" textAnchor="middle" fill="#475569" fontSize="8" fontFamily="monospace">Dose →</text>
-                  <text x="15" y="75" textAnchor="middle" fill="#475569" fontSize="8" fontFamily="monospace"
+                  <rect x="55" y="10" width="55" height="125" fill="#ef4444" opacity="0.08" />
+                  <text x="82" y="65" textAnchor="middle" fill="#f87171" fontSize="7.5" fontFamily="monospace" fontWeight="bold">Inverse</text>
+                  <text x="82" y="75" textAnchor="middle" fill="#f87171" fontSize="7.5" fontFamily="monospace" fontWeight="bold">DR zone</text>
+                  <text x="160" y="148" textAnchor="middle" fill="#cbd5e1" fontSize="8" fontFamily="monospace" fontWeight="bold">Dose →</text>
+                  <text x="15" y="75" textAnchor="middle" fill="#cbd5e1" fontSize="8" fontFamily="monospace" fontWeight="bold"
                     transform="rotate(-90,15,75)">log SF →</text>
                 </svg>
-                <p className="text-xs text-text-secondary leading-relaxed mt-1">
-                  LDR brachytherapy (~0.5–2 Gy/h): continuous SLD repair during irradiation → β component eliminated → curve straightens. Late OARs (high β) spared far more than HDR. Inverse dose rate effect: at ~0.3–1 Gy/h, some cells accumulate in G2/M → paradoxical ↑ cell kill (important for pLDR BT design).
+                <p className="text-xs text-slate-700 dark:text-slate-300 font-medium leading-relaxed mt-3">
+                  LDR brachytherapy (~0.5–2 Gy/h): continuous SLD repair during irradiation → β component eliminated → curve straightens. Late OARs (high β) spared far more than HDR. Inverse dose rate effect: at ~0.3–1 Gy/h, some cells accumulate in G2/M → paradoxical ↑ cell kill.
                 </p>
               </div>
             </div>
 
             {/* High LET comparison */}
-            <div className="rounded-xl px-3 py-2.5"
-              style={{ background: 'rgba(74,222,128,0.06)', border: '1px solid rgba(74,222,128,0.25)' }}>
-              <p className="text-xs font-black text-emerald-700 mb-1.5">High-LET vs Low-LET Survival Curves</p>
-              <div className="text-xs text-text-secondary leading-relaxed">
-                <p className="mb-1"><strong className="text-text-primary">High-LET (¹²C, neutrons, α particles):</strong> Nearly straight on log scale. Large α, negligible β → high α/β (~200–300 Gy). No shoulder = no SLD repair. OER ≈ 1.0–1.5 (hypoxic cells NOT protected). RBE = 2–3.</p>
-                <p><strong className="text-text-primary">Clinical implication:</strong> Carbon ions produce the same killing regardless of fractionation — the shoulder cannot be exploited. BUT hypoxic tumour cells (e.g. salivary gland, pancreas) are killed equally well, which is the key clinical advantage over photons.</p>
+            <div className="rounded-2xl px-4 py-3 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 shadow-xs">
+              <p className="text-xs font-extrabold text-emerald-900 dark:text-emerald-200 uppercase mb-2">High-LET vs Low-LET Survival Curves</p>
+              <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed space-y-1.5">
+                <p><strong className="text-emerald-900 dark:text-emerald-300">High-LET (¹²C, neutrons, α particles):</strong> Nearly straight on log scale. Large α, negligible β → high α/β (~200–300 Gy). No shoulder = no SLD repair. OER ≈ 1.0–1.5 (hypoxic cells NOT protected). RBE = 2–3.</p>
+                <p><strong className="text-emerald-900 dark:text-emerald-300">Clinical implication:</strong> Carbon ions produce the same killing regardless of fractionation — the shoulder cannot be exploited. BUT hypoxic tumour cells (e.g. salivary gland, pancreas) are killed equally well, which is the key clinical advantage over photons.</p>
               </div>
             </div>
 
             {/* SF₂ clinical tool */}
-            <div className="rounded-xl px-3 py-2.5"
-              style={{ background: '#0d1929', border: '1px solid #1e3a5f' }}>
-              <p className="text-[11px] font-black uppercase tracking-widest text-text-muted mb-2">SF₂ as Clinical Predictor</p>
-              <div className="space-y-1.5 text-xs">
+            <div className="rounded-2xl p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200 mb-3">SF₂ as Clinical Predictor</p>
+              <div className="space-y-2 text-xs sm:text-sm">
                 {[
-                  { entity: 'Radiosensitive tumours', sf2: '<0.25', eg: 'Lymphoma, myeloma, germ cell', color: '#4ade80' },
-                  { entity: 'Typical epithelial tumours', sf2: '0.25–0.50', eg: 'H&N, cervix, breast', color: '#fbbf24' },
-                  { entity: 'Radioresistant tumours', sf2: '0.50–0.70', eg: 'GBM, melanoma, renal cell, sarcoma', color: '#f97316' },
-                  { entity: 'Extreme radioresistance', sf2: '>0.70', eg: 'Some GBMs, pancreatic Ca', color: '#ef4444' },
+                  { entity: 'Radiosensitive tumours', sf2: '<0.25', eg: 'Lymphoma, myeloma, germ cell', color: '#16a34a' },
+                  { entity: 'Typical epithelial tumours', sf2: '0.25–0.50', eg: 'H&N, cervix, breast', color: '#d97706' },
+                  { entity: 'Radioresistant tumours', sf2: '0.50–0.70', eg: 'GBM, melanoma, renal cell, sarcoma', color: '#ea580c' },
+                  { entity: 'Extreme radioresistance', sf2: '>0.70', eg: 'Some GBMs, pancreatic Ca', color: '#dc2626' },
                 ].map((row, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <div className="w-16 text-right font-mono font-bold flex-shrink-0" style={{ color: row.color }}>{row.sf2}</div>
+                  <div key={i} className="flex items-center gap-3 p-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <div className="w-16 text-right font-mono font-extrabold flex-shrink-0" style={{ color: row.color }}>{row.sf2}</div>
                     <div>
-                      <p className="font-bold text-text-primary">{row.entity}</p>
-                      <p className="text-[11px] text-text-muted">{row.eg}</p>
+                      <p className="font-extrabold text-slate-900 dark:text-slate-100">{row.entity}</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">{row.eg}</p>
                     </div>
                   </div>
                 ))}
               </div>
-              <p className="text-[11px] text-text-muted mt-2 italic">SF₂ = surviving fraction at 2 Gy. Clinical predictive value limited by tumour heterogeneity and technical challenges of the assay.</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-3 italic">SF₂ = surviving fraction at 2 Gy. Clinical predictive value limited by tumour heterogeneity and technical challenges of the assay.</p>
             </div>
           </div>
         )}
@@ -1471,42 +1448,39 @@ const CellSurvivalPage: React.FC = () => {
         ══════════════════════════════════════════════════════════ */}
         {tab === 'Repair Kinetics' && (
           <div className="space-y-4">
-            {/* Lea-Catcheside G-function Visualiser */}
-            <div className="rounded-2xl overflow-hidden"
-              style={{ background: '#0d1929', border: '1px solid #1e3a5f' }}>
-              <div className="px-3 py-2 border-b border-[var(--border-color)] flex items-center justify-between">
-                <p className="text-[11px] font-black uppercase tracking-widest text-text-muted">
+            {/* Repair Kinetics Calculation */}
+            <div className="rounded-2xl overflow-hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+              <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50 flex items-center justify-between">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-200">
                   Lea-Catcheside G-Function (Sublethal Damage Repair)
                 </p>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] text-text-muted">T½ = {repairT12}h</span>
-                </div>
+                <span className="text-xs font-mono font-bold text-sky-700 dark:text-sky-400">T½ = {repairT12}h</span>
               </div>
               <div className="p-4">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                   <div>
-                    <label className="text-[11px] text-cyan-600 uppercase font-bold block mb-1">Repair T½ (h)</label>
-                    <NumberInput  step="0.1" value={repairT12} onChange={e => setRepairT12(parseFloat(e.target.value) || 0.1)}
-                      className="w-full bg-[#060c18] border border-cyan-900/50 rounded px-2 py-1 text-xs font-mono"
-                      buttonClassName="bg-black/10 hover:bg-white/20 text-text-primary border-[var(--border-color)]" />
+                    <label className="text-xs text-sky-800 dark:text-sky-300 uppercase font-extrabold block mb-1">Repair T½ (h)</label>
+                    <NumberInput step="0.1" value={repairT12} onChange={e => setRepairT12(parseFloat(e.target.value) || 0.1)}
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-slate-900 dark:text-slate-100"
+                      buttonClassName="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100" />
                   </div>
                   <div>
-                    <label className="text-[11px] text-cyan-600 uppercase font-bold block mb-1">Exposure T (h)</label>
-                    <NumberInput  step="0.1" value={repairTime} onChange={e => setRepairTime(parseFloat(e.target.value) || 0.1)}
-                      className="w-full bg-[#060c18] border border-cyan-900/50 rounded px-2 py-1 text-xs font-mono"
-                      buttonClassName="bg-black/10 hover:bg-white/20 text-text-primary border-[var(--border-color)]" />
+                    <label className="text-xs text-sky-800 dark:text-sky-300 uppercase font-extrabold block mb-1">Exposure T (h)</label>
+                    <NumberInput step="0.1" value={repairTime} onChange={e => setRepairTime(parseFloat(e.target.value) || 0.1)}
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-slate-900 dark:text-slate-100"
+                      buttonClassName="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100" />
                   </div>
                   <div>
-                    <label className="text-[11px] text-cyan-600 uppercase font-bold block mb-1">Total Dose (Gy)</label>
-                    <NumberInput  step="1" value={repairDose} onChange={e => setRepairDose(parseFloat(e.target.value) || 0)}
-                      className="w-full bg-[#060c18] border border-cyan-900/50 rounded px-2 py-1 text-xs font-mono"
-                      buttonClassName="bg-black/10 hover:bg-white/20 text-text-primary border-[var(--border-color)]" />
+                    <label className="text-xs text-sky-800 dark:text-sky-300 uppercase font-extrabold block mb-1">Total Dose (Gy)</label>
+                    <NumberInput step="1" value={repairDose} onChange={e => setRepairDose(parseFloat(e.target.value) || 0)}
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-slate-900 dark:text-slate-100"
+                      buttonClassName="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100" />
                   </div>
                   <div>
-                    <label className="text-[11px] text-cyan-600 uppercase font-bold block mb-1">α/β Ratio (Gy)</label>
-                    <NumberInput  step="0.1" value={repairAB} onChange={e => setRepairAB(parseFloat(e.target.value) || 0.1)}
-                      className="w-full bg-[#060c18] border border-cyan-900/50 rounded px-2 py-1 text-xs font-mono"
-                      buttonClassName="bg-black/10 hover:bg-white/20 text-text-primary border-[var(--border-color)]" />
+                    <label className="text-xs text-sky-800 dark:text-sky-300 uppercase font-extrabold block mb-1">α/β Ratio (Gy)</label>
+                    <NumberInput step="0.1" value={repairAB} onChange={e => setRepairAB(parseFloat(e.target.value) || 0.1)}
+                      className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-mono font-bold text-slate-900 dark:text-slate-100"
+                      buttonClassName="bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-slate-100" />
                   </div>
                 </div>
 
@@ -1530,42 +1504,42 @@ const CellSurvivalPage: React.FC = () => {
                   return (
                     <div className="space-y-4">
                       <div className="grid grid-cols-2 gap-3">
-                        <div className="bg-bg-secondary border border-[var(--border-color)] rounded-xl p-3">
-                          <p className="text-[11px] text-text-muted uppercase mb-1">Lea-Catcheside G-Factor</p>
-                          <p className="text-2xl font-black text-cyan-600 font-mono">{G.toFixed(4)}</p>
-                          <p className="text-[11px] text-text-muted mt-1">G=1: Acute (no repair) · G→0: Infinite repair</p>
+                        <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                          <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase mb-1">Lea-Catcheside G-Factor</p>
+                          <p className="text-2xl font-black text-sky-700 dark:text-sky-400 font-mono">{G.toFixed(4)}</p>
+                          <p className="text-xs text-slate-600 dark:text-slate-400 font-medium mt-1">G=1: Acute (no repair) · G→0: Infinite repair</p>
                         </div>
-                        <div className="bg-bg-secondary border border-[var(--border-color)] rounded-xl p-3">
-                          <p className="text-[11px] text-text-muted uppercase mb-1">Dose Sparing Effect</p>
-                          <p className="text-2xl font-black text-emerald-600 font-mono">-{sparingFactor.toFixed(1)}%</p>
-                          <p className="text-[11px] text-text-muted mt-1">Reduction in quadratic cell kill</p>
+                        <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3">
+                          <p className="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase mb-1">Dose Sparing Effect</p>
+                          <p className="text-2xl font-black text-emerald-700 dark:text-emerald-400 font-mono">-{sparingFactor.toFixed(1)}%</p>
+                          <p className="text-xs text-slate-600 dark:text-slate-400 font-medium mt-1">Reduction in quadratic cell kill</p>
                         </div>
                       </div>
 
-                      <div className="h-48 w-full bg-slate-950/50 rounded-xl border border-[var(--border-color)] p-2">
+                      <div className="h-48 w-full bg-slate-900 rounded-xl border border-slate-800 p-2">
                         <ResponsiveContainer width="100%" height="100%">
                           <AreaChart data={gData}>
                             <defs>
                               <linearGradient id="colorG" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#22d3ee" stopOpacity={0.3}/>
-                                <stop offset="95%" stopColor="#22d3ee" stopOpacity={0}/>
+                                <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.3}/>
+                                <stop offset="95%" stopColor="#38bdf8" stopOpacity={0}/>
                               </linearGradient>
                             </defs>
-                            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
-                            <XAxis dataKey="t" fontSize={8} stroke="#475569" label={{ value: 'Exposure Time (h)', position: 'insideBottom', offset: -2, fontSize: 8, fill: '#475569' }} />
-                            <YAxis domain={[0, 1]} fontSize={8} stroke="#475569" label={{ value: 'G-Factor', angle: -90, position: 'insideLeft', fontSize: 8, fill: '#475569' }} />
-                            <Tooltip contentStyle={{ background: '#0f172a', border: '1px solid #1e3a5f', fontSize: '10px' }} />
-                            <Area type="monotone" dataKey="G" stroke="#22d3ee" fillOpacity={1} fill="url(#colorG)" />
-                            <ReferenceDot x={repairTime.toFixed(1)} y={G} r={4} fill="#fbbf24" stroke="#fff" />
+                            <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
+                            <XAxis dataKey="t" fontSize={9} stroke="#94a3b8" label={{ value: 'Exposure Time (h)', position: 'insideBottom', offset: -2, fontSize: 9, fill: '#cbd5e1' }} />
+                            <YAxis domain={[0, 1]} fontSize={9} stroke="#94a3b8" label={{ value: 'G-Factor', angle: -90, position: 'insideLeft', fontSize: 9, fill: '#cbd5e1' }} />
+                            <Tooltip contentStyle={{ background: '#0f172a', border: '1px solid #334155', color: '#f8fafc', fontSize: '11px', borderRadius: '8px' }} />
+                            <Area type="monotone" dataKey="G" stroke="#38bdf8" strokeWidth={2} fillOpacity={1} fill="url(#colorG)" />
+                            <ReferenceDot x={repairTime.toFixed(1)} y={G} r={5} fill="#fbbf24" stroke="#fff" />
                           </AreaChart>
                         </ResponsiveContainer>
                       </div>
 
-                      <div className="bg-amber-950/10 border border-amber-900/30 rounded-xl p-3">
-                        <div className="flex gap-2">
-                          <Info className="w-4 h-4 text-amber-600 flex-shrink-0" />
-                          <div className="text-xs text-amber-200/70 leading-relaxed">
-                            <p className="font-bold text-amber-600 mb-1">Clinical Significance</p>
+                      <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-xl p-3.5">
+                        <div className="flex gap-2.5">
+                          <Info className="w-5 h-5 text-amber-700 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+                          <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-medium">
+                            <p className="font-extrabold text-amber-900 dark:text-amber-300 mb-1">Clinical Significance</p>
                             The G-function corrects the quadratic (β) term for continuous or pulsed delivery. As exposure time increases relative to repair T½, G decreases from 1.0 (acute) toward 0. This explains why LDR brachytherapy spares late-responding tissues (low α/β) more than HDR.
                           </div>
                         </div>
@@ -1578,32 +1552,32 @@ const CellSurvivalPage: React.FC = () => {
 
             {/* Repair Kinetics Theory */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="bg-bg-secondary border border-[var(--border-color)] rounded-xl p-3">
-                <p className="text-[11px] font-black text-cyan-600 uppercase mb-2">The Lea-Catcheside G-Function</p>
-                <div className="font-mono text-xs bg-black/30 p-2 rounded mb-2 text-cyan-700">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
+                <p className="text-xs font-extrabold text-sky-700 dark:text-sky-400 uppercase tracking-wider mb-2">The Lea-Catcheside G-Function</p>
+                <div className="font-mono text-xs font-bold bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 mb-2.5 text-sky-800 dark:text-sky-300">
                   G(T) = (2/x²) × (x - 1 + e⁻ˣ)<br/>
                   where x = μT and μ = ln(2)/T½
                 </div>
-                <p className="text-xs text-text-secondary leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
                   Developed in 1942 to describe chromosomal aberrations. It represents the probability that two sublethal hits, separated in time, can still interact to form a lethal lesion before the first hit is repaired.
                 </p>
               </div>
-              <div className="bg-bg-secondary border border-[var(--border-color)] rounded-xl p-3">
-                <p className="text-[11px] font-black text-emerald-600 uppercase mb-2">Repair Half-Times (T½)</p>
-                <div className="space-y-1.5">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
+                <p className="text-xs font-extrabold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider mb-2">Repair Half-Times (T½)</p>
+                <div className="space-y-2">
                   {[
                     { label: 'Oral Mucosa', val: '0.5 – 1.0 h' },
                     { label: 'Skin / Early Tissue', val: '0.5 – 1.5 h' },
                     { label: 'Spinal Cord', val: '1.5 – 2.0 h' },
-                    { label: 'Brain / BS', val: '2.0 – 2.5 h' },
+                    { label: 'Brain / Brainstem', val: '2.0 – 2.5 h' },
                   ].map(r => (
-                    <div key={r.label} className="flex justify-between text-xs">
-                      <span className="text-text-secondary">{r.label}</span>
-                      <span className="text-emerald-600 font-mono">{r.val}</span>
+                    <div key={r.label} className="flex justify-between items-center text-xs sm:text-sm p-1.5 rounded-lg bg-slate-50 dark:bg-slate-950">
+                      <span className="font-medium text-slate-800 dark:text-slate-200">{r.label}</span>
+                      <span className="text-emerald-700 dark:text-emerald-400 font-mono font-extrabold">{r.val}</span>
                     </div>
                   ))}
                 </div>
-                <p className="text-[11px] text-text-muted mt-2 italic">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-3 italic">
                   Late-responding tissues generally have slower repair kinetics than early-responding tissues or tumours.
                 </p>
               </div>
@@ -1617,41 +1591,39 @@ const CellSurvivalPage: React.FC = () => {
         {tab === 'Quiz' && (
           <div className="space-y-3">
             {!qDone && (
-              <div className="flex gap-1.5 flex-wrap">
+              <div className="flex gap-2 flex-wrap">
                 {(['all', 'basic', 'intermediate', 'advanced'] as const).map(d => (
                   <button key={d}
                     onClick={() => { setQDiff(d); setQIdx(0); setQScore(0); setQAnswered(null); }}
-                    className="text-[11px] font-bold px-2.5 py-1 rounded-lg border transition"
-                    style={{
-                      background: qDiff === d ? 'rgba(56,189,232,0.15)' : 'rgba(255,255,255,0.03)',
-                      borderColor: qDiff === d ? '#38bdf8' : '#1e3a5f',
-                      color: qDiff === d ? '#38bdf8' : '#475569',
-                    }}>
-                    {d === 'all' ? `All (${QUIZ.length})` : `${d} (${QUIZ.filter(q => q.difficulty === d).length})`}
+                    className={`text-xs font-bold px-3 py-1.5 rounded-lg border transition ${
+                      qDiff === d
+                        ? 'bg-sky-500 text-white border-sky-600 shadow-xs'
+                        : 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                    }`}>
+                    {d === 'all' ? `All (${QUIZ.length})` : `${d.charAt(0).toUpperCase() + d.slice(1)} (${QUIZ.filter(q => q.difficulty === d).length})`}
                   </button>
                 ))}
               </div>
             )}
 
             {filteredQ.length === 0 ? (
-              <p className="text-sm text-text-muted italic">No questions for this filter.</p>
+              <p className="text-sm text-slate-500 italic">No questions for this filter.</p>
             ) : qDone ? (
               <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-                className="rounded-2xl text-center px-4 py-10 space-y-4"
-                style={{ background: 'linear-gradient(135deg,#0d1929,#0f2742)', border: '1px solid #1e4a7f' }}>
-                <p className="text-xs uppercase tracking-widest text-cyan-600">Session Complete</p>
+                className="rounded-2xl text-center px-6 py-10 space-y-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <p className="text-xs uppercase font-extrabold tracking-wider text-sky-600 dark:text-sky-400">Session Complete</p>
                 <div>
-                  <p className="text-6xl font-black font-mono text-text-primary">{qScore}</p>
-                  <p className="text-text-muted text-xl font-mono">/ {filteredQ.length}</p>
+                  <p className="text-6xl font-black font-mono text-slate-900 dark:text-slate-100">{qScore}</p>
+                  <p className="text-slate-500 dark:text-slate-400 text-xl font-mono">/ {filteredQ.length}</p>
                 </div>
-                <p className="text-2xl font-black" style={{ color: qScore / filteredQ.length >= 0.75 ? '#4ade80' : qScore / filteredQ.length >= 0.5 ? '#fbbf24' : '#f87171' }}>
+                <p className="text-2xl font-black" style={{ color: qScore / filteredQ.length >= 0.75 ? '#16a34a' : qScore / filteredQ.length >= 0.5 ? '#d97706' : '#dc2626' }}>
                   {Math.round(qScore / filteredQ.length * 100)}%
                 </p>
-                <div className="inline-block px-4 py-2 rounded-full text-xs font-black border"
+                <div className="inline-block px-4 py-2 rounded-full text-xs font-extrabold border"
                   style={{
-                    background: qScore / filteredQ.length >= 0.75 ? 'rgba(74,222,128,0.1)' : qScore / filteredQ.length >= 0.5 ? 'rgba(251,191,36,0.1)' : 'rgba(248,113,113,0.1)',
-                    borderColor: qScore / filteredQ.length >= 0.75 ? '#4ade80' : qScore / filteredQ.length >= 0.5 ? '#fbbf24' : '#f87171',
-                    color: qScore / filteredQ.length >= 0.75 ? '#4ade80' : qScore / filteredQ.length >= 0.5 ? '#fbbf24' : '#f87171',
+                    background: qScore / filteredQ.length >= 0.75 ? 'rgba(22,163,74,0.1)' : qScore / filteredQ.length >= 0.5 ? 'rgba(217,119,6,0.1)' : 'rgba(220,38,38,0.1)',
+                    borderColor: qScore / filteredQ.length >= 0.75 ? '#16a34a' : qScore / filteredQ.length >= 0.5 ? '#d97706' : '#dc2626',
+                    color: qScore / filteredQ.length >= 0.75 ? '#16a34a' : qScore / filteredQ.length >= 0.5 ? '#d97706' : '#dc2626',
                   }}>
                   {qScore / filteredQ.length >= 0.75
                     ? '✓ Cell Survival Mastery '
@@ -1660,40 +1632,38 @@ const CellSurvivalPage: React.FC = () => {
                     : 'Revisit Curves and LQ Model tabs first'}
                 </div>
                 <button onClick={() => { setQIdx(0); setQScore(0); setQDone(false); setQAnswered(null); }}
-                  className="block w-full py-3 rounded-xl text-sm font-black transition"
-                  style={{ background: 'rgba(56,189,232,0.15)', border: '1px solid #38bdf8', color: '#38bdf8' }}>
+                  className="block w-full py-3 rounded-xl text-sm font-extrabold bg-sky-600 hover:bg-sky-700 text-white transition shadow-xs">
                   ↺ Restart Quiz
                 </button>
               </motion.div>
             ) : curQ ? (
               <div className="space-y-3">
                 {/* Progress bar */}
-                <div className="flex items-center justify-between text-[11px]" style={{ color: '#475569' }}>
-                  <span>Q {qIdx + 1} / {filteredQ.length}</span>
-                  <span className="font-black" style={{ color: '#38bdf8' }}>Score: {qScore} / {qIdx}</span>
+                <div className="flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-400">
+                  <span>Question {qIdx + 1} of {filteredQ.length}</span>
+                  <span className="font-extrabold text-sky-600 dark:text-sky-400">Score: {qScore} / {qIdx}</span>
                 </div>
-                <div className="h-1 rounded-full overflow-hidden" style={{ background: '#1e293b' }}>
-                  <motion.div className="h-full rounded-full" style={{ background: '#38bdf8' }}
+                <div className="h-1.5 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-800">
+                  <motion.div className="h-full rounded-full bg-sky-500"
                     animate={{ width: `${(qIdx / filteredQ.length) * 100}%` }} />
                 </div>
 
                 <div>
-                  <span className="text-[11px] font-black px-2 py-0.5 rounded uppercase"
+                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase"
                     style={
                       curQ.difficulty === 'basic'
-                        ? { background: 'rgba(74,222,128,0.15)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.3)' }
+                        ? { background: 'rgba(22,163,74,0.15)', color: '#16a34a', border: '1px solid rgba(22,163,74,0.3)' }
                         : curQ.difficulty === 'intermediate'
-                        ? { background: 'rgba(251,191,36,0.15)', color: '#fbbf24', border: '1px solid rgba(251,191,36,0.3)' }
-                        : { background: 'rgba(248,113,113,0.15)', color: '#f87171', border: '1px solid rgba(248,113,113,0.3)' }
+                        ? { background: 'rgba(217,119,6,0.15)', color: '#d97706', border: '1px solid rgba(217,119,6,0.3)' }
+                        : { background: 'rgba(220,38,38,0.15)', color: '#dc2626', border: '1px solid rgba(220,38,38,0.3)' }
                     }>
                     {curQ.difficulty}
                   </span>
                 </div>
 
                 {/* Question */}
-                <div className="rounded-2xl px-4 py-3"
-                  style={{ background: '#0d1929', border: '1px solid #1e3a5f' }}>
-                  <p className="text-sm font-semibold text-slate-100 leading-relaxed">{curQ.q}</p>
+                <div className="rounded-2xl px-4 py-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+                  <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 leading-relaxed">{curQ.q}</p>
                 </div>
 
                 {/* Options */}
@@ -1701,18 +1671,21 @@ const CellSurvivalPage: React.FC = () => {
                   {curQ.opts.map((opt, i) => {
                     const isCorrect = i === curQ.correct;
                     const isChosen = i === qAnswered;
-                    let bg = 'rgba(255,255,255,0.02)', border = '#1e3a5f', color = '#94a3b8';
+                    let bgClass = 'bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800';
                     if (qAnswered !== null) {
-                      if (isCorrect) { bg = 'rgba(74,222,128,0.08)'; border = '#4ade80'; color = '#4ade80'; }
-                      else if (isChosen) { bg = 'rgba(248,113,113,0.08)'; border = '#f87171'; color = '#f87171'; }
-                      else { color = '#334155'; }
+                      if (isCorrect) {
+                        bgClass = 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-bold';
+                      } else if (isChosen) {
+                        bgClass = 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-900 dark:text-rose-200 font-bold';
+                      } else {
+                        bgClass = 'bg-slate-50 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800/50 text-slate-400 dark:text-slate-600 opacity-60';
+                      }
                     }
                     return (
                       <button key={i} disabled={qAnswered !== null}
                         onClick={() => { setQAnswered(i); if (isCorrect) setQScore(s => s + 1); }}
-                        className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-medium transition"
-                        style={{ background: bg, border: `1px solid ${border}`, color }}>
-                        <span className="font-black mr-2 font-mono">{String.fromCharCode(65 + i)}.</span>{opt}
+                        className={`w-full text-left px-4 py-3 rounded-xl text-xs sm:text-sm font-medium transition border shadow-2xs ${bgClass}`}>
+                        <span className="font-extrabold mr-2.5 font-mono">{String.fromCharCode(65 + i)}.</span>{opt}
                       </button>
                     );
                   })}
@@ -1722,23 +1695,21 @@ const CellSurvivalPage: React.FC = () => {
                 <AnimatePresence>
                   {qAnswered !== null && (
                     <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-                      className="space-y-2">
-                      <div className="rounded-xl px-3 py-2.5"
-                        style={{ background: 'rgba(251,191,36,0.07)', border: '1px solid rgba(251,191,36,0.3)' }}>
-                        <div className="flex items-center gap-1.5 mb-1.5">
+                      className="space-y-2.5">
+                      <div className="rounded-xl px-4 py-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 shadow-xs">
+                        <div className="flex items-center gap-2 mb-1.5">
                           {qAnswered === curQ.correct
                             ? <CheckCircle className="w-4 h-4 text-emerald-600" />
-                            : <XCircle className="w-4 h-4 text-red-400" />}
-                          <p className="text-[11px] font-black uppercase tracking-widest text-amber-300">
-                            {qAnswered === curQ.correct ? 'Correct' : `Incorrect — Answer: ${String.fromCharCode(65 + curQ.correct)}`}
+                            : <XCircle className="w-4 h-4 text-rose-500" />}
+                          <p className="text-xs font-extrabold uppercase tracking-wider text-amber-900 dark:text-amber-300">
+                            {qAnswered === curQ.correct ? 'Correct' : `Incorrect — Correct Answer: ${String.fromCharCode(65 + curQ.correct)}`}
                           </p>
                         </div>
-                        <p className="text-[11px] text-text-secondary leading-relaxed">{curQ.explanation}</p>
+                        <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-medium">{curQ.explanation}</p>
                       </div>
-                      <div className="rounded-xl px-3 py-2"
-                        style={{ background: 'rgba(56,189,232,0.07)', border: '1px solid rgba(56,189,232,0.25)' }}>
-                        <span className="text-[11px] font-black text-cyan-600 uppercase">Pearl: </span>
-                        <span className="text-xs text-cyan-200/80">{curQ.pearl}</span>
+                      <div className="rounded-xl px-4 py-2.5 bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 shadow-xs">
+                        <span className="text-xs font-extrabold text-sky-800 dark:text-sky-300 uppercase">Pearl: </span>
+                        <span className="text-xs sm:text-sm text-sky-950 dark:text-sky-100 font-medium">{curQ.pearl}</span>
                       </div>
                     </motion.div>
                   )}
@@ -1747,9 +1718,8 @@ const CellSurvivalPage: React.FC = () => {
                 {qAnswered !== null && (
                   <button
                     onClick={() => { setQAnswered(null); if (qIdx + 1 >= filteredQ.length) setQDone(true); else setQIdx(i => i + 1); }}
-                    className="w-full py-3 rounded-xl text-sm font-black transition"
-                    style={{ background: 'rgba(56,189,232,0.12)', border: '1px solid #38bdf8', color: '#38bdf8' }}>
-                    {qIdx + 1 >= filteredQ.length ? '→ Final Score' : 'Next Question →'}
+                    className="w-full py-3 rounded-xl text-sm font-extrabold bg-sky-600 hover:bg-sky-700 text-white transition shadow-xs">
+                    {qIdx + 1 >= filteredQ.length ? '→ View Final Score' : 'Next Question →'}
                   </button>
                 )}
               </div>
@@ -1758,11 +1728,11 @@ const CellSurvivalPage: React.FC = () => {
         )}
 
         {/* ── Footer ────────────────────────────────────────────── */}
-        <div className="text-[8.5px] pt-3 border-t space-y-0.5" style={{ borderColor: '#1e293b', color: '#2d3f55' }}>
-          <p>Puck & Marcus (1956) · Kellerer & Rossi (1972) · Chadwick & Leenhouts (1973)</p>
-          <p>Fowler JF (1989) · Thames & Hendry (1987) · Withers HR (1975, 1988)</p>
-          <p>Hall EJ & Giaccia AJ — Radiobiology 8th ed. · Steel GG — Basic Clinical Radiobiology 4th ed.</p>
-          <p style={{ color: '#1e3040' }}>LQ model is valid for 1–8 Gy/fx. BED/EQD2 are radiobiological constructs — not physical dose units. For SBRT &gt;8 Gy/fx consider modified LQ/USC. Not for individual clinical decisions without protocol review.</p>
+        <div className="text-xs pt-4 border-t border-slate-200 dark:border-slate-800 space-y-1 text-slate-500 dark:text-slate-400">
+          <p className="font-medium">Puck &amp; Marcus (1956) · Kellerer &amp; Rossi (1972) · Chadwick &amp; Leenhouts (1973)</p>
+          <p className="font-medium">Fowler JF (1989) · Thames &amp; Hendry (1987) · Withers HR (1975, 1988)</p>
+          <p className="font-medium">Hall EJ &amp; Giaccia AJ — Radiobiology 8th ed. · Steel GG — Basic Clinical Radiobiology 4th ed.</p>
+          <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">LQ model is valid for 1–8 Gy/fx. BED/EQD2 are radiobiological constructs — not physical dose units. For SBRT &gt;8 Gy/fx consider modified LQ/USC. Not for individual clinical decisions without protocol review.</p>
         </div>
       </div>
     </div>

@@ -47,6 +47,33 @@ const IsoeffectChartPage         = lazy(() => import('./pages/IsoeffectChartPage
 const RepairKineticsPage         = lazy(() => import('./pages/RepairKineticsPage'));
 const ProtonTherapyPage          = lazy(() => import('./pages/ProtonTherapyPage'));
 const VivaDefinitionsPage        = lazy(() => import('./pages/VivaDefinitionsPage'));
+const SurfaceDosePage            = lazy(() => import('./pages/SurfaceDosePage'));
+const EyePlaquePage              = lazy(() => import('./pages/EyePlaquePage'));
+const FlashRTPage                = lazy(() => import('./pages/FlashRTPage'));
+const ElectronRangePage          = lazy(() => import('./pages/ElectronRangePage'));
+const ChemoERPage                = lazy(() => import('./pages/ChemoERPage'));
+const CellCyclePage              = lazy(() => import('./pages/CellCyclePage'));
+const VolumeScalingPage          = lazy(() => import('./pages/VolumeScalingPage'));
+const SecondaryCancerRiskPage    = lazy(() => import('./pages/SecondaryCancerRiskPage'));
+const SpineSBRTPage              = lazy(() => import('./pages/SpineSBRTPage'));
+const LungSBRTPage               = lazy(() => import('./pages/LungSBRTPage'));
+const LiverSBRTPage              = lazy(() => import('./pages/LiverSBRTPage'));
+const PancreasSBRTPage           = lazy(() => import('./pages/PancreasSBRTPage'));
+const ProstateSBRTPage           = lazy(() => import('./pages/ProstateSBRTPage'));
+const BrainSRSPage               = lazy(() => import('./pages/BrainSRSPage'));
+const TrigeminalNeuralgiaPage    = lazy(() => import('./pages/TrigeminalNeuralgiaPage'));
+const CSIPage                    = lazy(() => import('./pages/CSIPage'));
+const GynBrachyPage              = lazy(() => import('./pages/GynBrachyPage'));
+const ManchesterAuditorPage      = lazy(() => import('./pages/ManchesterAuditorPage'));
+const ARTTriggerPage             = lazy(() => import('./pages/ARTTriggerPage'));
+const HeadNeckAtlasPage          = lazy(() => import('./pages/HeadNeckAtlasPage'));
+const AnorectalAuditorPage       = lazy(() => import('./pages/AnorectalAuditorPage'));
+const WebGLIsodosePage           = lazy(() => import('./pages/WebGLIsodosePage'));
+const ClinicalProtocolEditorPage = lazy(() => import('./pages/ClinicalProtocolEditorPage'));
+const RadiobiologicalFormulaePage = lazy(() => import('./pages/RadiobiologicalFormulaePage'));
+const BeamProfilesPage           = lazy(() => import('./pages/BeamProfilesPage'));
+const BatchCalculatorPage        = lazy(() => import('./pages/BatchCalculatorPage'));
+const AuditLogPage               = lazy(() => import('./pages/AuditLogPage'));
 
 // ── Minimal inline spinner — no external deps ─────────────────────────────
 const PageLoader: React.FC = () => {
@@ -102,7 +129,9 @@ const Layout: React.FC = () => {
   const isImmersive = !isHome && !isAbout;
 
   return (
-    <div className="flex flex-col min-h-screen transition-colors duration-500 bg-slate-50 lg:pl-[310px]">
+    <div className="flex flex-col min-h-screen transition-colors duration-500 bg-slate-50 lg:pl-[310px] relative">
+      <div className="atmosphere-bg" />
+      <div className="mesh-grid" />
       <Header />
       <PWAInstallPrompt />
       <UpdateNotification />
@@ -151,6 +180,33 @@ const Layout: React.FC = () => {
                   <Route path="/repair-kinetics"       element={<RepairKineticsPage />} />
                   <Route path="/proton-therapy"        element={<ProtonTherapyPage />} />
                   <Route path="/viva-definitions"      element={<VivaDefinitionsPage />} />
+                  <Route path="/surface-dose"          element={<SurfaceDosePage />} />
+                  <Route path="/eye-plaque"            element={<EyePlaquePage />} />
+                  <Route path="/flash-rt"              element={<FlashRTPage />} />
+                  <Route path="/electron-range"        element={<ElectronRangePage />} />
+                  <Route path="/chemo-er"              element={<ChemoERPage />} />
+                  <Route path="/cell-cycle"            element={<CellCyclePage />} />
+                  <Route path="/volume-scaling"        element={<VolumeScalingPage />} />
+                  <Route path="/secondary-cancer-risk" element={<SecondaryCancerRiskPage />} />
+                  <Route path="/spine-sbrt"            element={<SpineSBRTPage />} />
+                  <Route path="/lung-sbrt"             element={<LungSBRTPage />} />
+                  <Route path="/liver-sbrt"            element={<LiverSBRTPage />} />
+                  <Route path="/pancreas-sbrt"         element={<PancreasSBRTPage />} />
+                  <Route path="/prostate-sbrt"         element={<ProstateSBRTPage />} />
+                  <Route path="/brain-srs"             element={<BrainSRSPage />} />
+                  <Route path="/trigeminal-neuralgia"  element={<TrigeminalNeuralgiaPage />} />
+                   <Route path="/csi-junction"          element={<CSIPage />} />
+                   <Route path="/gyn-brachy-d2cc"       element={<GynBrachyPage />} />
+                   <Route path="/manchester-auditor"    element={<ManchesterAuditorPage />} />
+                   <Route path="/art-trigger"           element={<ARTTriggerPage />} />
+                   <Route path="/head-neck-atlas"       element={<HeadNeckAtlasPage />} />
+                   <Route path="/anorectal-auditor"     element={<AnorectalAuditorPage />} />
+                   <Route path="/webgl-isodose"         element={<WebGLIsodosePage />} />
+                   <Route path="/clinical-protocol-editor" element={<ClinicalProtocolEditorPage />} />
+                   <Route path="/radiobiological-formulae" element={<RadiobiologicalFormulaePage />} />
+                   <Route path="/beam-profiles"         element={<BeamProfilesPage />} />
+                   <Route path="/batch-calculator"      element={<BatchCalculatorPage />} />
+                   <Route path="/audit-log"             element={<AuditLogPage />} />
                 </Routes>
             </div>
           </Suspense>

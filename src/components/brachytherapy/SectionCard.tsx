@@ -18,54 +18,45 @@ interface SectionCardProps {
 }
 
 const SectionCard: React.FC<SectionCardProps> = ({ 
-  section, color, isOpen, onToggle, idx, 
-  cardColor, card2Color, borderColor, textColor, subTextColor, dimColor 
+  section, color, isOpen, onToggle, 
 }) => {
   return (
-    <div style={{
-      marginBottom:"12px", borderRadius:"16px",
-      backgroundColor:cardColor, border:`1px solid ${isOpen ? color : borderColor}`,
-      overflow:"hidden", transition:"all 0.3s",
-      boxShadow: isOpen ? `0 4px 24px ${color}15` : "none",
-    }}>
+    <div className={`mb-3 rounded-2xl border overflow-hidden transition-all duration-200 ${
+      isOpen
+        ? 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 shadow-md'
+        : 'bg-white dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-2xs'
+    }`}>
       <button 
         onClick={onToggle}
-        style={{
-          width:"100%", display:"flex", alignItems:"center", gap:"14px",
-          padding:"14px 16px", background:"none", border:"none",
-          textAlign:"left", cursor:"pointer",
-        }}
+        className="w-full flex items-center gap-3.5 p-4 text-left cursor-pointer bg-transparent border-none"
       >
-        <div style={{
-          width:"36px", height:"36px", borderRadius:"10px",
-          backgroundColor: isOpen ? color : card2Color,
-          color: isOpen ? "#000" : subTextColor,
-          display:"flex", alignItems:"center", justifyContent:"center",
-          fontSize:"18px", transition:"all 0.3s",
-        }}>
+        <div 
+          className="w-9 h-9 rounded-xl flex items-center justify-center text-lg font-black transition-all flex-shrink-0"
+          style={{
+            backgroundColor: isOpen ? color : 'rgba(148, 163, 184, 0.15)',
+            color: isOpen ? '#ffffff' : color,
+          }}
+        >
           {section.icon}
         </div>
-        <div style={{ flex:1 }}>
-          <h3 style={{
-            fontSize:"14px", fontWeight:700, color: isOpen ? "#FFF" : textColor,
-            fontFamily:"'Outfit',sans-serif", transition:"color 0.3s",
-          }}>
+        <div className="flex-1">
+          <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100 transition-colors">
             {section.title}
           </h3>
           {!isOpen && (
-            <p style={{ fontSize:"11px", color:dimColor, marginTop:"2px", fontFamily:"'JetBrains Mono',monospace" }}>
+            <p className="text-xs font-mono font-bold text-slate-600 dark:text-slate-400 mt-0.5">
               {section.subs.length} topics
             </p>
           )}
         </div>
-        <div style={{
-          width:"28px", height:"28px", borderRadius:"50%",
-          display:"flex", alignItems:"center", justifyContent:"center",
-          backgroundColor: isOpen ? `${color}22` : "transparent",
-          color: isOpen ? color : dimColor,
-          transform: isOpen ? "rotate(180deg)" : "none",
-          transition:"all 0.3s",
-        }}>
+        <div 
+          className="w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200"
+          style={{
+            backgroundColor: isOpen ? `${color}22` : 'transparent',
+            color: isOpen ? color : '#94a3b8',
+            transform: isOpen ? 'rotate(180deg)' : 'none',
+          }}
+        >
           <ChevronDown size={16} />
         </div>
       </button>
@@ -78,15 +69,15 @@ const SectionCard: React.FC<SectionCardProps> = ({
             exit={{ height: 0 }}
             className="overflow-hidden"
           >
-            <div style={{ borderTop:`1px solid ${borderColor}` }}>
+            <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40">
               {section.subs.map((sub: any) => (
                 <SubAccordion 
                   key={sub.id} 
                   sub={sub} 
                   color={color} 
-                  dimColor={dimColor} 
-                  subColor={subTextColor} 
-                  borderColor={borderColor} 
+                  dimColor="#94a3b8" 
+                  subColor="#334155" 
+                  borderColor="rgba(226, 232, 240, 0.6)" 
                 />
               ))}
             </div>

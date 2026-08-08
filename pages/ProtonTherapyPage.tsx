@@ -149,22 +149,26 @@ export default function ProtonTherapyPage() {
       />
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--border-color)] pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
         <div>
-          <h1 className="text-xl font-bold text-text-primary flex items-center gap-2">
-            <Zap className="w-5 h-5 text-sky-600" />
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2.5 tracking-tight">
+            <Zap className="w-6 h-6 text-sky-600 dark:text-sky-400" />
             Proton Therapy Physics &amp; Engineering Masterclass
           </h1>
-          <p className="text-xs text-text-muted mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 font-medium">
             Bragg Peak depth-dose analysis, 200-ton accelerators, 3-story gantries &amp; clinical indications
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <ExportButton report={reportData} />
           <button
-            onClick={() => setIsSidebarOpen(false)}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-black/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            onClick={() => {
+              setCustomEnergy(150);
+              setSelectedFacilityComponent('accelerator');
+              setActiveTab('overview');
+            }}
+            className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-xl transition border border-slate-300 dark:border-slate-700"
             title="Reset"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -174,7 +178,7 @@ export default function ProtonTherapyPage() {
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-[var(--border-color)]">
+      <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-slate-200 dark:border-slate-800">
         {[
           { id: 'overview', label: 'Overview', icon: BookOpen },
           { id: 'physics', label: '1. Core Physics (Bragg Peak)', icon: Activity },
@@ -188,13 +192,13 @@ export default function ProtonTherapyPage() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
+              className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${
                 isActive 
                   ? 'bg-sky-600 text-white shadow-xs' 
-                  : 'bg-bg-primary hover:bg-bg-secondary text-text-secondary border border-[var(--border-color)]'
+                  : 'bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
+              <Icon className="w-4 h-4" />
               {tab.label}
             </button>
           );
@@ -205,60 +209,60 @@ export default function ProtonTherapyPage() {
       <div className="space-y-6">
         {/* OVERVIEW TAB */}
         {(activeTab === 'overview' || activeTab === 'physics') && (
-          <div className="bg-bg-primary border border-[var(--border-color)] rounded-2xl p-6 shadow-2xs space-y-4">
-            <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-xl bg-sky-50 text-sky-600 shrink-0">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-5">
+            <div className="flex items-start gap-4">
+              <div className="p-3 rounded-xl bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 shrink-0">
                 <Zap className="w-6 h-6" />
               </div>
               <div>
-                <h2 className="text-sm font-bold text-text-primary uppercase tracking-wider mb-1">
+                <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-1.5">
                   Introduction to Proton Beam Radiotherapy
                 </h2>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
                   Proton therapy is an advanced form of radiation treatment for cancer. Instead of using traditional X-rays (photons), it uses a targeted beam of protons (positively charged subatomic particles) to destroy tumor cells. Because of the massive machinery required to accelerate these particles, a proton therapy center isn't just a clinic—it is a monumental architectural and engineering marvel designed specifically around the physics of the proton beam.
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-[var(--border-color)]">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-200 dark:border-slate-800">
               <div 
                 onClick={() => setActiveTab('physics')}
-                className="p-4 rounded-xl bg-bg-secondary border border-[var(--border-color)] cursor-pointer hover:border-sky-500 transition group"
+                className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-sky-500 dark:hover:border-sky-400 transition group"
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-sky-600 uppercase">Physics</span>
-                  <ChevronRight className="w-4 h-4 text-sky-600 group-hover:translate-x-1 transition" />
+                  <span className="text-xs font-black text-sky-700 dark:text-sky-400 uppercase tracking-wider">Physics</span>
+                  <ChevronRight className="w-4 h-4 text-sky-600 dark:text-sky-400 group-hover:translate-x-1 transition" />
                 </div>
-                <h3 className="text-xs font-bold text-text-primary mb-1">The Bragg Peak Phenomenon</h3>
-                <p className="text-[11px] text-slate-600 leading-normal">
+                <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 mb-1">The Bragg Peak Phenomenon</h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-normal">
                   Zero exit dose beyond the tumor boundary due to finite kinetic energy deposition.
                 </p>
               </div>
 
               <div 
                 onClick={() => setActiveTab('engineering')}
-                className="p-4 rounded-xl bg-bg-secondary border border-[var(--border-color)] cursor-pointer hover:border-sky-500 transition group"
+                className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-emerald-500 dark:hover:border-emerald-400 transition group"
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-emerald-600 uppercase">Engineering</span>
-                  <ChevronRight className="w-4 h-4 text-emerald-600 group-hover:translate-x-1 transition" />
+                  <span className="text-xs font-black text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Engineering</span>
+                  <ChevronRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400 group-hover:translate-x-1 transition" />
                 </div>
-                <h3 className="text-xs font-bold text-text-primary mb-1">200-Ton Cyclotrons &amp; Gantries</h3>
-                <p className="text-[11px] text-slate-600 leading-normal">
+                <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 mb-1">200-Ton Cyclotrons &amp; Gantries</h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-normal">
                   Bedrock shielding, vacuum beam transport lines, and 3-story rotating gantries.
                 </p>
               </div>
 
               <div 
                 onClick={() => setActiveTab('clinical')}
-                className="p-4 rounded-xl bg-bg-secondary border border-[var(--border-color)] cursor-pointer hover:border-sky-500 transition group"
+                className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-rose-500 dark:hover:border-rose-400 transition group"
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-bold text-rose-600 uppercase">Clinical</span>
-                  <ChevronRight className="w-4 h-4 text-rose-600 group-hover:translate-x-1 transition" />
+                  <span className="text-xs font-black text-rose-700 dark:text-rose-400 uppercase tracking-wider">Clinical</span>
+                  <ChevronRight className="w-4 h-4 text-rose-600 dark:text-rose-400 group-hover:translate-x-1 transition" />
                 </div>
-                <h3 className="text-xs font-bold text-text-primary mb-1">Pencil-Beam Scanning &amp; SIB</h3>
-                <p className="text-[11px] text-slate-600 leading-normal">
+                <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 mb-1">Pencil-Beam Scanning &amp; SIB</h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-normal">
                   Ultra-precise layer-by-layer painting for pediatric cancers and skull-base tumours.
                 </p>
               </div>
@@ -269,29 +273,29 @@ export default function ProtonTherapyPage() {
         {/* 1. CORE PHYSICS (BRAGG PEAK) */}
         {(activeTab === 'overview' || activeTab === 'physics') && (
           <div className="space-y-6">
-            <div className="bg-bg-primary border border-[var(--border-color)] rounded-2xl p-6 shadow-2xs space-y-4">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-5">
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div>
-                  <h2 className="text-sm font-bold text-text-primary flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-sky-600" />
+                  <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                    <Activity className="w-5 h-5 text-sky-600 dark:text-sky-400" />
                     1. The Core Physics: The "Bragg Peak"
                   </h2>
-                  <p className="text-xs text-text-muted mt-1">
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 font-medium">
                     Comparing traditional photon exponential attenuation vs. proton finite-range Bragg Peak deposition.
                   </p>
                 </div>
                 
                 {/* Interactive Energy Slider */}
-                <div className="flex items-center gap-3 bg-bg-secondary px-3 py-2 rounded-xl border border-[var(--border-color)]">
-                  <Sliders className="w-4 h-4 text-sky-600" />
+                <div className="flex items-center gap-3.5 bg-slate-50 dark:bg-slate-950 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-2xs">
+                  <Sliders className="w-4 h-4 text-sky-600 dark:text-sky-400" />
                   <div>
-                    <div className="flex items-center justify-between gap-4 text-xs font-bold">
-                      <span className="text-text-muted">Energy:</span>
-                      <span className="text-sky-600 font-mono">{customEnergy} MeV</span>
+                    <div className="flex items-center justify-between gap-4 text-xs font-extrabold">
+                      <span className="text-slate-600 dark:text-slate-400">Energy:</span>
+                      <span className="text-sky-700 dark:text-sky-300 font-mono">{customEnergy} MeV</span>
                     </div>
-                    <div className="flex items-center justify-between gap-4 text-[10px] text-text-muted">
+                    <div className="flex items-center justify-between gap-4 text-[11px] font-bold text-slate-600 dark:text-slate-400">
                       <span>Est. Range:</span>
-                      <span className="font-mono text-text-primary">{estimatedRange} cm</span>
+                      <span className="font-mono text-slate-900 dark:text-slate-100">{estimatedRange} cm</span>
                     </div>
                   </div>
                   <input 
@@ -306,7 +310,7 @@ export default function ProtonTherapyPage() {
                 </div>
               </div>
 
-              <div className="text-xs text-slate-600 leading-relaxed space-y-2">
+              <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed space-y-2.5 font-normal">
                 <p>
                   When traditional X-rays enter the body, they deposit their maximum energy just beneath the skin and continue to release energy as they travel completely through the patient, damaging healthy tissue on both the entry and exit paths.
                 </p>
@@ -325,24 +329,24 @@ export default function ProtonTherapyPage() {
                         <stop offset="95%" stopColor="#0284c7" stopOpacity={0}/>
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" vertical={false} />
                     <XAxis 
                       dataKey="depth" 
-                      stroke="#64748b" 
+                      stroke="#475569" 
                       fontSize={11} 
                       tickFormatter={(v) => `${v} cm`}
-                      label={{ value: 'Depth in Tissue (cm)', position: 'insideBottom', offset: -5, fontSize: 11, fill: '#64748b' }}
+                      label={{ value: 'Depth in Tissue (cm)', position: 'insideBottom', offset: -5, fontSize: 11, fill: '#475569' }}
                     />
                     <YAxis 
-                      stroke="#64748b" 
+                      stroke="#475569" 
                       fontSize={11} 
                       domain={[0, 110]}
                       tickFormatter={(v) => `${v}%`}
-                      label={{ value: 'Relative Dose (%)', angle: -90, position: 'insideLeft', fontSize: 11, fill: '#64748b' }}
+                      label={{ value: 'Relative Dose (%)', angle: -90, position: 'insideLeft', fontSize: 11, fill: '#475569' }}
                     />
                     <Tooltip 
-                      contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '11px', color: '#0f172a' }}
-                      itemStyle={{ fontSize: '11px' }}
+                      contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '8px', fontSize: '11px', color: '#f8fafc' }}
+                      itemStyle={{ fontSize: '11px', color: '#f8fafc' }}
                     />
                     <Area 
                       type="monotone" 
@@ -357,12 +361,12 @@ export default function ProtonTherapyPage() {
                       type="monotone" 
                       dataKey="photon" 
                       name="Traditional X-Ray (Photon)"
-                      stroke="#94a3b8" 
+                      stroke="#64748b" 
                       strokeWidth={2} 
                       strokeDasharray="4 4"
                       fill="transparent"
                     />
-                    <ReferenceLine x={10} stroke="#e11d48" strokeDasharray="3 3" label={{ value: `Bragg Peak (${estimatedRange} cm)`, position: 'top', fill: '#e11d48', fontSize: 11 }} />
+                    <ReferenceLine x={10} stroke="#e11d48" strokeDasharray="3 3" label={{ value: `Bragg Peak (${estimatedRange} cm)`, position: 'top', fill: '#e11d48', fontSize: 11, fontWeight: 'bold' }} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
@@ -372,13 +376,13 @@ export default function ProtonTherapyPage() {
 
         {/* 2. FACILITY CONCEPT & ENGINEERING */}
         {(activeTab === 'overview' || activeTab === 'engineering') && (
-          <div className="bg-bg-primary border border-[var(--border-color)] rounded-2xl p-6 shadow-2xs space-y-6">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-6">
             <div>
-              <h2 className="text-sm font-bold text-text-primary flex items-center gap-2 mb-1">
-                <Building2 className="w-4 h-4 text-emerald-600" />
+              <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2 mb-1">
+                <Building2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                 2. The Facility Concept and Engineering Marvel
               </h2>
-              <p className="text-xs text-text-muted">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 font-medium">
                 To create, guide, and deliver this beam, the building itself functions as a giant, highly calibrated machine. The facility is heavily shielded, sometimes built directly into bedrock with concrete walls 10 to 15 feet thick to prevent radiation leakage.
               </p>
             </div>
@@ -416,57 +420,57 @@ export default function ProtonTherapyPage() {
                     onClick={() => setSelectedFacilityComponent(comp.id as any)}
                     className={`p-4 rounded-xl border cursor-pointer transition-all ${
                       isSelected 
-                        ? 'bg-emerald-50 border-emerald-500 shadow-xs' 
-                        : 'bg-bg-secondary border-[var(--border-color)] hover:border-emerald-300'
+                        ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 dark:border-emerald-600 shadow-2xs' 
+                        : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-600'
                     }`}
                   >
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-emerald-600 text-white' : 'bg-bg-primary text-emerald-600'}`}>
+                    <div className="flex items-center gap-2.5 mb-2">
+                      <div className={`p-2 rounded-lg ${isSelected ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 border border-slate-200 dark:border-slate-800'}`}>
                         <Icon className="w-4 h-4" />
                       </div>
                       <div>
-                        <h3 className="text-xs font-bold text-text-primary">{comp.title}</h3>
-                        <p className="text-[10px] text-text-muted">{comp.subtitle}</p>
+                        <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100">{comp.title}</h3>
+                        <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{comp.subtitle}</p>
                       </div>
                     </div>
-                    <p className="text-[11px] text-slate-600 leading-normal">{comp.desc}</p>
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-normal">{comp.desc}</p>
                   </div>
                 );
               })}
             </div>
 
             {/* Detailed view of selected facility component */}
-            <div className="p-5 rounded-xl bg-bg-secondary border border-[var(--border-color)] space-y-3">
+            <div className="p-5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
               {selectedFacilityComponent === 'accelerator' && (
                 <div>
-                  <h3 className="text-xs font-bold text-text-primary uppercase tracking-wider mb-2 flex items-center gap-2">
-                    <Cpu className="w-4 h-4 text-emerald-600" />
+                  <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-2 flex items-center gap-2">
+                    <Cpu className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     The Accelerator (Cyclotron or Synchrotron)
                   </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    The heart of the facility. A cyclotron extracts protons from hydrogen gas by stripping their electrons, then uses massive electromagnets and radiofrequency electric fields to accelerate them in a spiral path until they reach approximately 60% the speed of light (~180,000 km/s). These machines weigh up to <strong>200 tons</strong> and span 6 to 12 feet in diameter, requiring massive superconducting magnets cooled by liquid helium.
+                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
+                    The heart of the facility. A cyclotron extracts protons from hydrogen gas by stripping their electrons, then uses massive electromagnets and radiofrequency electric fields to accelerate them in a spiral path until they reach approximately 60% the speed of light (~180,000 km/s). These machines weigh up to <strong className="font-extrabold text-slate-900 dark:text-slate-100">200 tons</strong> and span 6 to 12 feet in diameter, requiring massive superconducting magnets cooled by liquid helium.
                   </p>
                 </div>
               )}
               {selectedFacilityComponent === 'transport' && (
                 <div>
-                  <h3 className="text-xs font-bold text-text-primary uppercase tracking-wider mb-2 flex items-center gap-2">
-                    <Compass className="w-4 h-4 text-emerald-600" />
+                  <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-2 flex items-center gap-2">
+                    <Compass className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     The Beam Transport System
                   </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    Once protons reach target energy, they are shot into a high-vacuum beamline tube running behind treatment rooms. Because air molecules would scatter the beam, a deep vacuum is maintained. Heavy magnetic lenses—specifically <strong>dipole magnets</strong> (for bending the beam around corners) and <strong>quadrupole magnets</strong> (for focusing)—steer and shape the beam with sub-millimeter precision.
+                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
+                    Once protons reach target energy, they are shot into a high-vacuum beamline tube running behind treatment rooms. Because air molecules would scatter the beam, a deep vacuum is maintained. Heavy magnetic lenses—specifically <strong className="font-extrabold text-slate-900 dark:text-slate-100">dipole magnets</strong> (for bending the beam around corners) and <strong className="font-extrabold text-slate-900 dark:text-slate-100">quadrupole magnets</strong> (for focusing)—steer and shape the beam with sub-millimeter precision.
                   </p>
                 </div>
               )}
               {selectedFacilityComponent === 'gantry' && (
                 <div>
-                  <h3 className="text-xs font-bold text-text-primary uppercase tracking-wider mb-2 flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-emerald-600" />
+                  <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-2 flex items-center gap-2">
+                    <Building2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     The Treatment Gantry
                   </h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    When a patient enters a treatment room, they see a clean medical space. However, they are in the center of a monstrous engineering structure. Hidden behind the walls is the gantry—a rotating steel framework <strong>3 to 4 stories tall</strong>, measuring <strong>40 feet in diameter</strong>, and weighing over <strong>100 tons</strong>. It rotates 360 degrees around the patient, bending the proton beam precisely to target the tumor from any angle.
+                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed font-normal">
+                    When a patient enters a treatment room, they see a clean medical space. However, they are in the center of a monstrous engineering structure. Hidden behind the walls is the gantry—a rotating steel framework <strong className="font-extrabold text-slate-900 dark:text-slate-100">3 to 4 stories tall</strong>, measuring <strong className="font-extrabold text-slate-900 dark:text-slate-100">40 feet in diameter</strong>, and weighing over <strong className="font-extrabold text-slate-900 dark:text-slate-100">100 tons</strong>. It rotates 360 degrees around the patient, bending the proton beam precisely to target the tumor from any angle.
                   </p>
                 </div>
               )}
@@ -476,14 +480,16 @@ export default function ProtonTherapyPage() {
 
         {/* 3. CLINICAL APPLICATION */}
         {(activeTab === 'overview' || activeTab === 'clinical') && (
-          <div className="bg-bg-primary border border-[var(--border-color)] rounded-2xl p-6 shadow-2xs space-y-4">
-            <h2 className="text-sm font-bold text-text-primary flex items-center gap-2">
-              <Target className="w-4 h-4 text-rose-600" />
-              3. Clinical Application: How It's Used
-            </h2>
-            <p className="text-xs text-text-muted">
-              Because the proton beam is so precise, patient preparation and execution demand rigorous clinical protocols.
-            </p>
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-5">
+            <div>
+              <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                <Target className="w-5 h-5 text-rose-600 dark:text-rose-400" />
+                3. Clinical Application: How It's Used
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 font-medium">
+                Because the proton beam is so precise, patient preparation and execution demand rigorous clinical protocols.
+              </p>
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               {[
@@ -508,11 +514,11 @@ export default function ProtonTherapyPage() {
                   desc: 'Actual beam delivery lasts only 1 to 3 minutes, though setup and verification imaging take 15 to 30 minutes. The treatment is entirely painless.'
                 },
               ].map((item, i) => (
-                <div key={i} className="p-4 rounded-xl bg-bg-secondary border border-[var(--border-color)] flex gap-3">
-                  <span className="text-lg font-black font-mono text-rose-600/60 shrink-0">{item.step}</span>
+                <div key={i} className="p-4.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex gap-3.5 shadow-2xs">
+                  <span className="text-lg sm:text-xl font-black font-mono text-rose-600 dark:text-rose-400 shrink-0">{item.step}</span>
                   <div>
-                    <h3 className="text-xs font-bold text-text-primary mb-1">{item.title}</h3>
-                    <p className="text-[11px] text-slate-600 leading-normal">{item.desc}</p>
+                    <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-slate-100 mb-1">{item.title}</h3>
+                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-normal">{item.desc}</p>
                   </div>
                 </div>
               ))}
@@ -522,37 +528,39 @@ export default function ProtonTherapyPage() {
 
         {/* 4. WHO BENEFITS MOST? */}
         {(activeTab === 'overview' || activeTab === 'benefits') && (
-          <div className="bg-bg-primary border border-[var(--border-color)] rounded-2xl p-6 shadow-2xs space-y-4">
-            <h2 className="text-sm font-bold text-text-primary flex items-center gap-2">
-              <Shield className="w-4 h-4 text-sky-600" />
-              4. Who Benefits Most?
-            </h2>
-            <p className="text-xs text-text-muted">
-              By eliminating the exit dose of radiation, proton therapy is specifically indicated for cases where collateral damage must be avoided at all costs.
-            </p>
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-5">
+            <div>
+              <h2 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                <Shield className="w-5 h-5 text-sky-600 dark:text-sky-400" />
+                4. Who Benefits Most?
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 font-medium">
+                By eliminating the exit dose of radiation, proton therapy is specifically indicated for cases where collateral damage must be avoided at all costs.
+              </p>
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-              <div className="p-5 rounded-xl bg-sky-50/50 border border-sky-100 space-y-2">
-                <div className="flex items-center gap-2">
+              <div className="p-5 rounded-xl bg-sky-50/80 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/80 space-y-2.5 shadow-2xs">
+                <div className="flex items-center gap-2.5">
                   <div className="p-2 bg-sky-600 text-white rounded-lg">
                     <Users className="w-4 h-4" />
                   </div>
-                  <h3 className="text-xs font-bold text-sky-900">Pediatric Cancers</h3>
+                  <h3 className="text-xs sm:text-sm font-extrabold text-sky-950 dark:text-sky-200">Pediatric Cancers</h3>
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-normal">
                   Children's developing bodies and brains are exceptionally sensitive to radiation-induced secondary malignancies and cognitive deficits. Proton therapy dramatically reduces integral dose to normal growing tissues, lowering long-term survivorship risks.
                 </p>
               </div>
 
-              <div className="p-5 rounded-xl bg-emerald-50/50 border border-emerald-100 space-y-2">
-                <div className="flex items-center gap-2">
+              <div className="p-5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/80 space-y-2.5 shadow-2xs">
+                <div className="flex items-center gap-2.5">
                   <div className="p-2 bg-emerald-600 text-white rounded-lg">
                     <Target className="w-4 h-4" />
                   </div>
-                  <h3 className="text-xs font-bold text-emerald-900">Tumors Near Vital Organs</h3>
+                  <h3 className="text-xs sm:text-sm font-extrabold text-emerald-950 dark:text-emerald-200">Tumors Near Vital Organs</h3>
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Complex tumors of the <strong>brain, skull base, spinal cord, head &amp; neck, and prostate</strong>, as well as lesions immediately abutting the <strong>heart and lungs</strong>, where traditional photon exit dose would cause unacceptable organ toxicity.
+                <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-normal">
+                  Complex tumors of the <strong className="font-extrabold">brain, skull base, spinal cord, head &amp; neck, and prostate</strong>, as well as lesions immediately abutting the <strong className="font-extrabold">heart and lungs</strong>, where traditional photon exit dose would cause unacceptable organ toxicity.
                 </p>
               </div>
             </div>

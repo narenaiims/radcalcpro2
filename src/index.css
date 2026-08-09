@@ -36,11 +36,21 @@
   --text-muted: #64748b;
   --border-color: #e2e8f0;
   --accent-color: #1d4ed8;
-  --surface-glass: rgba(255, 255, 255, 0.8);
-  --surface-border: rgba(0, 0, 0, 0.1);
+  --surface-glass: rgba(255, 255, 255, 0.85);
+  --surface-border: rgba(0, 0, 0, 0.08);
 }
 
-
+.dark, [data-theme="dark"] {
+  --bg-primary: #000000; /* OLED True-Black Obsidian */
+  --bg-secondary: #121212;
+  --text-primary: #f8fafc;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --border-color: #27272a;
+  --accent-color: #38bdf8;
+  --surface-glass: rgba(18, 18, 18, 0.85);
+  --surface-border: rgba(255, 255, 255, 0.1);
+}
 
 /* Base resets and styles */
 html {
@@ -58,19 +68,35 @@ body {
   line-height: 1.6;
   font-variant-numeric: tabular-nums;
   overflow-x: hidden;
-  font-size: 16px; /* Base font size */
+  font-size: 16px;
+}
+
+/* Apple HIG Liquid Glass & Backdrop Blur */
+.apple-glass {
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--surface-border);
+}
+
+.apple-card-nested {
+  border-radius: 16px;
+}
+
+.apple-card-inner {
+  border-radius: 12px;
 }
 
 /* Typography & Readability */
 .label-micro {
   @apply font-black uppercase tracking-[0.2em];
-  font-size: 12px !important; /* Minimum 12px for labels */
+  font-size: 12px !important;
   color: var(--text-muted);
 }
 
 .data-value {
   @apply font-mono;
-  font-size: 14px !important; /* Minimum 14px for data values */
+  font-size: 14px !important;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
 }
@@ -101,9 +127,9 @@ button,
   inset: 0;
   z-index: -1;
   background: 
-    radial-gradient(circle at 20% 30%, rgba(45, 212, 191, 0.05) 0%, transparent 50%),
-    radial-gradient(circle at 80% 70%, rgba(167, 139, 250, 0.05) 0%, transparent 50%),
-    radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.02) 0%, transparent 70%);
+    radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.04) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(167, 139, 250, 0.04) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.015) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -111,24 +137,45 @@ button,
   position: fixed;
   inset: 0;
   z-index: -1;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px);
   background-size: 40px 40px;
   pointer-events: none;
 }
 
 .input-clinical {
-  @apply w-full px-4 py-3 bg-white border border-slate-200 rounded-xl transition-all duration-300;
-  @apply focus:border-clinical-blue focus:ring-2 focus:ring-clinical-blue/10 outline-none;
-  color: #0f172a;
-  font-size: 16px !important; /* Prevent iOS auto-zoom */
+  @apply w-full px-4 py-3 bg-bg-secondary border border-[var(--border-color)] rounded-xl transition-all duration-300;
+  @apply focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none;
+  color: var(--text-primary);
+  font-size: 16px !important;
 }
 
 /* Glassmorphism */
 .card-premium {
   background-color: var(--surface-glass);
   backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
   border: 1px solid var(--surface-border);
-  @apply rounded-2xl transition-all duration-300 p-4 sm:p-6;
+  @apply rounded-2xl transition-all duration-300 p-4 sm:p-6 shadow-xs;
+}
+
+.apple-glass-card {
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--surface-border);
+  position: relative;
+  overflow: hidden;
+  @apply rounded-2xl transition-all duration-300 p-4 sm:p-6 shadow-xs;
+}
+
+.apple-glass-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.4), transparent);
 }
 
 .glass-hover {
@@ -137,12 +184,11 @@ button,
 
 /* Components */
 .input-premium {
-  @apply bg-white border border-slate-200 rounded-xl px-4 py-3 transition-all duration-300;
-  @apply focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-sky-500/50 outline-none;
+  @apply bg-bg-secondary border border-[var(--border-color)] rounded-xl px-4 py-3 transition-all duration-300;
+  @apply focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none;
   color: var(--text-primary);
-  @apply font-mono text-lg;
+  @apply font-mono text-base;
 }
-
 
 .station {
   background-color: var(--surface-glass);
@@ -184,3 +230,4 @@ button,
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+

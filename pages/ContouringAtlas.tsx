@@ -190,6 +190,57 @@ const THORAX_STATIONS: Station[] = [
   }
 ];
 
+const CNS_STATIONS: Station[] = [
+  {
+    id: 'cns-1', num: 'HPC', name: 'Hippocampus (Avoidance)', badge: 'OAR', badgeClass: 'badge-bil', accent: 'var(--gold)',
+    boundaries: { ant: 'Uncus / Amygdala posterior boundary', post: 'Crura of fornix', sup: 'Lateral ventricle temporal horn floor', inf: 'Subiculum / Parahippocampal gyrus' },
+    clinical: 'Critical OAR for memory and cognitive preservation in WBRT or cranial irradiation. RTOG 0933 protocol: maximum dose < 9 Gy, mean dose < 7.3 Gy. 5mm PTV margin (PRV) recommended.',
+    fullNote: 'Contour bilaterally on T1-weighted post-contrast MRI co-registered with planning CT. Include hippocampus proper, dentate gyrus, and subiculum. Avoidance spares neurocognitive decline in brain metastases or prophylactic cranial irradiation.',
+    consensus: 'RTOG 0933 / EORTC consensus guidelines',
+    evidence: 'Grade A'
+  },
+  {
+    id: 'cns-2', num: 'CHM', name: 'Optic Chiasm & Nerves', badge: 'Critical OAR', badgeClass: 'badge-bil', accent: 'var(--coral)',
+    boundaries: { sup: 'Floor of third ventricle', inf: 'Sella turcica / pituitary stalk', ant: 'Optic nerves entry', post: 'Optic tracts' },
+    clinical: 'Critical OAR for visual acuity. Max point dose (D0.03cc) < 54 Gy (conventionally fractionated) or < 8 Gy in single fraction SRS to prevent radiation optic neuropathy.',
+    fullNote: 'Add a 2–3 mm PRV expansion (Optic Chiasm PRV). Ensure dose constraints are strictly respected in skull base tumors, pituitary adenomas, and meningiomas.',
+    evidence: 'Grade A'
+  },
+  {
+    id: 'cns-3', num: 'BS', name: 'Brainstem', badge: 'Critical OAR', badgeClass: 'badge-bil', accent: 'var(--violet)',
+    boundaries: { sup: 'Diencephalon / Midbrain junction', inf: 'Foramen magnum / C1 junction', ant: 'Clivus / Sphenoid sinus', post: 'Cerebellum / 4th ventricle' },
+    clinical: 'Critical neurological OAR controlling respiration, cardiac function, and cranial nerves. Max point dose (D0.03cc) < 54 Gy (fractionated) or < 12.5 Gy (SRS).',
+    fullNote: 'Contour the entire brainstem from the foramen magnum up to the tentorium. Include medulla, pons, and midbrain. Apply 3 mm PRV where appropriate.',
+    evidence: 'Grade A'
+  }
+];
+
+const BREAST_STATIONS: Station[] = [
+  {
+    id: 'br-1', num: 'IMN', name: 'Internal Mammary Nodes', badge: 'Regional', badgeClass: 'badge-bil', accent: 'var(--teal)',
+    boundaries: { sup: '1st intercostal space / lower edge clavicle', inf: '4th intercostal space', ant: 'Pectoral fascia / chest wall muscles', post: 'Pleura / internal thoracic vessels', med: 'Lateral edge sternum (1-3 cm)' },
+    clinical: 'Indicated in high-risk breast cancer (axillary nodal involvement > 3 positive nodes, medial/central primary tumours). Contains internal thoracic artery and vein and accompanying lymphatics.',
+    fullNote: 'ESTRO consensus guidelines: contour 5mm around internal thoracic vessels in 1st to 3rd intercostal spaces. Avoid excessive heart and lung inclusion by utilizing deep inspiration breath-hold (DIBH) or proton/electron techniques.',
+    consensus: 'ESTRO / RTOG consensus',
+    evidence: 'Grade A'
+  },
+  {
+    id: 'br-2', num: 'SCL', name: 'Supraclavicular Region', badge: 'Regional', badgeClass: 'badge-bil', accent: 'var(--lime)',
+    boundaries: { sup: 'Cricoid cartilage / lower neck', inf: 'Clavicle / 1st rib', ant: 'Platysma / posterior border SCM', post: 'Anterior scalene / brachial plexus' },
+    clinical: 'First echelon regional nodal volume for locally advanced breast cancer (N2/N3 or T3-T4). Covers Level IV and supraclavicular nodes.',
+    fullNote: 'Carefully protect the brachial plexus (max dose < 50-54 Gy) to avoid radiation-induced brachial plexopathy. Medial boundary is the common carotid artery.',
+    evidence: 'Grade A'
+  }
+];
+
+const QA_CHECKLIST_ITEMS = [
+  { id: 'qa-1', category: 'Imaging & Fusion', title: 'Multimodality MR/PET Co-Registration', desc: 'Verify rigid/deformable registration accuracy against planning CT using anatomical landmarks (bone, vessels).' },
+  { id: 'qa-2', category: 'GTV & CTV', title: 'Biological & Anatomical Margin Check', desc: 'Ensure microscopic CTV expansion respects natural barriers (cortical bone, air cavities, intact fascia).' },
+  { id: 'qa-3', category: 'OARs & PRV', title: 'Serial OAR PRV Margins Applied', desc: 'Spinal cord (5mm PRV), Brainstem (3mm PRV), Optic Chiasm/Nerves (2-3mm PRV) correctly generated and constrained.' },
+  { id: 'qa-4', category: 'Nodal Levels', title: 'Consensus Guideline Compliance', desc: 'All elective and therapeutic nodal levels (RTOG/ESTRO/DAHANCA) contoured with correct cranial/caudal boundaries.' },
+  { id: 'qa-5', category: 'Dose & PTV', title: '95% PTV Coverage & Hot Spots', desc: 'Ensure 95% of PTV receives ≥ 100% of prescribed dose, and max hot spot (D2%) is within 105-107%.' }
+];
+
 const ERROR_CASES: ErrorCase[] = [
   {
     id: 'e1', title: 'Missing Retropharyngeal Nodes in NPC', site: 'H&N / NPC',
@@ -449,9 +500,14 @@ const ContouringAtlas: React.FC = () => {
     submitted: boolean;
   }>({ selectedOption: null, submitted: false });
 
+  const [calcSite, setCalcSite] = useState('hn');
+  const [setupError, setSetupError] = useState(3); // mm
+  const [intrafraction, setIntrafraction] = useState(2); // mm
+  const [qaChecked, setQaChecked] = useState<Record<string, boolean>>({});
+
   const selItem = useMemo(() => {
     if (!selId) return null;
-    const allStations = [...HN_STATIONS, ...PELVIS_STATIONS, ...THORAX_STATIONS];
+    const allStations = [...HN_STATIONS, ...PELVIS_STATIONS, ...THORAX_STATIONS, ...CNS_STATIONS, ...BREAST_STATIONS];
     const station = allStations.find(s => s.id === selId);
     if (station) return { type: 'station', data: station };
     const error = ERROR_CASES.find(e => e.id === selId);
@@ -555,6 +611,10 @@ const ContouringAtlas: React.FC = () => {
               { id: 'hn', label: 'H&N Nodes', icon: Target },
               { id: 'pelvis', label: 'Pelvis Nodes', icon: Map },
               { id: 'thorax', label: 'Thorax', icon: Layers },
+              { id: 'cns', label: 'Brain / CNS', icon: Zap },
+              { id: 'breast', label: 'Breast & Chest', icon: Shield },
+              { id: 'calculator', label: 'Margin Calc', icon: BarChart2 },
+              { id: 'checklist', label: 'QA Checklist', icon: CheckCircle2 },
               { id: 'errors', label: 'Error Atlas', icon: AlertTriangle },
               { id: 'daily', label: 'Daily Case', icon: Calendar },
               { id: 'links', label: 'Atlas Links', icon: BookOpen },
@@ -584,12 +644,12 @@ const ContouringAtlas: React.FC = () => {
       {/* ── Main Content ─────────────────────────────────────────────────── */}
       <main className="max-w-6xl mx-auto px-6 py-12 relative">
         {/* Search Bar */}
-        {['hn', 'pelvis', 'thorax', 'errors'].includes(activeTab) && (
+        {['hn', 'pelvis', 'thorax', 'cns', 'breast', 'errors'].includes(activeTab) && (
           <div className="mb-12 relative group max-w-2xl">
             <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-text-muted group-focus-within:text-teal-400 transition-colors" />
             <input
               type="text"
-              placeholder={`Search ${activeTab === 'hn' ? 'H&N stations' : activeTab === 'pelvis' ? 'pelvic stations' : activeTab === 'thorax' ? 'thoracic stations' : 'common errors'}...`}
+              placeholder={`Search ${activeTab === 'hn' ? 'H&N stations' : activeTab === 'pelvis' ? 'pelvic stations' : activeTab === 'thorax' ? 'thoracic stations' : activeTab === 'cns' ? 'brain/CNS stations' : activeTab === 'breast' ? 'breast/chest stations' : 'common errors'}...`}
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               className="w-full bg-white border border-[var(--border-color)] rounded-2xl py-4 pl-14 pr-6 text-base text-text-primary outline-none focus:border-teal-500/50 focus:ring-8 focus:ring-teal-500/5 transition-all font-body placeholder:text-slate-600"
@@ -753,6 +813,178 @@ const ContouringAtlas: React.FC = () => {
                     </div>
                   </button>
                 ))}
+              </div>
+            </motion.div>
+          )}
+
+          {/* Brain / CNS */}
+          {activeTab === 'cns' && (
+            <motion.div
+              key="cns"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 20 }}
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+            >
+              {CNS_STATIONS.filter(s => s.name.toLowerCase().includes(searchQuery.toLowerCase()) || s.clinical.toLowerCase().includes(searchQuery.toLowerCase())).map(station => (
+                <button
+                  key={station.id}
+                  onClick={() => setSelId(station.id)}
+                  className={`text-left p-5 rounded-2xl border transition-all group flex flex-col justify-between h-32 ${
+                    selId === station.id ? 'bg-teal/10 border-teal/50' : 'bg-white border-[var(--border-color)] hover:bg-black/10'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="text-xs font-black px-2 py-0.5 rounded bg-white border border-[var(--border-color)] text-teal-400 font-mono">
+                        {station.num}
+                      </div>
+                      {station.badge && (
+                        <div className="text-[11px] font-black px-1.5 py-0.5 rounded uppercase tracking-tighter border border-teal/30 text-teal/70">
+                          {station.badge}
+                        </div>
+                      )}
+                    </div>
+                    <h3 className="text-lg font-bold text-text-primary font-display group-hover:text-teal-400 transition-colors">{station.name}</h3>
+                  </div>
+                  <div className="flex items-center justify-between w-full">
+                    <span className="text-[11px] text-text-muted font-serif italic line-clamp-1">{station.clinical}</span>
+                    <ChevronRight className={`w-4 h-4 ${selId === station.id ? 'text-teal' : 'text-slate-600'}`} />
+                  </div>
+                </button>
+              ))}
+            </motion.div>
+          )}
+
+          {/* Breast & Chest */}
+          {activeTab === 'breast' && (
+            <motion.div
+              key="breast"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 20 }}
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+            >
+              {BREAST_STATIONS.filter(s => s.name.toLowerCase().includes(searchQuery.toLowerCase()) || s.clinical.toLowerCase().includes(searchQuery.toLowerCase())).map(station => (
+                <button
+                  key={station.id}
+                  onClick={() => setSelId(station.id)}
+                  className={`text-left p-5 rounded-2xl border transition-all group flex flex-col justify-between h-32 ${
+                    selId === station.id ? 'bg-teal/10 border-teal/50' : 'bg-white border-[var(--border-color)] hover:bg-black/10'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="text-xs font-black px-2 py-0.5 rounded bg-white border border-[var(--border-color)] text-teal-400 font-mono">
+                        {station.num}
+                      </div>
+                      {station.badge && (
+                        <div className="text-[11px] font-black px-1.5 py-0.5 rounded uppercase tracking-tighter border border-teal/30 text-teal/70">
+                          {station.badge}
+                        </div>
+                      )}
+                    </div>
+                    <h3 className="text-lg font-bold text-text-primary font-display group-hover:text-teal-400 transition-colors">{station.name}</h3>
+                  </div>
+                  <div className="flex items-center justify-between w-full">
+                    <span className="text-[11px] text-text-muted font-serif italic line-clamp-1">{station.clinical}</span>
+                    <ChevronRight className={`w-4 h-4 ${selId === station.id ? 'text-teal' : 'text-slate-600'}`} />
+                  </div>
+                </button>
+              ))}
+            </motion.div>
+          )}
+
+          {/* Margin & PTV Calculator */}
+          {activeTab === 'calculator' && (
+            <motion.div
+              key="calculator"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="max-w-3xl mx-auto glass rounded-3xl p-8 md:p-12 shadow-2xl"
+            >
+              <div className="mb-8">
+                <span className="text-xs font-black uppercase tracking-[0.2em] text-teal-400 block mb-2">ICRU / Van Herk Formula</span>
+                <h2 className="text-3xl font-bold text-text-primary font-display">Dynamic Margin & PTV Calculator</h2>
+                <p className="text-sm text-text-secondary mt-2 font-serif italic">Calculate geometric margins based on setup uncertainty (Σ) and intrafraction organ motion (σ).</p>
+              </div>
+
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="p-6 rounded-2xl bg-white border border-[var(--border-color)]">
+                    <label className="text-xs font-black uppercase tracking-widest text-text-muted block mb-2">Setup Uncertainty (Σ): {setupError} mm</label>
+                    <input 
+                      type="range" min="1" max="6" step="0.5" 
+                      value={setupError} onChange={e => setSetupError(parseFloat(e.target.value))}
+                      className="w-full accent-teal-400 cursor-pointer"
+                    />
+                    <span className="text-[11px] text-text-muted mt-2 block font-serif italic">Accounts for daily patient positioning and CBCT correction residual.</span>
+                  </div>
+
+                  <div className="p-6 rounded-2xl bg-white border border-[var(--border-color)]">
+                    <label className="text-xs font-black uppercase tracking-widest text-text-muted block mb-2">Intrafraction Motion (σ): {intrafraction} mm</label>
+                    <input 
+                      type="range" min="0.5" max="5" step="0.5" 
+                      value={intrafraction} onChange={e => setIntrafraction(parseFloat(e.target.value))}
+                      className="w-full accent-teal-400 cursor-pointer"
+                    />
+                    <span className="text-[11px] text-text-muted mt-2 block font-serif italic">Accounts for breathing, peristalsis, and organ deformation during delivery.</span>
+                  </div>
+                </div>
+
+                <div className="p-8 rounded-3xl bg-teal-500/10 border border-teal-500/30 text-center space-y-4">
+                  <span className="text-xs font-black uppercase tracking-[0.2em] text-teal-400 block">Van Herk Margin Formula Result (M = 2.5Σ + 0.7σ)</span>
+                  <div className="text-4xl md:text-5xl font-bold text-text-primary font-mono">
+                    {(2.5 * setupError + 0.7 * intrafraction).toFixed(1)} mm
+                  </div>
+                  <p className="text-xs text-text-secondary max-w-lg mx-auto font-serif italic">
+                    Recommended CTV-to-PTV expansion boundary to ensure 90% minimum dose to the clinical target volume in 90% of patients.
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* QA Checklist */}
+          {activeTab === 'checklist' && (
+            <motion.div
+              key="checklist"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="max-w-3xl mx-auto glass rounded-3xl p-8 md:p-12 shadow-2xl space-y-8"
+            >
+              <div>
+                <span className="text-xs font-black uppercase tracking-[0.2em] text-teal-400 block mb-2">Peer Review & Quality Assurance</span>
+                <h2 className="text-3xl font-bold text-text-primary font-display">Contouring & Plan QA Checklist</h2>
+                <p className="text-sm text-text-secondary mt-2 font-serif italic">Verify all critical clinical and geometric parameters prior to final treatment plan approval.</p>
+              </div>
+
+              <div className="space-y-4">
+                {QA_CHECKLIST_ITEMS.map(item => {
+                  const isChecked = !!qaChecked[item.id];
+                  return (
+                    <div 
+                      key={item.id}
+                      onClick={() => setQaChecked(prev => ({ ...prev, [item.id]: !isChecked }))}
+                      className={`p-6 rounded-2xl border transition-all cursor-pointer flex items-start gap-4 ${
+                        isChecked ? 'bg-teal-500/10 border-teal-500/50' : 'bg-white border-[var(--border-color)] hover:border-teal-500/30'
+                      }`}
+                    >
+                      <div className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 mt-1 transition-colors ${
+                        isChecked ? 'bg-teal-500 border-teal-500 text-[#060810]' : 'border-[var(--border-color)]'
+                      }`}>
+                        {isChecked && <CheckCircle2 className="w-4 h-4" />}
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-3 mb-1">
+                          <span className="text-[11px] font-black uppercase tracking-widest text-teal-400 font-body">{item.category}</span>
+                        </div>
+                        <h3 className="text-lg font-bold text-text-primary font-display mb-1">{item.title}</h3>
+                        <p className="text-xs text-text-secondary leading-relaxed font-serif italic">{item.desc}</p>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </motion.div>
           )}

@@ -69,11 +69,8 @@ const ARTTriggerPage             = lazy(() => import('./pages/ARTTriggerPage'));
 const HeadNeckAtlasPage          = lazy(() => import('./pages/HeadNeckAtlasPage'));
 const AnorectalAuditorPage       = lazy(() => import('./pages/AnorectalAuditorPage'));
 const WebGLIsodosePage           = lazy(() => import('./pages/WebGLIsodosePage'));
-const ClinicalProtocolEditorPage = lazy(() => import('./pages/ClinicalProtocolEditorPage'));
-const RadiobiologicalFormulaePage = lazy(() => import('./pages/RadiobiologicalFormulaePage'));
 const BeamProfilesPage           = lazy(() => import('./pages/BeamProfilesPage'));
-const BatchCalculatorPage        = lazy(() => import('./pages/BatchCalculatorPage'));
-const AuditLogPage               = lazy(() => import('./pages/AuditLogPage'));
+const AppleVisualUpgradesPage    = lazy(() => import('./pages/AppleVisualUpgradesPage'));
 
 // ── Minimal inline spinner — no external deps ─────────────────────────────
 const PageLoader: React.FC = () => {
@@ -202,11 +199,8 @@ const Layout: React.FC = () => {
                    <Route path="/head-neck-atlas"       element={<HeadNeckAtlasPage />} />
                    <Route path="/anorectal-auditor"     element={<AnorectalAuditorPage />} />
                    <Route path="/webgl-isodose"         element={<WebGLIsodosePage />} />
-                   <Route path="/clinical-protocol-editor" element={<ClinicalProtocolEditorPage />} />
-                   <Route path="/radiobiological-formulae" element={<RadiobiologicalFormulaePage />} />
                    <Route path="/beam-profiles"         element={<BeamProfilesPage />} />
-                   <Route path="/batch-calculator"      element={<BatchCalculatorPage />} />
-                   <Route path="/audit-log"             element={<AuditLogPage />} />
+                   <Route path="/apple-upgrades"        element={<AppleVisualUpgradesPage />} />
                 </Routes>
             </div>
           </Suspense>

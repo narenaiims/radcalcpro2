@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { BookOpen, ChevronRight, Activity, RotateCcw, Search, ChevronDown, Zap } from "lucide-react";
+import { BookOpen, ChevronRight, Activity, RotateCcw, Search, ChevronDown, Zap, Sliders } from "lucide-react";
 import KeyFactsSidebar, { KeyFactSection } from "../components/KeyFactsSidebar";
 import { ExportButton, ClinicalReport } from '../src/components/ClinicalPDFExport';
 
@@ -17,49 +17,49 @@ const PEDIATRIC_DATA = {
       {
         name: "Whole Brain",
         ageGroups: [
-          { age: "< 3 yrs", constraint: "Avoid if possible; if necessary < 18 Gy", metric: "D_mean", risk: "Neurocognitive impairment", severity: "high" },
-          { age: "3–6 yrs", constraint: "< 23.4 Gy (CSI); < 18 Gy preferred", metric: "D_mean", risk: "IQ loss ~2 pts/Gy", severity: "high" },
-          { age: "> 6 yrs", constraint: "< 36 Gy (CSI); cognitive acceptable", metric: "D_mean", risk: "Memory, processing speed", severity: "medium" },
+          { age: "< 3 yrs", constraint: "Avoid if possible; if necessary < 18 Gy", metric: "D_mean", risk: "Neurocognitive impairment", severity: "high", limitValue: 18 },
+          { age: "3–6 yrs", constraint: "< 23.4 Gy (CSI); < 18 Gy preferred", metric: "D_mean", risk: "IQ loss ~2 pts/Gy", severity: "high", limitValue: 23.4 },
+          { age: "> 6 yrs", constraint: "< 36 Gy (CSI); cognitive acceptable", metric: "D_mean", risk: "Memory, processing speed", severity: "medium", limitValue: 36 },
         ],
         note: "Cognitive effects inversely proportional to age. Hippocampal sparing mandatory."
       },
       {
         name: "Hippocampus",
         ageGroups: [
-          { age: "All pediatric", constraint: "D_mean < 7.3 Gy (VMAT/proton preferred)", metric: "D_mean", risk: "Verbal memory loss", severity: "medium" },
-          { age: "< 5 yrs", constraint: "D_mean < 5 Gy (strict)", metric: "D_mean", risk: "Severe memory deficit", severity: "high" },
+          { age: "All pediatric", constraint: "D_mean < 7.3 Gy (VMAT/proton preferred)", metric: "D_mean", risk: "Verbal memory loss", severity: "medium", limitValue: 7.3 },
+          { age: "< 5 yrs", constraint: "D_mean < 5 Gy (strict)", metric: "D_mean", risk: "Severe memory deficit", severity: "high", limitValue: 5 },
         ],
         note: "RTOG 0933 hippocampal avoidance guidelines adapted for pediatrics."
       },
       {
         name: "Brainstem",
         ageGroups: [
-          { age: "< 5 yrs", constraint: "D_max < 54 Gy; D_1cc < 50 Gy", metric: "D_max", risk: "Necrosis, neuropathy", severity: "high" },
-          { age: "5–18 yrs", constraint: "D_max < 54 Gy; D_1cc < 52 Gy", metric: "D_max", risk: "Cranial nerve palsy", severity: "medium" },
+          { age: "< 5 yrs", constraint: "D_max < 54 Gy; D_1cc < 50 Gy", metric: "D_max", risk: "Necrosis, neuropathy", severity: "high", limitValue: 54 },
+          { age: "5–18 yrs", constraint: "D_max < 54 Gy; D_1cc < 52 Gy", metric: "D_max", risk: "Cranial nerve palsy", severity: "medium", limitValue: 54 },
         ],
         note: "Point max must be respected; small volumes can exceed with caution."
       },
       {
         name: "Optic Nerves & Chiasm",
         ageGroups: [
-          { age: "All pediatric", constraint: "D_max < 54 Gy; D_0.1cc < 50 Gy", metric: "D_max", risk: "Optic neuropathy, blindness", severity: "high" },
-          { age: "< 3 yrs", constraint: "D_max < 45 Gy (stricter)", metric: "D_max", risk: "Vision loss in critical dev. period", severity: "high" },
+          { age: "All pediatric", constraint: "D_max < 54 Gy; D_0.1cc < 50 Gy", metric: "D_max", risk: "Optic neuropathy, blindness", severity: "high", limitValue: 54 },
+          { age: "< 3 yrs", constraint: "D_max < 45 Gy (stricter)", metric: "D_max", risk: "Vision loss in critical dev. period", severity: "high", limitValue: 45 },
         ],
         note: "Risk increased with concurrent chemotherapy (vincristine, carboplatin)."
       },
       {
         name: "Cochlea / Inner Ear",
         ageGroups: [
-          { age: "< 5 yrs", constraint: "D_mean < 30 Gy (SIOP); ideally < 25 Gy", metric: "D_mean", risk: "Grade 3+ sensorineural hearing loss", severity: "high" },
-          { age: "5–18 yrs", constraint: "D_mean < 35 Gy", metric: "D_mean", risk: "High-frequency hearing loss", severity: "medium" },
+          { age: "< 5 yrs", constraint: "D_mean < 30 Gy (SIOP); ideally < 25 Gy", metric: "D_mean", risk: "Grade 3+ sensorineural hearing loss", severity: "high", limitValue: 30 },
+          { age: "5–18 yrs", constraint: "D_mean < 35 Gy", metric: "D_mean", risk: "High-frequency hearing loss", severity: "medium", limitValue: 35 },
         ],
         note: "Cochlear dose critical with concurrent cisplatin (synergistic ototoxicity). Assess with SIOP Ototoxicity Scale."
       },
       {
         name: "Pituitary / Hypothalamus",
         ageGroups: [
-          { age: "< 10 yrs", constraint: "D_mean < 10 Gy preferred; < 30 Gy acceptable", metric: "D_mean", risk: "GH deficiency, precocious puberty", severity: "high" },
-          { age: "> 10 yrs", constraint: "D_mean < 40 Gy", metric: "D_mean", risk: "Hormonal axis dysfunction", severity: "medium" },
+          { age: "< 10 yrs", constraint: "D_mean < 10 Gy preferred; < 30 Gy acceptable", metric: "D_mean", risk: "GH deficiency, precocious puberty", severity: "high", limitValue: 10 },
+          { age: "> 10 yrs", constraint: "D_mean < 40 Gy", metric: "D_mean", risk: "Hormonal axis dysfunction", severity: "medium", limitValue: 40 },
         ],
         note: "GH axis most sensitive. Thyroid, ACTH, gonadotropin axes at higher doses."
       },
@@ -75,41 +75,41 @@ const PEDIATRIC_DATA = {
       {
         name: "Lung (both)",
         ageGroups: [
-          { age: "< 3 yrs", constraint: "V10 < 35%; MLD < 12 Gy", metric: "V10 / MLD", risk: "Pulmonary fibrosis, growth restriction", severity: "high" },
-          { age: "3–10 yrs", constraint: "V20 < 30%; MLD < 14 Gy", metric: "V20 / MLD", risk: "Radiation pneumonitis", severity: "medium" },
-          { age: "> 10 yrs", constraint: "V20 < 35%; MLD < 16 Gy", metric: "V20 / MLD", risk: "Pneumonitis", severity: "medium" },
+          { age: "< 3 yrs", constraint: "V10 < 35%; MLD < 12 Gy", metric: "V10 / MLD", risk: "Pulmonary fibrosis, growth restriction", severity: "high", limitValue: 12 },
+          { age: "3–10 yrs", constraint: "V20 < 30%; MLD < 14 Gy", metric: "V20 / MLD", risk: "Radiation pneumonitis", severity: "medium", limitValue: 14 },
+          { age: "> 10 yrs", constraint: "V20 < 35%; MLD < 16 Gy", metric: "V20 / MLD", risk: "Pneumonitis", severity: "medium", limitValue: 16 },
         ],
         note: "Growing lungs highly sensitive. Pulmonary function testing recommended pre/post RT."
       },
       {
         name: "Heart",
         ageGroups: [
-          { age: "All pediatric", constraint: "V25 < 10%; D_mean < 15 Gy", metric: "V25 / D_mean", risk: "Cardiomyopathy, pericarditis", severity: "high" },
-          { age: "< 5 yrs", constraint: "D_mean < 10 Gy (critical)", metric: "D_mean", risk: "Late cardiac death (30-yr risk)", severity: "high" },
+          { age: "All pediatric", constraint: "V25 < 10%; D_mean < 15 Gy", metric: "V25 / D_mean", risk: "Cardiomyopathy, pericarditis", severity: "high", limitValue: 15 },
+          { age: "< 5 yrs", constraint: "D_mean < 10 Gy (critical)", metric: "D_mean", risk: "Late cardiac death (30-yr risk)", severity: "high", limitValue: 10 },
         ],
         note: "Anthracycline use compounds cardiac risk significantly. Echocardiogram surveillance mandatory."
       },
       {
         name: "Spinal Cord",
         ageGroups: [
-          { age: "< 5 yrs", constraint: "D_max < 45 Gy; D_0.1cc < 42 Gy", metric: "D_max", risk: "Myelopathy, Lhermitte’s, growth", severity: "high" },
-          { age: "5–18 yrs", constraint: "D_max < 50 Gy; D_0.1cc < 45 Gy", metric: "D_max", risk: "Radiation myelopathy", severity: "high" },
+          { age: "< 5 yrs", constraint: "D_max < 45 Gy; D_0.1cc < 42 Gy", metric: "D_max", risk: "Myelopathy, Lhermitte’s, growth", severity: "high", limitValue: 45 },
+          { age: "5–18 yrs", constraint: "D_max < 50 Gy; D_0.1cc < 45 Gy", metric: "D_max", risk: "Radiation myelopathy", severity: "high", limitValue: 50 },
         ],
         note: "Vertebral body constraints equally important for scoliosis prevention."
       },
       {
         name: "Esophagus",
         ageGroups: [
-          { age: "All pediatric", constraint: "D_mean < 27 Gy; D_max < 60 Gy", metric: "D_mean / D_max", risk: "Stricture, dysphagia", severity: "medium" },
-          { age: "< 5 yrs", constraint: "D_mean < 20 Gy preferred", metric: "D_mean", risk: "Growth failure, stricture", severity: "high" },
+          { age: "All pediatric", constraint: "D_mean < 27 Gy; D_max < 60 Gy", metric: "D_mean / D_max", risk: "Stricture, dysphagia", severity: "medium", limitValue: 27 },
+          { age: "< 5 yrs", constraint: "D_mean < 20 Gy preferred", metric: "D_mean", risk: "Growth failure, stricture", severity: "high", limitValue: 20 },
         ],
         note: "Late stricture risk increased in young children with high max doses."
       },
       {
         name: "Breast / Chest Wall (female)",
         ageGroups: [
-          { age: "< 13 yrs (female)", constraint: "Minimise dose; D_mean < 3 Gy (breast bud)", metric: "D_mean", risk: "Breast aplasia / asymmetry / secondary BC at 20–30 yrs", severity: "high" },
-          { age: "13–18 yrs (female)", constraint: "D_mean < 5 Gy", metric: "D_mean", risk: "Secondary BC risk", severity: "medium" },
+          { age: "< 13 yrs (female)", constraint: "Minimise dose; D_mean < 3 Gy (breast bud)", metric: "D_mean", risk: "Breast aplasia / asymmetry / secondary BC at 20–30 yrs", severity: "high", limitValue: 3 },
+          { age: "13–18 yrs (female)", constraint: "D_mean < 5 Gy", metric: "D_mean", risk: "Secondary BC risk", severity: "medium", limitValue: 5 },
         ],
         note: "Breast bud sensitivity is extreme in pre-pubertal females. Minimise dose to chest wall."
       },
@@ -125,56 +125,56 @@ const PEDIATRIC_DATA = {
       {
         name: "Kidney (each)",
         ageGroups: [
-          { age: "All pediatric", constraint: "V18 < 30%; D_mean < 15 Gy per kidney", metric: "V18 / D_mean", risk: "Renal insufficiency", severity: "high" },
-          { age: "Single kidney", constraint: "D_mean < 10 Gy; V12 < 25%", metric: "D_mean", risk: "Renal failure", severity: "high" },
+          { age: "All pediatric", constraint: "V18 < 30%; D_mean < 15 Gy per kidney", metric: "V18 / D_mean", risk: "Renal insufficiency", severity: "high", limitValue: 15 },
+          { age: "Single kidney", constraint: "D_mean < 10 Gy; V12 < 25%", metric: "D_mean", risk: "Renal failure", severity: "high", limitValue: 10 },
         ],
         note: "GFR monitoring essential. Nephroblastoma (Wilms) — contralateral kidney constraint paramount."
       },
       {
         name: "Liver",
         ageGroups: [
-          { age: "< 3 yrs", constraint: "D_mean < 20 Gy; V30 < 30%", metric: "D_mean / V30", risk: "RILD, growth failure", severity: "high" },
-          { age: "3–18 yrs", constraint: "D_mean < 25 Gy; V30 < 40%", metric: "D_mean / V30", risk: "Radiation-induced liver disease", severity: "medium" },
+          { age: "< 3 yrs", constraint: "D_mean < 20 Gy; V30 < 30%", metric: "D_mean / V30", risk: "RILD, growth failure", severity: "high", limitValue: 20 },
+          { age: "3–18 yrs", constraint: "D_mean < 25 Gy; V30 < 40%", metric: "D_mean / V30", risk: "Radiation-induced liver disease", severity: "medium", limitValue: 25 },
         ],
         note: "Higher sensitivity in children vs adults. Portal hypertension risk."
       },
       {
         name: "Bowel (Small)",
         ageGroups: [
-          { age: "All pediatric", constraint: "V45 < 195cc; D_max < 52 Gy", metric: "V45 / D_max", risk: "Obstruction, fistula, chronic enteritis", severity: "high" },
-          { age: "< 5 yrs", constraint: "V35 < 150cc; D_max < 45 Gy", metric: "V35 / D_max", risk: "Growth, malabsorption", severity: "high" },
+          { age: "All pediatric", constraint: "V45 < 195cc; D_max < 52 Gy", metric: "V45 / D_max", risk: "Obstruction, fistula, chronic enteritis", severity: "high", limitValue: 45 },
+          { age: "< 5 yrs", constraint: "V35 < 150cc; D_max < 45 Gy", metric: "V35 / D_max", risk: "Growth, malabsorption", severity: "high", limitValue: 35 },
         ],
         note: "QUANTEC bowel constraints adapted — pediatric thresholds stricter."
       },
       {
         name: "Gonads – Ovaries",
         ageGroups: [
-          { age: "Prepubertal", constraint: "< 2 Gy: mild; < 6 Gy: partial failure", metric: "D_mean", risk: "Premature ovarian failure", severity: "high" },
-          { age: "Postpubertal", constraint: "< 4 Gy: regular cycles possible; > 10 Gy: permanent failure", metric: "D_mean", risk: "Infertility, early menopause", severity: "high" },
+          { age: "Prepubertal", constraint: "< 2 Gy: mild; < 6 Gy: partial failure", metric: "D_mean", risk: "Premature ovarian failure", severity: "high", limitValue: 2 },
+          { age: "Postpubertal", constraint: "< 4 Gy: regular cycles possible; > 10 Gy: permanent failure", metric: "D_mean", risk: "Infertility, early menopause", severity: "high", limitValue: 4 },
         ],
         note: "Oophoropexy should be considered pre-RT. Fertility preservation counselling mandatory."
       },
       {
         name: "Gonads – Testes",
         ageGroups: [
-          { age: "All pediatric", constraint: "< 1–2 Gy: temporary azoospermia; < 0.1 Gy: preferred for fertility", metric: "D_mean", risk: "Azoospermia, Leydig cell dysfunction", severity: "high" },
-          { age: "Prepubertal", constraint: "< 1 Gy for spermatogenesis preservation", metric: "D_mean", risk: "Infertility", severity: "high" },
+          { age: "All pediatric", constraint: "< 1–2 Gy: temporary azoospermia; < 0.1 Gy: preferred for fertility", metric: "D_mean", risk: "Azoospermia, Leydig cell dysfunction", severity: "high", limitValue: 1 },
+          { age: "Prepubertal", constraint: "< 1 Gy for spermatogenesis preservation", metric: "D_mean", risk: "Infertility", severity: "high", limitValue: 1 },
         ],
         note: "Testicular shielding essential when possible. Gonadal dose audit mandatory."
       },
       {
         name: "Vertebral Bodies",
         ageGroups: [
-          { age: "< 6 yrs", constraint: "Avoid asymmetric dosing; V20 entire VB < 50%", metric: "Asymmetry", risk: "Scoliosis, kyphosis, short stature", severity: "high" },
-          { age: "6–18 yrs", constraint: "Minimize dose gradient across vertebral body", metric: "Dose gradient", risk: "Growth asymmetry, scoliosis", severity: "medium" },
+          { age: "< 6 yrs", constraint: "Avoid asymmetric dosing; V20 entire VB < 50%", metric: "Asymmetry", risk: "Scoliosis, kyphosis, short stature", severity: "high", limitValue: 20 },
+          { age: "6–18 yrs", constraint: "Minimize dose gradient across vertebral body", metric: "Dose gradient", risk: "Growth asymmetry, scoliosis", severity: "medium", limitValue: 30 },
         ],
         note: "Entire vertebral body (not just thecal sac) must be contoured and dose assessed symmetrically."
       },
       {
         name: "Iliac Crests / Growth Plates",
         ageGroups: [
-          { age: "< 10 yrs", constraint: "D_mean < 20 Gy (growth plate)", metric: "D_mean", risk: "Limb length discrepancy", severity: "high" },
-          { age: "> 10 yrs", constraint: "D_mean < 30 Gy", metric: "D_mean", risk: "Reduced bone density, fracture", severity: "medium" },
+          { age: "< 10 yrs", constraint: "D_mean < 20 Gy (growth plate)", metric: "D_mean", risk: "Limb length discrepancy", severity: "high", limitValue: 20 },
+          { age: "> 10 yrs", constraint: "D_mean < 30 Gy", metric: "D_mean", risk: "Reduced bone density, fracture", severity: "medium", limitValue: 30 },
         ],
         note: "Orthopedic assessment pre and post-RT for extremity/pelvic fields."
       },
@@ -190,32 +190,32 @@ const PEDIATRIC_DATA = {
       {
         name: "Thyroid Gland",
         ageGroups: [
-          { age: "< 10 yrs", constraint: "D_mean < 20 Gy (SIOP); < 10 Gy preferred", metric: "D_mean", risk: "Hypothyroidism, growth failure", severity: "high" },
-          { age: "10–18 yrs", constraint: "D_mean < 30 Gy", metric: "D_mean", risk: "Hypothyroidism, secondary thyroid cancer", severity: "high" },
+          { age: "< 10 yrs", constraint: "D_mean < 20 Gy (SIOP); < 10 Gy preferred", metric: "D_mean", risk: "Hypothyroidism, growth failure", severity: "high", limitValue: 10 },
+          { age: "10–18 yrs", constraint: "D_mean < 30 Gy", metric: "D_mean", risk: "Hypothyroidism, secondary thyroid cancer", severity: "high", limitValue: 30 },
         ],
         note: "TSH surveillance q6–12 months lifelong. Risk of secondary thyroid cancer even at low doses."
       },
       {
         name: "Salivary Glands",
         ageGroups: [
-          { age: "All pediatric", constraint: "Parotid D_mean < 26 Gy; Submandibular < 35 Gy", metric: "D_mean", risk: "Xerostomia, caries, dental decay", severity: "medium" },
-          { age: "< 10 yrs", constraint: "D_mean < 20 Gy preferred (dental development)", metric: "D_mean", risk: "Permanent dentition damage", severity: "high" },
+          { age: "All pediatric", constraint: "Parotid D_mean < 26 Gy; Submandibular < 35 Gy", metric: "D_mean", risk: "Xerostomia, caries, dental decay", severity: "medium", limitValue: 26 },
+          { age: "< 10 yrs", constraint: "D_mean < 20 Gy preferred (dental development)", metric: "D_mean", risk: "Permanent dentition damage", severity: "high", limitValue: 20 },
         ],
         note: "Dental development critically affected by fields including developing tooth buds < 9 yrs."
       },
       {
         name: "Mandible / Dental Buds",
         ageGroups: [
-          { age: "< 9 yrs", constraint: "Minimize dose to dental buds; < 10 Gy preferred", metric: "D_mean to buds", risk: "Abnormal dentition, microdontia", severity: "high" },
-          { age: "9–18 yrs", constraint: "D_max mandible < 70 Gy (ORN threshold)", metric: "D_max", risk: "Osteoradionecrosis, malocclusion", severity: "medium" },
+          { age: "< 9 yrs", constraint: "Minimize dose to dental buds; < 10 Gy preferred", metric: "D_mean to buds", risk: "Abnormal dentition, microdontia", severity: "high", limitValue: 10 },
+          { age: "9–18 yrs", constraint: "D_max mandible < 70 Gy (ORN threshold)", metric: "D_max", risk: "Osteoradionecrosis, malocclusion", severity: "medium", limitValue: 70 },
         ],
         note: "Panoramic OPG before RT to document dental status. Fluoride trays mandatory post-RT."
       },
       {
         name: "Lens of Eye",
         ageGroups: [
-          { age: "All pediatric", constraint: "D_max < 5 Gy (cataract threshold lower in children)", metric: "D_max", risk: "Cataract formation", severity: "medium" },
-          { age: "< 3 yrs", constraint: "D_max < 2 Gy", metric: "D_max", risk: "Amblyopia, visual development", severity: "high" },
+          { age: "All pediatric", constraint: "D_max < 5 Gy (cataract threshold lower in children)", metric: "D_max", risk: "Cataract formation", severity: "medium", limitValue: 5 },
+          { age: "< 3 yrs", constraint: "D_max < 2 Gy", metric: "D_max", risk: "Amblyopia, visual development", severity: "high", limitValue: 2 },
         ],
         note: "Eye shielding where feasible. Ophthalmology review at 1, 3, 5 years post-RT."
       },
@@ -300,6 +300,10 @@ export default function PediatricConstraints() {
   const [searchResults, setSearchResults] = useState<any[]>([]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
+  // Interactive Plan Auditor state
+  const [auditOrgan, setAuditOrgan] = useState("Whole Brain");
+  const [auditDose, setAuditDose] = useState<number>(20); // Gy
+
   const handleSystemClick = (key: string) => setActiveSystem(prev => prev === key ? null : key);
 
   useEffect(() => {
@@ -324,47 +328,54 @@ export default function PediatricConstraints() {
 
   const TABS = [
     { key: "constraints", label: "Constraints", icon: <BookOpen className="w-4 h-4" /> },
+    { key: "auditor", label: "Plan Auditor", icon: <Sliders className="w-4 h-4" /> },
     { key: "principles", label: "Principles", icon: <Activity className="w-4 h-4" /> },
   ];
 
+  // Auditor limit finder
+  const currentAuditLimit = useMemo(() => {
+    let limit = 30; // default
+    Object.values(PEDIATRIC_DATA).forEach(sys => {
+      sys.organs.forEach(org => {
+        if (org.name.toLowerCase() === auditOrgan.toLowerCase()) {
+          if (org.ageGroups[0]?.limitValue) limit = org.ageGroups[0].limitValue;
+        }
+      });
+    });
+    return limit;
+  }, [auditOrgan]);
+
+  const auditStatus = useMemo(() => {
+    const ratio = auditDose / currentAuditLimit;
+    if (ratio <= 0.8) return { label: 'Safe (Within Tolerable Limits)', color: 'text-emerald-500 bg-emerald-50 border-emerald-200 dark:bg-emerald-900/20' };
+    if (ratio <= 1.0) return { label: 'Caution (Approaching Threshold)', color: 'text-amber-500 bg-amber-50 border-amber-200 dark:bg-amber-900/20' };
+    return { label: 'Exceeded Constraint Limit!', color: 'text-rose-500 bg-rose-50 border-rose-200 dark:bg-rose-900/20' };
+  }, [auditDose, currentAuditLimit]);
+
+  const allOrgansList = useMemo(() => {
+    const list: string[] = [];
+    Object.values(PEDIATRIC_DATA).forEach(sys => {
+      sys.organs.forEach(org => list.push(org.name));
+    });
+    return Array.from(new Set(list));
+  }, []);
+
   const reportData: ClinicalReport = useMemo(() => {
     return {
-      title: "Pediatric OAR Dose Constraints",
+      title: "Pediatric OAR Dose Constraints & Plan Audit",
       toolName: "PediatricConstraints",
       parameters: [
         { label: 'Active System', value: activeSystem || 'All Systems' },
-        { label: 'Search Query', value: searchTerm || 'None' },
-        { label: 'Selected Tab', value: activeTab },
+        { label: 'Patient Age', value: patientAge ? `${patientAge} years` : 'Not specified' },
+        { label: 'Active Tab', value: activeTab },
       ],
       results: [
         { label: 'Primary Reference', value: 'PENTEC (2021) / QUANTEC Pediatric' },
-        { label: 'Key Principle', value: 'Age-dependent organ radiosensitivity & developmental growth plate sparing' },
+        { label: 'Audited Organ', value: `${auditOrgan} (${auditDose} Gy vs limit ${currentAuditLimit} Gy)` },
       ],
-      interpretation: `Pediatric normal tissue constraints stratified by age group and organ system per PENTEC guidelines.`
+      interpretation: `Pediatric normal tissue constraints and plan compliance reviewed under PENTEC guidelines.`
     };
-  }, [activeSystem, searchTerm, activeTab]);
-
-  const isAgeRelevant = (ageStr: string, age: number): boolean => {
-    if (isNaN(age)) return false;
-    if (ageStr.includes("All pediatric") || ageStr.includes("Single kidney") || ageStr.includes("Prepubertal") || ageStr.includes("Postpubertal")) return true;
-    if (ageStr.includes("< 3 yrs") && age < 3) return true;
-    if (ageStr.includes("3–6 yrs") && age >= 3 && age <= 6) return true;
-    if (ageStr.includes("> 6 yrs") && age > 6) return true;
-    if (ageStr.includes("< 5 yrs") && age < 5) return true;
-    if (ageStr.includes("5–18 yrs") && age >= 5 && age <= 18) return true;
-    if (ageStr.includes("3–10 yrs") && age >= 3 && age <= 10) return true;
-    if (ageStr.includes("> 10 yrs") && age > 10) return true;
-    if (ageStr.includes("< 13 yrs") && age < 13) return true;
-    if (ageStr.includes("13–18 yrs") && age >= 13 && age <= 18) return true;
-    if (ageStr.includes("3–18 yrs") && age >= 3 && age <= 18) return true;
-    if (ageStr.includes("< 6 yrs") && age < 6) return true;
-    if (ageStr.includes("6–18 yrs") && age >= 6 && age <= 18) return true;
-    if (ageStr.includes("< 10 yrs") && age < 10) return true;
-    if (ageStr.includes("10–18 yrs") && age >= 10 && age <= 18) return true;
-    if (ageStr.includes("< 9 yrs") && age < 9) return true;
-    if (ageStr.includes("9–18 yrs") && age >= 9 && age <= 18) return true;
-    return false;
-  };
+  }, [activeSystem, patientAge, activeTab, auditOrgan, auditDose, currentAuditLimit]);
 
   const parsedAge = patientAge ? parseFloat(patientAge) : NaN;
 
@@ -377,10 +388,10 @@ export default function PediatricConstraints() {
         <div>
           <h1 className="text-2xl font-black text-text-primary flex items-center gap-2 tracking-tight">
             <Activity className="w-6 h-6 text-indigo-500" />
-            Pediatric Constraints
+            Pediatric Constraints &amp; Plan Auditor
           </h1>
           <p className="text-sm text-text-muted mt-1 font-medium">
-            PENTEC & COG evidence-based age-stratified normal tissue constraints
+            PENTEC &amp; COG evidence-based age-stratified normal tissue constraints with interactive compliance checker
           </p>
         </div>
 
@@ -461,7 +472,7 @@ export default function PediatricConstraints() {
       )}
 
       {/* Tabs */}
-      <div className="flex bg-bg-secondary p-1 rounded-2xl border border-[var(--border-color)] w-full max-w-sm mx-auto shadow-sm">
+      <div className="flex bg-bg-secondary p-1 rounded-2xl border border-[var(--border-color)] w-full max-w-md mx-auto shadow-sm">
         {TABS.map(tab => (
           <button
             key={tab.key}
@@ -525,6 +536,59 @@ export default function PediatricConstraints() {
                   </div>
                 );
               })}
+            </div>
+          </div>
+        )}
+
+        {activeTab === "auditor" && (
+          <div className="p-6 sm:p-8 space-y-6">
+            <div className="bg-bg-secondary border border-[var(--border-color)] rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm">
+              <div>
+                <span className="text-xs font-black uppercase tracking-widest text-indigo-600 dark:text-indigo-400 block mb-1">Interactive Clinical Compliance</span>
+                <h3 className="text-xl font-black text-text-primary">Pediatric Plan Dose Auditor</h3>
+                <p className="text-xs text-text-secondary mt-1">Select an organ and enter the planned dose to evaluate compliance against standard PENTEC thresholds.</p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="text-xs font-bold uppercase tracking-wider text-text-muted block mb-2">Select Organ</label>
+                  <select
+                    value={auditOrgan}
+                    onChange={e => setAuditOrgan(e.target.value)}
+                    className="w-full bg-bg-primary border border-[var(--border-color)] rounded-xl px-4 py-3 text-sm text-text-primary font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    {allOrgansList.map(org => (
+                      <option key={org} value={org}>{org}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold uppercase tracking-wider text-text-muted block mb-2">Planned Dose: {auditDose} Gy (Limit: {currentAuditLimit} Gy)</label>
+                  <input
+                    type="range"
+                    min="1"
+                    max="70"
+                    step="1"
+                    value={auditDose}
+                    onChange={e => setAuditDose(parseFloat(e.target.value))}
+                    className="w-full accent-indigo-500 mt-3 cursor-pointer"
+                  />
+                  <div className="flex justify-between text-[10px] font-mono text-text-muted mt-1">
+                    <span>1 Gy</span>
+                    <span>35 Gy</span>
+                    <span>70 Gy</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className={`p-6 rounded-2xl border text-center space-y-2 ${auditStatus.color}`}>
+                <span className="text-[10px] font-black uppercase tracking-widest opacity-80 block">Compliance Status Evaluation</span>
+                <div className="text-lg font-bold">{auditStatus.label}</div>
+                <p className="text-xs font-medium opacity-90">
+                  Planned dose of {auditDose} Gy compared against pediatric baseline limit of {currentAuditLimit} Gy.
+                </p>
+              </div>
             </div>
           </div>
         )}

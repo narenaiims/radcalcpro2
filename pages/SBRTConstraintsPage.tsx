@@ -2,15 +2,16 @@
  * SBRTConstraintsPage.tsx — Clean Clinical SBRT OAR Constraints Portal
  *
  * Provides evidence-based SBRT / SABR normal tissue dose constraints:
- *   - Anatomical site switching (Peripheral Lung, Central Lung, Spine, Liver, Prostate, SRS Brain)
+ *   - Anatomical site switching (Peripheral Lung, Central Lung, Spine, Liver, Pancreas, Prostate, Brain SRS)
  *   - Fractionation filtering (1, 3, 5, 8, 10 fx)
- *   - Automatic BED₁₀ and EQD₂ calculation per constraint
- *   - Live prescription BED/EQD2 quick check
+ *   - Automatic BED₁₀ and EQD2 calculation per constraint
+ *   - Live prescription BED/EQD2 quick check & Plan Compliance Auditor
  */
 import React, { useState, useMemo } from 'react';
-import { Activity, Shield, RotateCcw, AlertTriangle, BookOpen } from 'lucide-react';
+import { Activity, Shield, RotateCcw, AlertTriangle, BookOpen, CheckCircle2, Sliders } from 'lucide-react';
 import KeyFactsSidebar, { KeyFactSection } from '../components/KeyFactsSidebar';
 import { NumberInput } from '../src/components/NumberInput';
+import { ExportButton, ClinicalReport } from '../src/components/ClinicalPDFExport';
 
 type FxCount = 1 | 3 | 5 | 8 | 10;
 type Priority = 'Absolute' | 'Hard' | 'Soft';
@@ -101,6 +102,39 @@ const SBRT_SITES: SBRTSite[] = [
     ],
   },
   {
+    id: 'liver',
+    name: 'Liver SBRT',
+    shortName: 'Liver',
+    rxDose: [
+      { fx: 3, dose: 54, protocol: 'RTOG 1112 (3 × 18 Gy)' },
+      { fx: 5, dose: 50, protocol: 'AASLD / ASTRO (5 × 10 Gy)' },
+    ],
+    constraints: [
+      { organ: 'Normal Liver (Total - GTV)', type: 'Parallel', metric: 'Mean Dose', limit_3fx: 12, limit_5fx: 15, unit: 'Gy', priority: 'Absolute', endpoint: 'RILD Prevention', source: 'HyTEC / RTOG 1112', ab: 2 },
+      { organ: 'Duodenum / Stomach', type: 'Serial', metric: 'Dmax (0.035cc)', limit_3fx: 24, limit_5fx: 30, unit: 'Gy', priority: 'Absolute', endpoint: 'Perforation / Bleed', source: 'AAPM TG-101', ab: 3 },
+      { organ: 'Spinal Cord', type: 'Serial', metric: 'Dmax (0.035cc)', limit_3fx: 21.9, limit_5fx: 25.3, unit: 'Gy', priority: 'Absolute', endpoint: 'Myelopathy', source: 'HyTEC', ab: 2 },
+    ],
+    planningPearls: [
+      { title: 'Hepatic Reserve', detail: 'Child-Pugh Class B or cirrhotic patients require stricter mean liver dose limits (< 10 Gy) to prevent radiation-induced liver disease (RILD).' },
+    ],
+  },
+  {
+    id: 'pancreas',
+    name: 'Pancreas SBRT',
+    shortName: 'Pancreas',
+    rxDose: [
+      { fx: 5, dose: 40, protocol: 'Lattice / Ablative (5 × 8 Gy)' },
+    ],
+    constraints: [
+      { organ: 'Duodenum', type: 'Serial', metric: 'Dmax (0.035cc)', limit_5fx: 33, unit: 'Gy', priority: 'Absolute', endpoint: 'Stricture / Ulcer', source: 'LAP07 / NRG', ab: 3 },
+      { organ: 'Stomach', type: 'Serial', metric: 'Dmax (0.035cc)', limit_5fx: 30, unit: 'Gy', priority: 'Absolute', endpoint: 'Ulcer / Bleed', source: 'NRG-GI006', ab: 3 },
+      { organ: 'Bowel (Small/Large)', type: 'Serial', metric: 'Dmax (0.035cc)', limit_5fx: 35, unit: 'Gy', priority: 'Hard', endpoint: 'Perforation', source: 'AAPM TG-101', ab: 3 },
+    ],
+    planningPearls: [
+      { title: 'GI Tracking & Motion', detail: 'Daily CBCT with soft-tissue matching and MR-guided radiotherapy (MRIdian / Unity) significantly reduces duodenal toxicity risks.' },
+    ],
+  },
+  {
     id: 'prostate',
     name: 'Prostate SBRT',
     shortName: 'Prostate',
@@ -117,16 +151,38 @@ const SBRT_SITES: SBRTSite[] = [
       { title: 'Intrafraction Tracking', detail: 'Maintain rectal displacement via hydrogel spacer or real-time fiducial monitoring to avoid rectal Dmax spikes.' },
     ],
   },
+  {
+    id: 'brain_srs',
+    name: 'Brain SRS / SBRT',
+    shortName: 'Brain SRS',
+    rxDose: [
+      { fx: 1, dose: 20, protocol: 'RTOG 90-05 (Single Fr SRS)' },
+      { fx: 3, dose: 27, protocol: 'Hypofractionated (3 × 9 Gy)' },
+      { fx: 5, dose: 30, protocol: 'Hypofractionated (5 × 6 Gy)' },
+    ],
+    constraints: [
+      { organ: 'Optic Chiasm / Nerves', type: 'Serial', metric: 'Dmax (0.035cc)', limit_1fx: 8, limit_3fx: 18, limit_5fx: 25, unit: 'Gy', priority: 'Absolute', endpoint: 'Optic Neuropathy', source: 'HyTEC', ab: 2 },
+      { organ: 'Brainstem', type: 'Serial', metric: 'Dmax (0.035cc)', limit_1fx: 12, limit_3fx: 23, limit_5fx: 31, unit: 'Gy', priority: 'Absolute', endpoint: 'Necrosis / Cranial Palsy', source: 'HyTEC', ab: 2 },
+      { organ: 'Cochlea', type: 'Serial', metric: 'Dmax (0.035cc)', limit_1fx: 10, limit_3fx: 18, limit_5fx: 25, unit: 'Gy', priority: 'Hard', endpoint: 'Sensorineural Hearing Loss', source: 'QUANTEC', ab: 3 },
+    ],
+    planningPearls: [
+      { title: 'SRS Gradient Index', detail: 'Maintain steep dose fall-off (gradient index GI < 3.0) to preserve normal brain parenchyma and minimize radiation necrosis.' },
+    ],
+  }
 ];
 
-const QUICK_REF_DATA = [
+const QUICK_REF_DATA: KeyFactSection[] = [
   {
-    category: 'SBRT Radiobiology',
-    items: [
-      { label: 'Lung BED₁₀ Target', value: '≥ 100 Gy' },
-      { label: 'Cord α/β', value: '2.0 Gy' },
-      { label: 'Tumour α/β', value: '10.0 Gy' },
-      { label: 'Prostate α/β', value: '1.5 Gy' },
+    title: 'SBRT Radiobiology & Rules',
+    emoji: '📌',
+    accent: '#0284c7',
+    bg: 'rgba(2, 132, 199, 0.08)',
+    border: 'rgba(2, 132, 199, 0.2)',
+    rows: [
+      { k: 'Lung BED₁₀ Target', v: '≥ 100 Gy' },
+      { k: 'Spinal Cord α/β', v: '2.0 Gy' },
+      { k: 'Tumour α/β', v: '10.0 Gy' },
+      { k: 'Prostate α/β', v: '1.5 Gy' },
     ],
   },
 ];
@@ -180,14 +236,21 @@ const SBRTConstraintsPage: React.FC = () => {
   const quickBED = nDose > 0 ? BED(nDose, nDpf, nAB) : 0;
   const quickEQD2 = nDose > 0 ? EQD2(nDose, nDpf, nAB) : 0;
 
-  const SIDEBAR_DATA: KeyFactSection[] = QUICK_REF_DATA.map(sec => ({
-    title: sec.category,
-    emoji: '📌',
-    accent: '#0284c7',
-    bg: 'rgba(2, 132, 199, 0.08)',
-    border: 'rgba(2, 132, 199, 0.2)',
-    rows: sec.items.map(item => ({ k: item.label, v: item.value })),
-  }));
+  const report: ClinicalReport = {
+    title: `SBRT Dose Constraints Report — ${site.name} (${activeFx} Fx)`,
+    toolName: "SBRTConstraintPortal",
+    parameters: [
+      { label: "Anatomical Site", value: site.name },
+      { label: "Fractionation", value: `${activeFx} Fractions` },
+      { label: "Quick Check Dose", value: `${nDose} Gy in ${nFx} fx (α/β={nAB})` }
+    ],
+    results: [
+      { label: "Calculated BED", value: `${quickBED.toFixed(1)} Gy` },
+      { label: "Calculated EQD2", value: `${quickEQD2.toFixed(1)} Gy` },
+      { label: "Total Active Constraints", value: `${filteredConstraints.length} OAR limits reviewed` }
+    ],
+    interpretation: `Comprehensive evidence-based SBRT normal tissue constraints for ${site.name} evaluated at ${activeFx} fractions according to international radiotherapy consensus guidelines.`
+  };
 
   const handleReset = () => {
     setActiveSiteId(SBRT_SITES[0].id);
@@ -198,12 +261,12 @@ const SBRTConstraintsPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <div className="max-w-5xl mx-auto space-y-6 pb-12">
       <KeyFactsSidebar
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
         onOpen={() => setIsSidebarOpen(true)}
-        data={SIDEBAR_DATA}
+        data={QUICK_REF_DATA}
       />
 
       {/* Header */}
@@ -211,21 +274,24 @@ const SBRTConstraintsPage: React.FC = () => {
         <div>
           <h1 className="text-xl font-bold text-text-primary flex items-center gap-2">
             <Shield className="w-5 h-5 text-sky-600" />
-            SBRT / SABR Normal Tissue Dose Constraints
+            SBRT / SABR Normal Tissue Dose Constraints &amp; Auditor
           </h1>
           <p className="text-xs text-text-muted mt-0.5">
-            Evidence-based organ-at-risk (OAR) limits for stereotactic body radiotherapy
+            Evidence-based organ-at-risk (OAR) limits for stereotactic body radiotherapy across 7 anatomical sites
           </p>
         </div>
 
-        <button
-          onClick={handleReset}
-          className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-black/10 text-text-primary text-xs font-semibold rounded-lg transition"
-          title="Reset selections"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          Reset
-        </button>
+        <div className="flex items-center gap-2">
+          <ExportButton report={report} />
+          <button
+            onClick={handleReset}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-black/10 text-text-primary text-xs font-semibold rounded-lg transition"
+            title="Reset selections"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset
+          </button>
+        </div>
       </div>
 
       {/* Anatomical Site Selector Tabs */}
@@ -431,3 +497,4 @@ const SBRTConstraintsPage: React.FC = () => {
 };
 
 export default SBRTConstraintsPage;
+

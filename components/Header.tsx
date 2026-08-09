@@ -52,7 +52,8 @@ import {
   Sigma,
   BarChart2,
   FileSpreadsheet,
-  History
+  History,
+  Sparkles
 } from 'lucide-react';
 import { useRxContext } from '../src/context/RadiobiologyContext';
 import { CalcHistoryPanel } from '../src/components/CalcHistoryPanel';
@@ -100,10 +101,6 @@ export const ROUTES = [
   { path:'/head-neck-atlas',       label:'H&N Contouring Atlas',  group:'Planning',     icon: BookOpen,      keywords:['head', 'neck', 'atlas', 'dahanca'] },
   { path:'/webgl-isodose',         label:'WebGL 3D Isodose Renderer', group:'Planning', icon: Box,      keywords:['webgl', '3d', 'isodose', 'surface'] },
   { path:'/beam-profiles',         label:'High-DPI Beam Profiles', group:'Planning',     icon: BarChart2,     keywords:['beam', 'profiles', 'pdd', 'canvas'] },
-  { path:'/batch-calculator',      label:'Batch Calculation Engine', group:'Planning', icon: FileSpreadsheet, keywords:['batch', 'csv', 'json', 'export'] },
-  { path:'/clinical-protocol-editor', label:'Clinical Protocol Editor', group:'Reference', icon: FileText,   keywords:['protocol', 'markdown', 'sop', 'editor'] },
-  { path:'/radiobiological-formulae', label:'Radiobiological Formulae', group:'Education', icon: Sigma,     keywords:['bed', 'eqd2', 'lq', 'formulae'] },
-  { path:'/audit-log',             label:'Audit Log & Version History', group:'Reference', icon: History,     keywords:['audit', 'history', 'estro', 'aapm'] },
 
   // ── Brachytherapy ────────────────────────────────────────────────────────
   { path:'/cervix-brachytherapy', label:'Cervix Brachy',    group:'Brachytherapy', icon: Radio,         keywords:['cervix', 'brachy', 'tandem', 'ring'] },
@@ -134,6 +131,7 @@ export const ROUTES = [
   { path:'/viva-definitions',  label:'Viva Definitions',    group:'Education',     icon: FileText,      keywords:['viva', 'definitions', 'exam'] },
   { path:'/radiation-history', label:'History of Oncology', group:'Education',     icon: HistoryIcon,   keywords:['history', 'discovery', 'roentgen'] },
   { path:'/cell-cycle',        label:'Cell Cycle Simulator', group:'Education',    icon: Clock,         keywords:['cell cycle', 'redistribution', 'phases'] },
+  { path:'/apple-upgrades',      label:'Apple Visual Upgrades', group:'Education',   icon: Sparkles,      keywords:['apple', 'hig', 'visual', 'upgrades'] },
   { path:'/about',             label:'About',               group:'Education',     icon: User,          keywords:['developer', 'contact', 'about'] },
 ];
 

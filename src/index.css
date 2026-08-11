@@ -36,7 +36,7 @@
   --text-muted: #64748b;
   --border-color: #e2e8f0;
   --accent-color: #1d4ed8;
-  --surface-glass: rgba(255, 255, 255, 0.85);
+  --surface-glass: rgba(255, 255, 255, 0.88);
   --surface-border: rgba(0, 0, 0, 0.08);
 }
 
@@ -48,8 +48,8 @@
   --text-muted: #71717a;
   --border-color: #27272a;
   --accent-color: #38bdf8;
-  --surface-glass: rgba(18, 18, 18, 0.85);
-  --surface-border: rgba(255, 255, 255, 0.1);
+  --surface-glass: rgba(18, 18, 18, 0.88);
+  --surface-border: rgba(255, 255, 255, 0.12);
 }
 
 @keyframes breathingBorder {
@@ -115,6 +115,82 @@ body {
 
 .apple-card-inner {
   border-radius: 12px;
+}
+
+/* Luxury Enhancements */
+.luxury-gold-gradient {
+  background: linear-gradient(135deg, #FDE047 0%, #D4AF37 50%, #996515 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.luxury-ruby-gradient {
+  background: linear-gradient(135deg, #FDA4AF 0%, #E11D48 50%, #881337 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.luxury-sapphire-gradient {
+  background: linear-gradient(135deg, #7DD3FC 0%, #0284C7 50%, #0369A1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.luxury-emerald-gradient {
+  background: linear-gradient(135deg, #6EE7B7 0%, #059669 50%, #064E3B 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.luxury-amethyst-gradient {
+  background: linear-gradient(135deg, #D8B4FE 0%, #9333EA 50%, #581C87 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.luxury-sunset-gradient {
+  background: linear-gradient(135deg, #F97316 0%, #EC4899 50%, #8B5CF6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.luxury-cyan-neon-gradient {
+  background: linear-gradient(135deg, #22D3EE 0%, #3B82F6 50%, #6366F1 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.luxury-border-gold {
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  box-shadow: 0 0 25px rgba(212, 175, 55, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.luxury-border-aurora {
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  box-shadow: 0 0 30px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.luxury-border-ruby {
+  border: 1px solid rgba(225, 29, 72, 0.4);
+  box-shadow: 0 0 30px rgba(225, 29, 72, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.luxury-glass-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.luxury-vibrant-glow-1 {
+  background: radial-gradient(circle at 10% 20%, rgba(147, 51, 234, 0.15) 0%, transparent 40%),
+              radial-gradient(circle at 90% 80%, rgba(56, 189, 248, 0.15) 0%, transparent 40%);
+}
+
+.luxury-vibrant-glow-2 {
+  background: radial-gradient(circle at 80% 10%, rgba(236, 72, 153, 0.15) 0%, transparent 40%),
+              radial-gradient(circle at 20% 90%, rgba(16, 185, 129, 0.15) 0%, transparent 40%);
 }
 
 /* Typography & Readability */
@@ -301,5 +377,140 @@ button,
 .dock-item:hover {
   transform: translateY(-10px) scale(1.25);
 }
+
+/* New Colorful Luxury Upgrades */
+.luxury-holographic {
+  background: linear-gradient(135deg, rgba(236, 72, 153, 0.25) 0%, rgba(59, 130, 246, 0.25) 25%, rgba(16, 185, 129, 0.25) 50%, rgba(245, 158, 11, 0.25) 75%, rgba(168, 85, 247, 0.25) 100%);
+  background-size: 400% 400%;
+  animation: holographicShift 12s ease infinite;
+}
+
+@keyframes holographicShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.luxury-prismatic-border {
+  border: 2px solid transparent;
+  background: linear-gradient(to right, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.95)) padding-box,
+              linear-gradient(135deg, #F43F5E, #8B5CF6, #3B82F6, #10B981, #F59E0B) border-box;
+  box-shadow: 0 10px 30px rgba(139, 92, 246, 0.25);
+}
+
+.luxury-velvet-card {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.12) 0%, rgba(15, 23, 42, 0.85) 70%);
+  backdrop-filter: blur(35px);
+  -webkit-backdrop-filter: blur(35px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+}
+
+.luxury-neon-pulse-gold {
+  animation: goldPulse 3s ease-in-out infinite;
+}
+
+@keyframes goldPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(234, 179, 8, 0.3), inset 0 0 10px rgba(234, 179, 8, 0.2); }
+  50% { box-shadow: 0 0 35px rgba(234, 179, 8, 0.6), inset 0 0 20px rgba(234, 179, 8, 0.4); }
+}
+
+.luxury-neon-pulse-cyan {
+  animation: cyanPulse 3s ease-in-out infinite;
+}
+
+@keyframes cyanPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(6, 182, 212, 0.3), inset 0 0 10px rgba(6, 182, 212, 0.2); }
+  50% { box-shadow: 0 0 35px rgba(6, 182, 212, 0.6), inset 0 0 20px rgba(6, 182, 212, 0.4); }
+}
+
+.luxury-crystal-sheen {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0.15) 100%);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+}
+
+.luxury-rainbow-glow {
+  position: relative;
+}
+.luxury-rainbow-glow::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(90deg, #EC4899, #8B5CF6, #3B82F6, #10B981, #F59E0B, #EC4899);
+  background-size: 300% 300%;
+  z-index: -1;
+  border-radius: inherit;
+  animation: rainbowBorder 8s linear infinite;
+  opacity: 0.75;
+}
+
+@keyframes rainbowBorder {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.luxury-aurora-bg {
+  background: radial-gradient(circle at 20% 20%, rgba(236, 72, 153, 0.18) 0%, transparent 50%),
+              radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.18) 0%, transparent 50%),
+              radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.12) 0%, transparent 60%);
+}
+
+.luxury-supernova-glow {
+  animation: supernovaPulse 4s ease-in-out infinite;
+}
+
+@keyframes supernovaPulse {
+  0%, 100% { box-shadow: 0 0 30px rgba(236, 72, 153, 0.4), 0 0 60px rgba(59, 130, 246, 0.2); }
+  50% { box-shadow: 0 0 50px rgba(16, 185, 129, 0.6), 0 0 90px rgba(245, 158, 11, 0.4); }
+}
+
+.luxury-gold-foil-text {
+  background: linear-gradient(135deg, #FDE047 0%, #EAB308 25%, #CA8A04 50%, #FEF08A 75%, #A16207 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.luxury-platinum-sheen {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(203, 213, 225, 0.15) 50%, rgba(255, 255, 255, 0.25) 100%);
+  backdrop-filter: blur(50px);
+  -webkit-backdrop-filter: blur(50px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 35px 80px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(255, 255, 255, 0.7);
+}
+
+.luxury-starlight-sparkle {
+  animation: starlightGlow 5s ease-in-out infinite;
+}
+
+@keyframes starlightGlow {
+  0%, 100% { box-shadow: 0 0 25px rgba(255, 255, 255, 0.2), inset 0 0 15px rgba(236, 72, 153, 0.2); }
+  50% { box-shadow: 0 0 45px rgba(255, 255, 255, 0.5), inset 0 0 25px rgba(59, 130, 246, 0.4); }
+}
+
+.luxury-plasma-border {
+  border: 2px solid transparent;
+  background: linear-gradient(to right, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.92)) padding-box,
+              linear-gradient(135deg, #06B6D4, #3B82F6, #8B5CF6, #EC4899, #10B981) border-box;
+  box-shadow: 0 15px 40px rgba(6, 182, 212, 0.3);
+}
+
+.luxury-diamond-shimmer {
+  background: linear-gradient(120deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.25) 50%, rgba(255,255,255,0) 70%);
+  background-size: 200% 100%;
+  animation: diamondShimmer 6s linear infinite;
+}
+
+@keyframes diamondShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+
+
 
 

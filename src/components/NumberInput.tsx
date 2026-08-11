@@ -14,13 +14,12 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     if (!onChange) return;
     playSoftClick();
     
-    const step = parseFloat(props.step as string) || 1;
+    const step = parseFloat(props.step as string) || 0.1;
     const currentVal = parseFloat(props.value as string) || 0;
     const max = props.max !== undefined ? parseFloat(props.max as string) : Infinity;
     
-    const newVal = Math.min(currentVal + step, max);
+    const newVal = Math.min(Math.round((currentVal + step) * 10) / 10, max);
     
-    // Create a synthetic event
     const event = {
       target: { value: String(newVal) },
       currentTarget: { value: String(newVal) }
@@ -34,13 +33,12 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     if (!onChange) return;
     playSoftClick();
     
-    const step = parseFloat(props.step as string) || 1;
+    const step = parseFloat(props.step as string) || 0.1;
     const currentVal = parseFloat(props.value as string) || 0;
     const min = props.min !== undefined ? parseFloat(props.min as string) : -Infinity;
     
-    const newVal = Math.max(currentVal - step, min);
+    const newVal = Math.max(Math.round((currentVal - step) * 10) / 10, min);
     
-    // Create a synthetic event
     const event = {
       target: { value: String(newVal) },
       currentTarget: { value: String(newVal) }
@@ -50,9 +48,9 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    // Allow only numbers, decimals, and minus sign
     const val = e.target.value;
-    if (val === '' || /^-?\d*\.?\d*$/.test(val)) {
+    // Allow only numbers, decimals, and minus sign, with at most one figure behind decimal (e.g. 0.1)
+    if (val === '' || /^-?\d*\.?\d{0,1}$/.test(val)) {
       playSoftClick();
       if (onChange) onChange(e);
     }

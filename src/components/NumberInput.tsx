@@ -1,5 +1,6 @@
 import React from 'react';
 import { Minus, Plus } from 'lucide-react';
+import { playSoftClick } from '../services/soundService';
 
 export interface NumberInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   buttonClassName?: string;
@@ -11,6 +12,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
   const handleIncrement = (e: React.MouseEvent) => {
     e.preventDefault();
     if (!onChange) return;
+    playSoftClick();
     
     const step = parseFloat(props.step as string) || 1;
     const currentVal = parseFloat(props.value as string) || 0;
@@ -30,6 +32,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
   const handleDecrement = (e: React.MouseEvent) => {
     e.preventDefault();
     if (!onChange) return;
+    playSoftClick();
     
     const step = parseFloat(props.step as string) || 1;
     const currentVal = parseFloat(props.value as string) || 0;
@@ -50,6 +53,7 @@ export const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     // Allow only numbers, decimals, and minus sign
     const val = e.target.value;
     if (val === '' || /^-?\d*\.?\d*$/.test(val)) {
+      playSoftClick();
       if (onChange) onChange(e);
     }
   };

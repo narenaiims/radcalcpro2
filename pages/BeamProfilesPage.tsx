@@ -46,6 +46,7 @@ const TOLERANCE_TABLE = [
 export default function BeamProfilesPage() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'analyzer' | 'comparison' | 'oar_table' | 'tolerances'>('analyzer');
+  const [isMonteCarloActive, setIsMonteCarloActive] = useState(true);
   
   // Interactive parameters
   const [energyMode, setEnergyMode] = useState<string>('6_MV'); // 6_MV, 10_MV, 15_MV, 6_FFF, 10_FFF
@@ -224,7 +225,19 @@ export default function BeamProfilesPage() {
             Interactive profile plotting across depth, field size, &amp; automated IEC / NEMA QA metrics calculation with FFF comparisons.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            onClick={() => setIsMonteCarloActive(!isMonteCarloActive)}
+            className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all border ${
+              isMonteCarloActive 
+                ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/40 shadow-sm' 
+                : 'bg-bg-secondary text-text-muted border-[var(--border-color)]'
+            }`}
+            title="Toggle Monte Carlo Dose Reconstruction Background Calculation"
+          >
+            <span className={`w-2 h-2 rounded-full ${isMonteCarloActive ? 'bg-cyan-400 animate-ping' : 'bg-slate-500'}`} />
+            Monte Carlo Recalc: {isMonteCarloActive ? 'Active (Breathing Luminescence)' : 'Paused'}
+          </button>
           <ExportButton report={report} />
           <button 
             onClick={handleReset} 
@@ -261,7 +274,9 @@ export default function BeamProfilesPage() {
       {/* TAB 1: ANALYZER */}
       {activeTab === 'analyzer' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in">
-          <div className="bg-bg-primary border border-[var(--border-color)] rounded-2xl p-5 space-y-4 shadow-xs">
+          <div className={`bg-bg-primary border rounded-2xl p-5 space-y-4 shadow-xs transition-all ${
+            isMonteCarloActive ? 'animate-breathing-border border-cyan-400' : 'border-[var(--border-color)]'
+          }`}>
             <h2 className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-2">
               <Sliders className="w-4 h-4 text-cyan-600" /> Beam Controls
             </h2>
@@ -385,7 +400,9 @@ export default function BeamProfilesPage() {
               </div>
             </div>
 
-            <div className="bg-bg-primary border border-[var(--border-color)] rounded-2xl p-6 shadow-xs space-y-4">
+            <div className={`bg-bg-primary border rounded-2xl p-6 shadow-xs space-y-4 transition-all ${
+              isMonteCarloActive ? 'animate-breathing-border border-cyan-400' : 'border-[var(--border-color)]'
+            }`}>
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-2">
                   <Activity className="w-4 h-4 text-cyan-600" /> Crossline Dose Profile (% Dose vs Off-Axis Distance in cm)

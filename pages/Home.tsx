@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ROUTES, GROUPS } from '../components/Header';
 import { Download, X, Share2 } from 'lucide-react';
 import { getDeferredPrompt, installPWA, incrementVisitCount } from '@/src/services/pwaService';
+import TiltCard from '../src/components/TiltCard';
 
 // ── Types ─────────────────────────────────────────────────────────────────
 interface RecentItem {
@@ -224,27 +225,29 @@ const Home: React.FC = () => {
 
       {/* ── Recent sessions ───────────────────────────────────────────── */}
       {recent.length > 0 && !filterQuery && selectedGroup === 'All' && (
-        <section className="bg-sky-50/50 border border-sky-100 rounded-xl p-3.5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-sky-900 mb-2 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-sky-500 animate-pulse" />
-            Recent Clinical Calculations
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {recent.map(r => (
-              <Link
-                key={r.path}
-                to={r.path}
-                className="flex items-center justify-between p-2.5 bg-bg-primary border border-sky-100 rounded-lg hover:border-sky-300 transition-all shadow-2xs group"
-              >
-                <div className="min-w-0 pr-2">
-                  <p className="text-xs font-semibold text-text-primary leading-snug group-hover:text-sky-600">{r.label}</p>
-                  <p className="text-[11px] text-text-muted font-mono truncate">{r.summary}</p>
-                </div>
-                <span className="text-xs font-medium text-sky-600 shrink-0">Resume →</span>
-              </Link>
-            ))}
-          </div>
-        </section>
+        <TiltCard className="rounded-xl shadow-xs">
+          <section className="bg-sky-50/50 border border-sky-100 rounded-xl p-3.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-sky-900 mb-2 flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-sky-500 animate-pulse" />
+              Recent Clinical Calculations
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {recent.map(r => (
+                <Link
+                  key={r.path}
+                  to={r.path}
+                  className="flex items-center justify-between p-2.5 bg-bg-primary border border-sky-100 rounded-lg hover:border-sky-300 transition-all shadow-2xs group"
+                >
+                  <div className="min-w-0 pr-2">
+                    <p className="text-xs font-semibold text-text-primary leading-snug group-hover:text-sky-600">{r.label}</p>
+                    <p className="text-[11px] text-text-muted font-mono truncate">{r.summary}</p>
+                  </div>
+                  <span className="text-xs font-medium text-sky-600 shrink-0">Resume →</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        </TiltCard>
       )}
 
       {/* ── Tool grid ─────────────────────────────────────────────────── */}
@@ -267,35 +270,37 @@ const Home: React.FC = () => {
                 <span className="text-[11px] text-text-secondary font-normal">{meta.desc}</span>
               </div>
 
-              <div className="bg-bg-primary rounded-xl border border-[var(--border-color)]/80 divide-y divide-slate-100 shadow-2xs overflow-hidden">
-                {groupRoutes.map(r => {
-                  const Icon = r.icon;
-                  return (
-                    <Link
-                      key={r.path}
-                      to={r.path}
-                      className="flex items-center gap-3 px-3.5 py-3 hover:bg-bg-secondary/80 transition-colors group"
-                    >
-                      <div className="p-2 rounded-lg bg-white text-slate-600 group-hover:bg-sky-50 group-hover:text-sky-600 transition-colors shrink-0">
-                        <Icon className="w-4 h-4" />
-                      </div>
+              <TiltCard className="rounded-xl shadow-xs">
+                <div className="bg-bg-primary rounded-xl border border-[var(--border-color)]/80 divide-y divide-slate-100 overflow-hidden">
+                  {groupRoutes.map(r => {
+                    const Icon = r.icon;
+                    return (
+                      <Link
+                        key={r.path}
+                        to={r.path}
+                        className="flex items-center gap-3 px-3.5 py-3 hover:bg-bg-secondary/80 transition-colors group"
+                      >
+                        <div className="p-2 rounded-lg bg-white text-slate-600 group-hover:bg-sky-50 group-hover:text-sky-600 transition-colors shrink-0">
+                          <Icon className="w-4 h-4" />
+                        </div>
 
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <p className="text-xs font-bold text-text-primary leading-tight group-hover:text-sky-600 transition-colors">
-                            {r.label}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <p className="text-xs font-bold text-text-primary leading-tight group-hover:text-sky-600 transition-colors">
+                              {r.label}
+                            </p>
+                          </div>
+                          <p className="text-[11px] text-text-muted truncate mt-0.5">
+                            {ROUTE_HINTS[r.path] || r.keywords.join(' · ')}
                           </p>
                         </div>
-                        <p className="text-[11px] text-text-muted truncate mt-0.5">
-                          {ROUTE_HINTS[r.path] || r.keywords.join(' · ')}
-                        </p>
-                      </div>
 
-                      <ChevronRight />
-                    </Link>
-                  );
-                })}
-              </div>
+                        <ChevronRight />
+                      </Link>
+                    );
+                  })}
+                </div>
+              </TiltCard>
             </section>
           );
         })}

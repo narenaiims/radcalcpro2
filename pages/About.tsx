@@ -230,7 +230,11 @@ const About: React.FC = () => {
                 url: window.location.origin,
               };
               if (navigator.share) {
-                navigator.share(shareData);
+                navigator.share(shareData).catch((err: any) => {
+                  if (err?.name !== 'AbortError') {
+                    console.error('Share error:', err);
+                  }
+                });
               } else {
                 window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareData.text + ' ' + shareData.url)}`, '_blank');
               }

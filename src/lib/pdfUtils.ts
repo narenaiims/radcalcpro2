@@ -24,8 +24,10 @@ export const sharePDF = async (blob: Blob, filename: string, text: string) => {
         text: text,
       });
       return true;
-    } catch (err) {
-      console.error('Error sharing file:', err);
+    } catch (err: any) {
+      if (err?.name !== 'AbortError') {
+        console.error('Error sharing file:', err);
+      }
       return false;
     }
   } else {

@@ -131,7 +131,7 @@ export const ROUTES = [
   { path:'/viva-definitions',  label:'Viva Definitions',    group:'Education',     icon: FileText,      keywords:['viva', 'definitions', 'exam'] },
   { path:'/radiation-history', label:'History of Oncology', group:'Education',     icon: HistoryIcon,   keywords:['history', 'discovery', 'roentgen'] },
   { path:'/cell-cycle',        label:'Cell Cycle Simulator', group:'Education',    icon: Clock,         keywords:['cell cycle', 'redistribution', 'phases'] },
-  { path:'/apple-upgrades',      label:'Apple Visual Upgrades', group:'Education',   icon: Sparkles,      keywords:['apple', 'hig', 'visual', 'upgrades'] },
+  { path:'/dose-heatmap',      label:'Dynamic Dose Heatmap', group:'Planning',     icon: BarChart2,     keywords:['dose', 'heatmap', 'matrix', 'falloff', 'recharts'] },
   { path:'/about',             label:'About',               group:'Education',     icon: User,          keywords:['developer', 'contact', 'about'] },
 ];
 

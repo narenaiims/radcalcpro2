@@ -3,6 +3,7 @@ import { HashRouter as Router, Routes, Route, useLocation } from 'react-router-d
 import Header from './components/Header';
 import PWAInstallPrompt from './components/PWAInstallPrompt';
 import UpdateNotification from './components/UpdateNotification';
+import MicroSparklesCanvas from './src/components/MicroSparkles';
 import { RadiobiologyProvider } from './src/context/RadiobiologyContext';
 import { PageSkeleton } from './src/components/Skeleton';
 
@@ -70,7 +71,7 @@ const HeadNeckAtlasPage          = lazy(() => import('./pages/HeadNeckAtlasPage'
 const AnorectalAuditorPage       = lazy(() => import('./pages/AnorectalAuditorPage'));
 const WebGLIsodosePage           = lazy(() => import('./pages/WebGLIsodosePage'));
 const BeamProfilesPage           = lazy(() => import('./pages/BeamProfilesPage'));
-const AppleVisualUpgradesPage    = lazy(() => import('./pages/AppleVisualUpgradesPage'));
+const DynamicDoseHeatmapPage     = lazy(() => import('./pages/DynamicDoseHeatmapPage'));
 
 // ── Minimal inline spinner — no external deps ─────────────────────────────
 const PageLoader: React.FC = () => {
@@ -132,6 +133,7 @@ const Layout: React.FC = () => {
       <Header />
       <PWAInstallPrompt />
       <UpdateNotification />
+      <MicroSparklesCanvas />
       <main className={`flex-grow w-full relative ${isImmersive ? '' : 'max-w-3xl mx-auto px-6 py-6 md:px-10 md:py-8 lg:px-12 lg:py-10'}`}>
         <ErrorBoundary>
           <Suspense fallback={<PageLoader />}>
@@ -200,7 +202,7 @@ const Layout: React.FC = () => {
                    <Route path="/anorectal-auditor"     element={<AnorectalAuditorPage />} />
                    <Route path="/webgl-isodose"         element={<WebGLIsodosePage />} />
                    <Route path="/beam-profiles"         element={<BeamProfilesPage />} />
-                   <Route path="/apple-upgrades"        element={<AppleVisualUpgradesPage />} />
+                   <Route path="/dose-heatmap"          element={<DynamicDoseHeatmapPage />} />
                 </Routes>
             </div>
           </Suspense>

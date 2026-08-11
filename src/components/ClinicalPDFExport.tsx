@@ -12,6 +12,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { FileDown, MessageCircle, Share2, Loader2, Check } from 'lucide-react';
+import { triggerMicroSparkles } from './MicroSparkles';
 
 export interface PDFParameter { label: string; value: string | number; unit?: string; }
 export interface PDFResult { label: string; value: string | number; unit?: string; highlight?: boolean; warn?: boolean; danger?: boolean; }
@@ -244,7 +245,8 @@ export const ExportButton: React.FC<ExportButtonProps> = ({ report, compact=fals
   const [state, setState] = useState<ExportState>('idle');
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const handlePDF = useCallback(async () => {
+  const handlePDF = useCallback(async (e: React.MouseEvent<HTMLElement>) => {
+    triggerMicroSparkles(e.currentTarget);
     setState('generating'); setMenuOpen(false);
     try {
       const pdfBytes = await generatePDF(report);
@@ -256,7 +258,8 @@ export const ExportButton: React.FC<ExportButtonProps> = ({ report, compact=fals
     } catch(err) { console.error('[ClinicalPDFExport]',err); setState('error'); setTimeout(()=>setState('idle'),4000); }
   }, [report]);
 
-  const handleWhatsApp = useCallback(async () => {
+  const handleWhatsApp = useCallback(async (e: React.MouseEvent<HTMLElement>) => {
+    triggerMicroSparkles(e.currentTarget);
     setMenuOpen(false);
     setState('generating');
     try {
@@ -305,11 +308,11 @@ export const ExportButton: React.FC<ExportButtonProps> = ({ report, compact=fals
         {menuOpen&&(
           <>
             <div className="absolute right-0 bottom-12 z-50 bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden w-44">
-              <button onClick={handlePDF} className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
+              <button onClick={(e) => handlePDF(e)} className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors">
                 <FileDown className="w-4 h-4 text-[#1e3a5f]"/>Download PDF
               </button>
               <div className="h-px bg-slate-100"/>
-              <button onClick={handleWhatsApp} className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-green-50 transition-colors">
+              <button onClick={(e) => handleWhatsApp(e)} className="w-full flex items-center gap-3 px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-green-50 transition-colors">
                 <MessageCircle className="w-4 h-4 text-green-600"/>Share on WhatsApp
               </button>
             </div>
@@ -322,13 +325,13 @@ export const ExportButton: React.FC<ExportButtonProps> = ({ report, compact=fals
 
   return (
     <div className={`relative inline-flex ${className}`}>
-      <button onClick={handlePDF} disabled={isLoading}
+      <button onClick={(e) => handlePDF(e)} disabled={isLoading}
         className="flex items-center gap-2 px-4 py-2.5 rounded-l-xl font-bold text-sm transition-all bg-[#1e3a5f] hover:bg-[#162d4a] text-white disabled:opacity-60 shadow-sm border-r border-[#D4AF37]/30"
         title="Download A4 PDF">
         {isLoading?<Loader2 className="w-4 h-4 animate-spin"/>:state==='done'?<Check className="w-4 h-4 text-[#2DD4BF]"/>:<FileDown className="w-4 h-4"/>}
         <span>{isLoading?'Generating…':state==='done'?'Downloaded':state==='error'?'Error — retry':'Export PDF'}</span>
       </button>
-      <button onClick={handleWhatsApp}
+      <button onClick={(e) => handleWhatsApp(e)}
         className="flex items-center gap-2 px-3 py-2.5 rounded-r-xl font-bold text-sm transition-all bg-[#25D366] hover:bg-[#1da851] text-white shadow-sm"
         title="Share on WhatsApp">
         <MessageCircle className="w-4 h-4"/>

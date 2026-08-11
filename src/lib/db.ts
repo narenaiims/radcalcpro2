@@ -22,7 +22,6 @@ export interface AuditLogEntry {
 export interface UserPreferences {
   institutionName: string;
   defaultAlphaBeta: number;
-  theme: 'system' | 'dark' | 'dim';
   units: 'Gy';
 }
 
@@ -115,7 +114,6 @@ export async function getPreferences(): Promise<UserPreferences> {
   return prefs || {
     institutionName: '',
     defaultAlphaBeta: 10,
-    theme: 'dark',
     units: 'Gy'
   };
 }

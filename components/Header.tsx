@@ -186,7 +186,7 @@ const MorphMenuIcon: React.FC<{ open: boolean }> = ({ open }) => (
 const Header: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { rx, setTheme } = useRxContext();
+  const { rx } = useRxContext();
   
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -263,11 +263,7 @@ const Header: React.FC = () => {
     return ROUTES.filter(r => fuzzyMatch(searchQuery, r));
   }, [searchQuery]);
 
-  const cycleTheme = () => {
-    const themes: ('light' | 'dark' | 'dim')[] = ['light', 'dark', 'dim'];
-    const nextIndex = (themes.indexOf(rx.theme) + 1) % themes.length;
-    setTheme(themes[nextIndex]);
-  };
+
 
   return (
     <>

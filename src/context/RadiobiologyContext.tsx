@@ -39,7 +39,6 @@ import React, {
 // ─── Types ─────────────────────────────────────────────────────────────────
 
 export type TreatmentIntent = 'Radical' | 'Adjuvant' | 'Palliative' | 'SBRT' | 'SRS' | 'Brachytherapy';
-export type ThemeMode = 'light' | 'dark' | 'dim';
 
 export interface RxState {
   /** Anonymised label — initials, MRN suffix, or free text. Never full name. */
@@ -70,8 +69,6 @@ export interface RxState {
   tk: number;
   /** Repopulation rate (Gy EQD2/day) */
   kValue: number;
-  /** Theme mode */
-  theme: ThemeMode;
 }
 
 export interface HistoryEntry {
@@ -98,7 +95,6 @@ const DEFAULT_RX: RxState = {
   ebrt: { totalDose: 0, dosePerFx: 0, fractions: 0 },
   tk: 28,
   kValue: 0.6,
-  theme: 'dark',
 };
 
 // ─── Presets ─────────────────────────────────────────────────────────────────
@@ -198,7 +194,6 @@ type RxAction =
   | { type: 'SET_TUMOUR_SITE'; site: string; subsite: string; entry: RadiobiologyData | null }
   | { type: 'SET_EBRT'; ebrt: RxState['ebrt'] }
   | { type: 'SET_REPOP'; tk: number; kValue: number }
-  | { type: 'SET_THEME'; theme: ThemeMode }
   | { type: 'APPLY_PRESET'; preset: RxPreset }
   | { type: 'LOAD'; state: RxState }
   | { type: 'RESET' };
@@ -214,7 +209,6 @@ function rxReducer(state: RxState, action: RxAction): RxState {
     case 'SET_TUMOUR_SITE': return { ...state, tumourSite: action.site, tumourSubsite: action.subsite, selectedTumour: action.entry };
     case 'SET_EBRT':      return { ...state, ebrt: action.ebrt };
     case 'SET_REPOP':     return { ...state, tk: action.tk, kValue: action.kValue };
-    case 'SET_THEME':     return { ...state, theme: action.theme };
     case 'APPLY_PRESET':  return {
       ...state,
       tumourSite: action.preset.site,
@@ -276,7 +270,6 @@ interface RadiobiologyContextValue {
   setTumourSite: (site: string, subsite: string, entry: RadiobiologyData | null) => void;
   setEBRT: (ebrt: RxState['ebrt']) => void;
   setRepop: (tk: number, kValue: number) => void;
-  setTheme: (theme: ThemeMode) => void;
   applyPreset: (preset: RxPreset) => void;
   reset: () => void;
 }
@@ -304,9 +297,6 @@ export const RadiobiologyProvider: React.FC<{ children: ReactNode }> = ({ childr
     const handler = setTimeout(() => {
       try {
         localStorage.setItem(RX_STORAGE_KEY, JSON.stringify(rx));
-        // Apply theme to document
-        document.documentElement.classList.remove('light', 'dark', 'dim');
-        document.documentElement.classList.add(rx.theme);
       } catch { /* storage full */ }
     }, 500); // 500ms debounce
     return () => clearTimeout(handler);
@@ -355,7 +345,6 @@ export const RadiobiologyProvider: React.FC<{ children: ReactNode }> = ({ childr
   const setTumourSite   = useCallback((site: string, subsite: string, entry: RadiobiologyData | null) => dispatch({ type: 'SET_TUMOUR_SITE', site, subsite, entry }), []);
   const setEBRT         = useCallback((ebrt: RxState['ebrt']) => dispatch({ type: 'SET_EBRT', ebrt }), []);
   const setRepop        = useCallback((tk: number, kValue: number) => dispatch({ type: 'SET_REPOP', tk, kValue }), []);
-  const setTheme        = useCallback((theme: ThemeMode) => dispatch({ type: 'SET_THEME', theme }), []);
   const applyPreset     = useCallback((preset: RxPreset) => dispatch({ type: 'APPLY_PRESET', preset }), []);
   const reset           = useCallback(() => dispatch({ type: 'RESET' }), []);
 
@@ -364,13 +353,13 @@ export const RadiobiologyProvider: React.FC<{ children: ReactNode }> = ({ childr
     totalDose, bed, eqd2,
     bedRepop, eqd2Repop, repopPenalty,
     setPatientLabel, setTumourAB, setOarAB, setDosePerFx,
-    setFractions, setIntent, setTumourSite, setEBRT, setRepop, setTheme,
+    setFractions, setIntent, setTumourSite, setEBRT, setRepop,
     applyPreset, reset,
   }), [
     rx, totalDose, bed, eqd2,
     bedRepop, eqd2Repop, repopPenalty,
     setPatientLabel, setTumourAB, setOarAB, setDosePerFx,
-    setFractions, setIntent, setTumourSite, setEBRT, setRepop, setTheme,
+    setFractions, setIntent, setTumourSite, setEBRT, setRepop,
     applyPreset, reset,
   ]);
 

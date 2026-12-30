@@ -254,7 +254,7 @@ export const ExportButton: React.FC<ExportButtonProps> = ({ report, compact=fals
       const url=URL.createObjectURL(blob);
       const a=document.createElement('a');
       a.href=url; a.download=`radcalcpro_${report.toolName.toLowerCase()}_${new Date().toISOString().slice(0,10)}.pdf`; a.click();
-      URL.revokeObjectURL(url); setState('done'); setTimeout(()=>setState('idle'),3000);
+      setTimeout(()=>URL.revokeObjectURL(url),1000); setState('done'); setTimeout(()=>setState('idle'),3000);
     } catch(err) { console.error('[ClinicalPDFExport]',err); setState('error'); setTimeout(()=>setState('idle'),4000); }
   }, [report]);
 
@@ -279,7 +279,7 @@ export const ExportButton: React.FC<ExportButtonProps> = ({ report, compact=fals
         a.href = url;
         a.download = filename;
         a.click();
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
 
         window.open(`https://wa.me/?text=${encodeURIComponent(text + "\n\n[PDF report downloaded to device]")}`, '_blank', 'noopener,noreferrer');
         setState('done');

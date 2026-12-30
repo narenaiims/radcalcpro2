@@ -1,8 +1,6 @@
 import React, { Component, Suspense, lazy } from 'react';
 import { HashRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Header from './components/Header';
-import PWAInstallPrompt from './components/PWAInstallPrompt';
-import UpdateNotification from './components/UpdateNotification';
 import MicroSparklesCanvas from './src/components/MicroSparkles';
 import { RadiobiologyProvider } from './src/context/RadiobiologyContext';
 import { PageSkeleton } from './src/components/Skeleton';
@@ -129,10 +127,7 @@ const Layout: React.FC = () => {
   return (
     <div className="flex flex-col min-h-screen transition-colors duration-500 bg-slate-50 lg:pl-[310px] relative">
       <div className="atmosphere-bg" />
-      <div className="mesh-grid" />
       <Header />
-      <PWAInstallPrompt />
-      <UpdateNotification />
       <MicroSparklesCanvas />
       <main className={`flex-grow w-full relative ${isImmersive ? '' : 'max-w-3xl mx-auto px-6 py-6 md:px-10 md:py-8 lg:px-12 lg:py-10'}`}>
         <ErrorBoundary>

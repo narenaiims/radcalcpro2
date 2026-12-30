@@ -1,11 +1,14 @@
-// Web Audio API synthesized soft click sound for high-end medical device tactile feedback
+// Web Audio API synthesized soft click sound for tactile medical-device feedback
 
 let audioCtx: AudioContext | null = null;
+let lastClickMs = 0;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   if (!audioCtx) {
-    const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (AudioContextClass) {
       audioCtx = new AudioContextClass();
     }
@@ -17,28 +20,27 @@ function getAudioContext(): AudioContext | null {
 }
 
 export function playSoftClick() {
+  const nowMs = performance.now();
+  if (nowMs - lastClickMs < 35) return;
+  lastClickMs = nowMs;
+
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
 
     const now = ctx.currentTime;
-
-    // Create oscillator for subtle mechanical ping/click
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     const filter = ctx.createBiquadFilter();
 
-    // High-end medical mechanical tick frequency
     osc.type = 'sine';
     osc.frequency.setValueAtTime(800, now);
     osc.frequency.exponentialRampToValueAtTime(200, now + 0.025);
 
-    // Lowpass filter for warm tactile feel
     filter.type = 'lowpass';
     filter.frequency.setValueAtTime(1500, now);
 
-    // Envelope
-    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.setValueAtTime(0.06, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
 
     osc.connect(filter);
@@ -47,7 +49,7 @@ export function playSoftClick() {
 
     osc.start(now);
     osc.stop(now + 0.03);
-  } catch (err) {
+  } catch {
     // Ignore audio autoplay restrictions before first user gesture
   }
 }

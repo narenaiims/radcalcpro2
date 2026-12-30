@@ -43,6 +43,7 @@ const NTCPPage: React.FC = () => {
   const [isCumulative, setIsCumulative] = useState<boolean>(true);
   const [showLkbParams, setShowLkbParams] = useState<boolean>(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [clipboardNotice, setClipboardNotice] = useState<string | null>(null);
 
   const SIDEBAR_DATA: KeyFactSection[] = [
     {
@@ -116,12 +117,14 @@ const NTCPPage: React.FC = () => {
       }
       if (newPts.length > 0) {
         setDvhPoints(newPts);
+        setClipboardNotice(`Imported ${newPts.length} DVH points.`);
       } else {
-        alert("No valid dose-volume data found in clipboard.");
+        setClipboardNotice('No valid dose-volume data found in clipboard.');
       }
-    } catch (err) {
-      alert("Failed to read clipboard. Please check permissions or paste manually.");
+    } catch {
+      setClipboardNotice('Could not read clipboard. Paste values manually.');
     }
+    setTimeout(() => setClipboardNotice(null), 4000);
   };
 
   // ── Calculations ───────────────────────────────────────────────────────────
@@ -448,6 +451,11 @@ const NTCPPage: React.FC = () => {
                 </button>
               </div>
             </div>
+            {clipboardNotice && (
+              <p className="text-xs font-medium text-sky-700 bg-sky-50 border border-sky-200 rounded-lg px-3 py-2">
+                {clipboardNotice}
+              </p>
+            )}
             <div className="card-premium p-6 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center gap-6 mb-4 pb-4 border-b border-[var(--border-color)]">
                 <div className="space-y-2">

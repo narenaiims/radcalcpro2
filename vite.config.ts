@@ -6,12 +6,11 @@
  * To run in AI Studio: upload project files directly, vite.config.ts is unused.
  */
 import path from 'path';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
-export default defineConfig(({ mode }) => {
-    const env = loadEnv(mode, '.', 'VITE_');
+export default defineConfig(() => {
     return {
       server: {
         port: 3000,
@@ -25,16 +24,17 @@ export default defineConfig(({ mode }) => {
       resolve: {
         alias: {
           '@': path.resolve(process.cwd(), '.'),
-        }
+        },
+        dedupe: ['react', 'react-dom'],
       },
       optimizeDeps: {
         include: [
           'react', 'react-dom', 'react-router-dom',
           'lucide-react',
           'recharts', 'mathjs', 'date-fns',
-          'idb', 'workbox-window'
+          'idb', 'workbox-window',
+          'motion', 'motion/react',
         ],
-        exclude: ['motion']
       },
       build: {
         target: 'es2020',

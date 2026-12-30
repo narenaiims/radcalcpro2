@@ -1,68 +1,89 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 interface TiltCardProps {
   children: React.ReactNode;
   className?: string;
   onClick?: () => void;
+  maxTilt?: number;
 }
 
-export const TiltCard: React.FC<TiltCardProps> = ({ children, className = '', onClick }) => {
+export const TiltCard: React.FC<TiltCardProps> = ({ children, className = '', onClick, maxTilt = 3 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
-  const [transformStyle, setTransformStyle] = useState<string>('');
-  const [isHovered, setIsHovered] = useState<boolean>(false);
-  const [glareStyle, setGlareStyle] = useState<{ x: number; y: number; opacity: number }>({ x: 50, y: 50, opacity: 0 });
+  const glareRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
+  const enabledRef = useRef(true);
+
+  useEffect(() => {
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    enabledRef.current = canHover && !reduced;
+
+    return () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height;
-    
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-    
-    const rX = -((mouseY / height) * 12 - 6);
-    const rY = (mouseX / width) * 12 - 6;
+    if (!enabledRef.current || !cardRef.current) return;
+    const card = cardRef.current;
+    const glare = glareRef.current;
+    const clientX = e.clientX;
+    const clientY = e.clientY;
 
-    setTransformStyle(`perspective(1000px) rotateX(${rX.toFixed(2)}deg) rotateY(${rY.toFixed(2)}deg) scale3d(1.01, 1.01, 1.01)`);
-    setGlareStyle({
-      x: (mouseX / width) * 100,
-      y: (mouseY / height) * 100,
-      opacity: 0.15
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      const rect = card.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      // Scale tilt subtly down for very tall containers so lists remain calm
+      const heightFactor = Math.min(1, 280 / rect.height);
+      const effectiveTilt = maxTilt * heightFactor;
+
+      const nx = (clientX - rect.left) / rect.width;
+      const ny = (clientY - rect.top) / rect.height;
+      const rX = -(ny - 0.5) * 2 * effectiveTilt;
+      const rY = (nx - 0.5) * 2 * effectiveTilt;
+
+      card.style.transition = 'transform 0.08s ease-out';
+      card.style.transform = `perspective(1200px) rotateX(${rX.toFixed(2)}deg) rotateY(${rY.toFixed(2)}deg)`;
+
+      if (glare) {
+        glare.style.opacity = '0.14';
+        glare.style.background = `radial-gradient(circle at ${(nx * 100).toFixed(1)}% ${(ny * 100).toFixed(1)}%, rgba(255,255,255,0.85) 0%, rgba(212,175,55,0.16) 40%, transparent 78%)`;
+      }
+      rafRef.current = null;
     });
   };
 
-  const handleMouseEnter = () => {
-    setIsHovered(true);
-  };
-
   const handleMouseLeave = () => {
-    setIsHovered(false);
-    setTransformStyle('perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)');
-    setGlareStyle(prev => ({ ...prev, opacity: 0 }));
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (cardRef.current) {
+      cardRef.current.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
+      cardRef.current.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg)';
+    }
+    if (glareRef.current) {
+      glareRef.current.style.opacity = '0';
+    }
   };
 
   return (
     <div
       ref={cardRef}
       onMouseMove={handleMouseMove}
-      onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onClick={onClick}
-      style={{
-        transform: transformStyle,
-        transition: isHovered ? 'transform 0.1s ease-out' : 'transform 0.5s ease-in-out',
-        transformStyle: 'preserve-3d',
-      }}
       className={`relative overflow-hidden ${className}`}
     >
       {children}
       <div
-        className="absolute inset-0 pointer-events-none transition-opacity duration-300 z-10"
-        style={{
-          opacity: glareStyle.opacity,
-          background: `radial-gradient(circle at ${glareStyle.x}% ${glareStyle.y}%, rgba(255,255,255,0.8) 0%, rgba(212,175,55,0.2) 40%, transparent 80%)`,
-        }}
+        ref={glareRef}
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none transition-opacity duration-200 z-10 opacity-0"
       />
     </div>
   );

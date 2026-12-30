@@ -46,7 +46,7 @@ const TOLERANCE_TABLE = [
 export default function BeamProfilesPage() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'analyzer' | 'comparison' | 'oar_table' | 'tolerances'>('analyzer');
-  const [isMonteCarloActive, setIsMonteCarloActive] = useState(true);
+  const [isMonteCarloActive, setIsMonteCarloActive] = useState(false);
   
   // Interactive parameters
   const [energyMode, setEnergyMode] = useState<string>('6_MV'); // 6_MV, 10_MV, 15_MV, 6_FFF, 10_FFF
@@ -228,20 +228,20 @@ export default function BeamProfilesPage() {
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={() => setIsMonteCarloActive(!isMonteCarloActive)}
-            className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all border ${
-              isMonteCarloActive 
-                ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/40 shadow-sm' 
-                : 'bg-bg-secondary text-text-muted border-[var(--border-color)]'
+            className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-colors border ${
+              isMonteCarloActive
+                ? 'bg-cyan-50 text-cyan-800 border-cyan-400 shadow-2xs'
+                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'
             }`}
-            title="Toggle Monte Carlo Dose Reconstruction Background Calculation"
+            title="Toggle Monte Carlo Dose Reconstruction highlight"
           >
-            <span className={`w-2 h-2 rounded-full ${isMonteCarloActive ? 'bg-cyan-400 animate-ping' : 'bg-slate-500'}`} />
-            Monte Carlo Recalc: {isMonteCarloActive ? 'Active (Breathing Luminescence)' : 'Paused'}
+            <span className={`w-2 h-2 rounded-full ${isMonteCarloActive ? 'bg-cyan-600 animate-ping' : 'bg-slate-400'}`} />
+            Monte Carlo Recalc: {isMonteCarloActive ? 'Active' : 'Paused'}
           </button>
           <ExportButton report={report} />
-          <button 
-            onClick={handleReset} 
-            className="flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 border border-[var(--border-color)] rounded-xl text-xs font-bold text-text-primary hover:bg-slate-50 transition-all shadow-xs"
+          <button
+            onClick={handleReset}
+            className="flex items-center gap-1.5 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-800 hover:bg-slate-50 transition-colors shadow-2xs"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Reset
           </button>
@@ -249,7 +249,7 @@ export default function BeamProfilesPage() {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex bg-slate-100 dark:bg-slate-800/60 p-1 rounded-2xl border border-[var(--border-color)] overflow-x-auto">
+      <div className="flex bg-slate-100 p-1 rounded-2xl border border-slate-200 overflow-x-auto no-scrollbar">
         {[
           { id: 'analyzer', label: 'Crossline Profile Analyzer', icon: <Activity className="w-4 h-4" /> },
           { id: 'comparison', label: 'Flattened vs FFF Comparison', icon: <Layers className="w-4 h-4" /> },
@@ -259,10 +259,10 @@ export default function BeamProfilesPage() {
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id as any)}
-            className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-              activeTab === tab.id 
-                ? 'bg-white dark:bg-slate-900 text-cyan-600 dark:text-cyan-400 shadow-sm border border-[var(--border-color)]' 
-                : 'text-text-secondary hover:text-text-primary'
+            className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-bold transition-colors whitespace-nowrap ${
+              activeTab === tab.id
+                ? 'bg-white text-cyan-800 shadow-xs border border-slate-200'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             {tab.icon}

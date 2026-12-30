@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown, Beaker, ShieldAlert, BookOpen, AlertCircle, Info, ChevronRight, CheckCircle2, Sliders, Search, ShieldCheck } from 'lucide-react';
 import { oarLimitsData } from './oarLimitsData';
 import { ExportButton, ClinicalReport } from '../src/components/ClinicalPDFExport';
